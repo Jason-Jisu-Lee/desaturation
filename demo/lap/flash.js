@@ -1,11 +1,11 @@
-DEMO.fx.flash = (g, p, t) => {
-  const k = t * 1.7
-  if (k >= 1) return
-  const step = Math.ceil((1 - k) * 5) / 5
-  g.globalAlpha = step
-  g.fillStyle = k < 0.25 ? '#fff' : DEMO.theme.accent
-  DEMO.box(g, p.x, p.y, p.c, p.c, Math.max(3, DEMO.lane(p.c)))
-  g.globalAlpha = step * 0.5
+DEMO.flash = (g, blinks, now, f, w, c, wide) => {
+  const m = DEMO.lane(c) + 1
   g.fillStyle = '#fff'
-  g.fillRect(p.x, p.y, p.c, p.c)
+  for (const { i, at } of blinks) {
+    const x = f.x + i % w * c + m, y = f.y + (i / w | 0) * c + m, top = Math.max(88, y), n = c - m * 2
+    g.globalAlpha = now - at < DEMO.flash.life / 2 ? 0.4 : 0.18
+    g.fillRect(x, top, Math.min(n, wide - x), n - top + y)
+  }
+  g.globalAlpha = 1
 }
+DEMO.flash.life = 0.1

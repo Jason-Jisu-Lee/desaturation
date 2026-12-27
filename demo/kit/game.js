@@ -3,7 +3,7 @@ DEMO.short = n => {
   return String(n)
 }
 DEMO.start = key => {
-  const [hue, gain, base] = { 1: [28, 2, 1], 3: [1130, 12, 40], 10: [12300, 45, 400] }[key]
+  const [hue, gain, base] = { 1: [28, 2, 1], 3: [1130, 12, 40], 10: [12300, 45, 400], 200: [1240000, 2, 40000] }[key]
   DEMO.hue = hue
   DEMO.gain = gain
   return DEMO.ups = [
@@ -17,7 +17,7 @@ DEMO.start = key => {
   ].filter(u => key !== '1' || !u.many).map(u => ({ ...u, cost: u.cost * base }))
 }
 DEMO.update = () => {
-  DEMO.root.querySelector('[data-hue]').textContent = DEMO.short(DEMO.hue)
+  DEMO.root.querySelector('[data-hue]').innerHTML = DEMO.short(DEMO.hue).replace(/\d/g, '<i>$&</i>')
   for (const el of DEMO.root.querySelectorAll('[data-up]')) {
     const u = DEMO.ups[el.dataset.up], own = u.level === u.top, part = own ? 1 : Math.min(1, DEMO.hue / u.cost)
     el.disabled = own || part < 1
@@ -31,7 +31,6 @@ DEMO.update = () => {
 DEMO.earn = n => {
   DEMO.hue += n
   DEMO.update()
-  DEMO.root.querySelector('[data-hue]').animate([{ color: DEMO.theme.accent, translate: '0 -6px' }, { color: DEMO.theme.accent, translate: '0 0', offset: 0.4 }, { color: DEMO.theme.text }], { duration: 360, easing: 'steps(3)' })
 }
 document.getElementById('screen').addEventListener('click', e => {
   const zoom = e.target.closest('[data-zoom]'), row = e.target.closest('[data-up]')

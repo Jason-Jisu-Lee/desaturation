@@ -1,9 +1,9 @@
 const DEMO = {
   themes: [],
   panels: [],
-  laps: [],
-  flies: [],
-  state: { theme: 0, panel: 0, lap: 0, fly: 0, board: '1', bar: true },
+  sparks: [],
+  sizes: ['Small', 'Medium', 'Large'],
+  state: { theme: 0, panel: 0, spark: 5, size: 1, run: 'some', board: '1', bar: true },
   scale: 1,
   fit() {
     const view = document.getElementById('view'), el = document.getElementById('screen'), d = devicePixelRatio, r = view.getBoundingClientRect()
@@ -31,12 +31,14 @@ const DEMO = {
     this.back.use(t)
     this.view?.inks(t.tint)
     this.pops = []
+    this.blinks = []
   },
   show() {
     const el = document.getElementById('screen'), bmp = this.bitmaps[this.state.board]
     this.root = this.frame = null
+    this.running(this.state.board, this.state.run)
     el.innerHTML = `<div class="s">
-<div class="top"><div class="wallet"><p data-hue></p><p>hue</p></div>
+<div class="top"><p data-hue></p>
 <div class="zoom${bmp.w > 1 ? '' : ' none'}"><p data-zoom-text></p><button class="btn" data-zoom="out">-</button><button class="btn" data-zoom="in">+</button><button class="btn" data-zoom="fit">Fit</button></div></div>
 <div class="top end"><button class="btn">Menu</button></div>
 <div data-board></div>

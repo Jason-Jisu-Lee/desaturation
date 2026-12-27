@@ -1,90 +1,65 @@
 DEMO.pops = []
-DEMO.fx = {}
-DEMO.beam = ['#fff', '#ff5278', '#ff9933', '#f2d43c', '#4fd67d', '#3cc4e0', '#5a7df2', '#a85cf0']
-DEMO.ease = t => 1 - (1 - t) ** 3
+DEMO.blinks = []
+DEMO.goal = [64, 86]
 DEMO.even = v => Math.round(v / 2) * 2
-DEMO.reach = p => Math.min(72, p.c * 0.36)
+DEMO.ease = t => 1 - (1 - t) ** 3
 DEMO.span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)))
-DEMO.say = (g, p, x, y, alpha) => {
-  const text = '+' + DEMO.short(p.n)
-  g.font = `${p.c >= 150 ? 56 : 37.3333}px "Jersey 10"`
-  x = DEMO.even(x - g.measureText(text).width / 2)
-  y = DEMO.even(y)
-  g.globalAlpha = Math.ceil(alpha * 4) / 4
-  g.fillStyle = DEMO.theme.bg
-  for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [-2, 2], [0, 4], [2, 4], [-2, 4]]) g.fillText(text, x + i, y + j)
-  g.fillStyle = DEMO.theme.text
-  g.fillText(text, x, y)
-  g.globalAlpha = 1
-}
-DEMO.box = (g, x, y, w, h, line) => {
-  g.fillRect(x, y, w, line)
-  g.fillRect(x, y + h - line, w, line)
-  g.fillRect(x, y + line, line, h - line * 2)
-  g.fillRect(x + w - line, y + line, line, h - line * 2)
-}
-DEMO.bit = (g, x, y, size, color, alpha = 1) => {
-  x = DEMO.even(x - size / 2)
-  y = DEMO.even(y - size / 2)
-  g.globalAlpha = alpha
-  g.fillStyle = DEMO.theme.bg
-  g.fillRect(x - 2, y - 2, size + 4, size + 4)
-  g.fillStyle = color
-  g.fillRect(x, y, size, size)
-  g.globalAlpha = 1
-}
-DEMO.route = (p, e, bend = 0, x0 = p.x + p.c / 2, y0 = p.y) => {
-  const [x1, y1] = DEMO.goal, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, b = Math.sin(e * Math.PI) * bend
-  return [x0 + dx * e - dy / L * b, y0 + dy * e + dx / L * b]
-}
 {
-  let board, seen = []
+  const LAP = 1.5, PER_SECOND = 8, was = new Float64Array(256)
+  let board, now = 0, room = 0, held = 0, loose = 0, count = 0, groups
   const frame = () => {
     requestAnimationFrame(frame)
     const f = DEMO.frame, bmp = DEMO.bitmaps[DEMO.state.board]
     if (!DEMO.root || !f || !DEMO.theme) return
-    const now = performance.now() / 1000, t = now % 3600, lap = DEMO.laps[DEMO.state.lap], fly = DEMO.flies[DEMO.state.fly], c = f.w / bmp.w
-    DEMO.back.draw(t)
+    const last = now
+    now = performance.now() / 1000
+    DEMO.back.draw(now % 3600)
     if (board !== DEMO.view) {
       board = DEMO.view
-      seen = []
-      DEMO.pops = []
-      for (let i = 0; i < bmp.w * bmp.h; i++) if (bmp.cells[i * 4] === 1) seen.push({ i, x: i % bmp.w, y: i / bmp.w | 0, phase: bmp.cells[i * 4 + 1] / 255 })
+      groups = Array.from({ length: 256 }, () => [])
+      count = held = loose = 0
+      was.fill(-1)
+      for (let i = 0; i < bmp.w * bmp.h; i++) if (bmp.cells[i * 4] === 1) count = groups[bmp.cells[i * 4 + 1]].push(i) && count + 1
     }
-    for (const s of seen) {
-      const n = Math.floor(t / 1.5 + s.phase)
-      if (s.n !== undefined && s.n !== n) {
-        const rgb = bmp.rgba.slice(s.i * 4, s.i * 4 + 3)
-        DEMO.pops.push({ cell: s, at: now, n: DEMO.gain, color: Math.max(...rgb) < 110 ? DEMO.theme.accent : `rgb(${rgb.join()})`, seed: n * 7 + s.i })
+    const [w, h] = DEMO.size, wide = w - 440, c = f.w / bmp.w, done = []
+    for (let b = 0; b < 256; b++) {
+      const n = Math.floor(now % 3600 / LAP + b / 255), first = was[b] < 0
+      if (was[b] === n) continue
+      was[b] = n
+      if (!first) for (const i of groups[b]) {
+        const x = f.x + (i % bmp.w + 0.5) * c, y = f.y + (i / bmp.w | 0) * c
+        if (x > 0 && x < wide && y >= 88 && y < h) done.push(i)
+        else loose += DEMO.gain
       }
-      s.n = n
     }
-    const g = DEMO.root.querySelector('canvas.fx').getContext('2d'), [w, h] = DEMO.size
+    room = Math.min(3, room + Math.min(0.1, now - last) * PER_SECOND)
+    held += done.length * DEMO.gain
+    if (c >= 24) for (const i of done) DEMO.blinks.push({ i, at: now })
+    const picks = Math.min(Math.floor(room), done.length), seen = Math.min(count, wide * (h - 88) / (c * c))
+    room -= picks
+    for (let k = picks; k > 0; k--) {
+      const i = done.splice(Math.random() * done.length | 0, 1)[0], n = Math.round(held / k)
+      held -= n
+      DEMO.pops.push(DEMO.spark(i, n, now, [...bmp.rgba.slice(i * 4, i * 4 + 3)], c, Math.max(3, Math.round(8 / Math.sqrt(Math.max(1, seen / LAP))))))
+    }
+    let paid = 0
+    for (const p of DEMO.pops) {
+      p.s = now - p.at
+      p.x = f.x + (p.i % bmp.w + 0.5) * c
+      p.y = f.y + (p.i / bmp.w | 0) * c
+      if (!p.paid && p.s >= DEMO.spark.land) paid += p.paid = p.n
+    }
+    if (paid || loose && Math.floor(now * 8) !== Math.floor(last * 8)) {
+      DEMO.earn(paid + loose)
+      loose = 0
+    }
+    const g = DEMO.root.querySelector('canvas.fx').getContext('2d')
     g.clearRect(0, 0, w, h)
-    DEMO.goal = [24 + DEMO.root.querySelector('[data-hue]').offsetWidth / 2, 44]
-    for (const p of DEMO.pops) {
-      Object.assign(p, { x: f.x + p.cell.x * c, y: f.y + p.cell.y * c, c, s: now - p.at })
-      if (!p.paid && p.s >= fly.land) {
-        p.paid = true
-        DEMO.earn(p.n)
-      }
-    }
-    DEMO.pops = DEMO.pops.filter(p => p.s < Math.max(0.9, fly.life))
-    if (c < 24) return
-    g.save()
-    g.beginPath()
-    g.rect(0, 0, w - 440, h)
-    g.clip()
-    for (const p of DEMO.pops) if (p.s < 0.9) for (const part of lap.parts) {
-      DEMO.fx[part](g, p, p.s / 0.9)
-      g.globalAlpha = 1
-    }
-    g.restore()
-    for (const p of DEMO.pops) if (p.s < fly.life) fly.draw(g, p, p.s)
-    for (const p of DEMO.pops) {
-      const k = p.s / 0.9
-      if (!fly.number && k < 1) DEMO.say(g, p, p.x + p.c / 2, p.y - 6 - DEMO.ease(Math.min(1, k / 0.7)) * (DEMO.reach(p) + 8), k < 0.65 ? 1 : (1 - k) / 0.35)
-    }
+    DEMO.blinks = DEMO.blinks.filter(b => now - b.at < DEMO.flash.life)
+    DEMO.flash(g, DEMO.blinks, now, f, bmp.w, c, wide)
+    DEMO.pops = DEMO.pops.filter(p => p.s < DEMO.spark.land)
+    for (const p of DEMO.pops) DEMO.spark.draw(g, p)
+    for (const p of DEMO.pops) DEMO.number(g, p)
   }
   requestAnimationFrame(frame)
 }

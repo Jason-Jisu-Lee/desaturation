@@ -69,19 +69,20 @@
   justify-content: flex-end;
 }
 
-.wallet {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.wallet p:first-child {
+[data-hue] {
   font-size: 74.6667px;
   line-height: 64px;
 }
 
-.wallet p:last-child {
-  color: var(--dim);
+[data-hue] i {
+  display: inline-block;
+  width: 32px;
+  font-style: normal;
+  text-align: center;
+}
+
+[data-hue] i:first-child {
+  width: auto;
 }
 
 .zoom {

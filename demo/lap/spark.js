@@ -1,11 +1,30 @@
-DEMO.fx.spark = (g, p, t) => {
-  const big = p.c >= 150 ? 2 : 1, x = p.x + p.c / 2
-  for (let i = 0; i < 16; i++) {
-    const r = Math.abs(Math.sin(p.seed * 12.9 + i * 78.2) * 43758.5) % 1, a = -Math.PI * (0.03 + 0.94 * (i + r * 0.6) / 16), v = (40 + r * 62) * big, size = (t < 0.35 ? 6 : t < 0.65 ? 4 : 2) * big
-    DEMO.bit(g, x + Math.cos(a) * v * DEMO.ease(t), p.y + Math.sin(a) * v * DEMO.ease(t) + 90 * big * t * t, size, DEMO.beam[i % 8], t < 0.75 ? 1 : 0.5)
+{
+  const OUT = 0.3, LAND = 0.78, mix = (rgb, to, k) => `rgb(${rgb.map(v => Math.round(v + (to - v) * k)).join()})`
+  DEMO.spark = (i, n, at, rgb, c, many) => {
+    const { spark, size } = DEMO.state, kinds = DEMO.sparks.filter(k => k.move), kind = DEMO.sparks[spark].move ? DEMO.sparks[spark] : kinds[Math.random() * kinds.length | 0]
+    const base = Math.max(...rgb) < 110 ? rgb.map(v => v + (255 - v) * 0.4) : rgb, big = c >= 150 ? 1 : 0
+    const shades = [mix(base, 255, 0), mix(base, 255, 0.35), mix(base, 255, 0.7), mix(base, 0, 0.25)]
+    return {
+      i, n, at, c, kind,
+      reach: [36, 58, 88][size] * (big ? 1.7 : 1) * (0.85 + Math.random() * 0.3),
+      turn: Math.random(),
+      side: Math.random() < 0.5 ? -1 : 1,
+      bend: 40 + Math.random() * 60,
+      bits: Array.from({ length: many }, (_, k) => ({ k, of: many, r: Math.random(), q: Math.random(), color: shades[(k + n) % 4], size: [4, 6, 10][size] + big * 4 + (k % 3 ? 0 : 2) })),
+    }
   }
-  if (t > 0.12) return
-  g.fillStyle = '#fff'
-  g.fillRect(DEMO.even(x) - 10 * big, p.y - 2 * big, 20 * big, 4 * big)
-  g.fillRect(DEMO.even(x) - 2 * big, p.y - 10 * big, 4 * big, 20 * big)
+  DEMO.spark.land = LAND
+  DEMO.spark.draw = (g, p) => {
+    const out = DEMO.span(p.s, 0, OUT), k = DEMO.span(p.s, OUT, LAND), e = k * k, apart = 1 - DEMO.ease(Math.min(1, k * 1.8))
+    const [gx, gy] = DEMO.goal, dx = gx - p.x, dy = gy - p.y, L = Math.hypot(dx, dy) || 1, b = Math.sin(e * Math.PI) * p.bend
+    const x = p.x + dx * e - dy / L * b, y = p.y + dy * e + dx / L * b
+    for (const bit of apart > 0.04 ? p.bits : p.bits.slice(0, 1)) {
+      const [ox, oy] = p.kind.move(bit, out, p), n = DEMO.even(k > 0.85 ? bit.size * 0.6 : bit.size)
+      const u = DEMO.even(x + ox * p.reach * apart - n / 2), v = DEMO.even(y + oy * p.reach * apart - n / 2)
+      g.fillStyle = DEMO.theme.bg
+      g.fillRect(u - 2, v - 2, n + 4, n + 4)
+      g.fillStyle = bit.color
+      g.fillRect(u, v, n, n)
+    }
+  }
 }
