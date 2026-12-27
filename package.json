@@ -1,0 +1,17 @@
+{
+  "name": "desaturation",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "check": "tsc",
+    "build": "tsc && vite build",
+    "preview": "vite preview --open"
+  },
+  "devDependencies": {
+    "@fontsource-variable/pixelify-sans": "^6.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

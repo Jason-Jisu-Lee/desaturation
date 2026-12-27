@@ -1,0 +1,56 @@
+.front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.front h1 {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.front h1 span {
+  width: 72px;
+  height: 72px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bg);
+}
+
+.front p {
+  margin: 0;
+  font-size: 20px;
+  color: var(--dim);
+}
+
+.front nav {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.front button {
+  height: 48px;
+  padding: 0 28px;
+  font: 600 20px var(--font);
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--outline);
+  cursor: pointer;
+}
+
+.front button.primary {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
