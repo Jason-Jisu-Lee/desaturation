@@ -7,7 +7,7 @@ DEMO.fit = () => {
     [w, h] = pick
     k = Math.floor(Math.min(W / w, H / h)) || Math.min(W / w, H / h)
   } else {
-    k = Math.max(1, Math.round(Math.min(W / 1920, H / 1080))) * DEMO.state.size
+    k = Math.max(1, Math.round(Math.min(W / 1920, H / 1080)))
     w = Math.floor(W / k)
     h = Math.floor(H / k)
     if (w < 1280 || h < 640) {

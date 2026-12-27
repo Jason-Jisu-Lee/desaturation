@@ -1,6 +1,6 @@
 const DEMO = {
   layouts: [],
-  state: { layout: '', board: '10', screen: 'fill', size: '1', bar: true },
+  state: { layout: '', board: '10', screen: 'fill', grid: 'now', beam: '1', bar: true },
   scale: 1,
   add(o) {
     this.layouts.push(o)
@@ -25,13 +25,14 @@ const DEMO = {
   show() {
     const o = this.now = this.layouts.find(l => l.id === this.state.layout) ?? this.layouts[0], el = document.getElementById('screen')
     if (!o) return
-    const d = this.data = this.content(this.state.board)
+    const d = this.data = this.content(this.state.board), bmp = this.bitmaps[this.state.board]
+    this.framed = null
     document.getElementById('layout-css').textContent = o.css
     el.innerHTML = `<div class="screen ${o.id}">${o.html(d)}</div>`
     this.root = el.firstChild
     this.paint()
     const mount = this.root.querySelector('[data-board]')
-    this.view = mount && this.board(mount, this.bitmaps[this.state.board])
+    this.view = mount && this.board(mount, bmp, this.cells(this.state.board, bmp))
     o.ready?.(this.root, d)
     this.snap()
   },

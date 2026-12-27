@@ -96,17 +96,9 @@ DEMO.add({
       }
     }
   },
-  ready(root, d) {
-    const mount = root.querySelector('[data-board]'), cv = mount.querySelector('canvas'), g = cv.getContext('2d'), draw = g.drawImage.bind(g)
-    const plate = mount.insertBefore(document.createElement('i'), cv)
-    g.drawImage = (...a) => {
-      draw(...a)
-      const c = a[7] / a[3], s = c >= 48 ? 4 : c >= 16 ? 2 : c >= 6 ? 1 : 0
-      plate.style.left = a[5] - 2 + 'px'
-      plate.style.top = a[6] - 2 + 'px'
-      plate.style.width = a[7] + 4 - (a[1] + a[3] === d.w ? s : 0) + 'px'
-      plate.style.height = a[8] + 4 - (a[2] + a[4] === d.h ? s : 0) + 'px'
-    }
+  ready(root) {
+    const mount = root.querySelector('[data-board]'), plate = mount.insertBefore(document.createElement('i'), mount.firstChild)
+    DEMO.framed = (x, y, w, h) => Object.assign(plate.style, { left: x - 2 + 'px', top: y - 2 + 'px', width: w + 4 + 'px', height: h + 4 + 'px' })
     DEMO.view.fit()
   },
 })
