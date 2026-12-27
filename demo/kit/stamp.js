@@ -1,7 +1,7 @@
 DEMO.grids = []
 DEMO.inks = ['#0b0b0e', '#17171c', '#2a2a33', '#121216', '#000000', '#3a3a44', '#1e1e25', '#55555c']
 DEMO.gap = c => c >= 48 ? 4 : c >= 16 ? 2 : c >= 6 ? 1 : 0
-DEMO.lane = c => c >= 160 ? 8 : c >= 96 ? 6 : c >= 64 ? 4 : c >= 40 ? 3 : c >= 24 ? 2 : c >= 6 ? 1 : 0
+DEMO.lane = c => c >= 224 ? 12 : c >= 160 ? 8 : c >= 96 ? 6 : c >= 64 ? 4 : c >= 40 ? 3 : c >= 24 ? 2 : c >= 6 ? 1 : 0
 DEMO.tile = (data, c, side) => {
   const at = (x, y) => (y * c * 2 + x + side * c) * 4
   const t = {
@@ -47,7 +47,7 @@ DEMO.tile = (data, c, side) => {
 DEMO.stamps = (id, c) => {
   const cache = DEMO.stamps.cache ??= {}, key = id + c
   if (cache[key]) return cache[key]
-  const data = new Uint8Array(c * c * 8), grid = DEMO.grids.find(g => g.id === id) ?? DEMO.grids[0]
+  const data = new Uint8Array(c * c * 8), grid = DEMO.grids[0]
   const out = grid.make(c, DEMO.tile(data, c, 0), DEMO.tile(data, c, 1)), blocks = c < 16 ? 3 : 8
   return cache[key] = { ...out, data, blocks, block: Math.max(1, Math.round(out.ring * 0.36 / blocks)), cap: DEMO.lane(c) >= 4 ? 2 : 1 }
 }

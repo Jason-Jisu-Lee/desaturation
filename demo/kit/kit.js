@@ -1,52 +1,53 @@
 const DEMO = {
-  layouts: [],
-  state: { layout: '', board: '10', screen: 'fill', grid: 'now', beam: '1', bar: true },
+  designs: [],
+  state: { design: 0, board: '1', bar: true },
   scale: 1,
   add(o) {
-    this.layouts.push(o)
+    this.designs.push(o)
   },
-  rand(seed) {
-    let a = seed >>> 0
-    return () => {
-      a = a + 0x6D2B79F5 | 0
-      let t = Math.imul(a ^ a >>> 15, 1 | a)
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
-      return ((t ^ t >>> 14) >>> 0) / 4294967296
-    }
+  fit() {
+    const view = document.getElementById('view'), el = document.getElementById('screen'), d = devicePixelRatio, r = view.getBoundingClientRect()
+    const W = Math.floor(r.width * d + 1e-3), H = Math.floor(r.height * d + 1e-3)
+    let k = Math.max(1, Math.round(Math.min(W / 1920, H / 1080)))
+    if (W / k < 1200 || H / k < 600) k = Math.min(W / 1200, H / 600)
+    this.scale = k / d
+    el.style.width = Math.floor(W / k) + 'px'
+    el.style.height = Math.floor(H / k) + 'px'
+    el.classList.toggle('low', H / k < 900)
+    el.style.transform = `scale(${k / d})`
   },
   paint() {
-    const o = this.now, root = this.root
-    if (!o?.background || !root) return
-    const el = document.getElementById('screen'), cv = root.querySelector('canvas.bg') ?? root.insertBefore(Object.assign(document.createElement('canvas'), { className: 'bg' }), root.firstChild)
-    cv.width = el.offsetWidth
-    cv.height = el.offsetHeight
-    o.background(cv.getContext('2d'), cv.width, cv.height, this.rand(7))
+    const { root, frame, now } = this, el = document.getElementById('screen')
+    if (!root || !frame) return
+    for (const cv of root.querySelectorAll('canvas.bg, canvas.fx')) {
+      cv.width = el.offsetWidth
+      cv.height = el.offsetHeight
+    }
+    now.background(root.querySelector('canvas.bg').getContext('2d'), el.offsetWidth, el.offsetHeight, frame)
+  },
+  framed(x, y, w, h) {
+    this.frame = { x, y: y + 88, w, h }
+    this.paint()
   },
   show() {
-    const o = this.now = this.layouts.find(l => l.id === this.state.layout) ?? this.layouts[0], el = document.getElementById('screen')
-    if (!o) return
-    const d = this.data = this.content(this.state.board), bmp = this.bitmaps[this.state.board]
-    this.framed = null
-    document.getElementById('layout-css').textContent = o.css
-    el.innerHTML = `<div class="screen ${o.id}">${o.html(d)}</div>`
+    const o = this.now = this.designs[this.state.design], el = document.getElementById('screen'), bmp = this.bitmaps[this.state.board]
+    this.root = this.frame = null
+    document.getElementById('design-css').textContent = o.css
+    el.innerHTML = `<div class="s"><canvas class="bg"></canvas>
+<div class="top"><div class="wallet"><p data-hue></p><p>hue</p></div>
+<div class="zoom${bmp.w > 1 ? '' : ' none'}"><p data-zoom-text></p><button class="btn" data-zoom="out">-</button><button class="btn" data-zoom="in">+</button><button class="btn" data-zoom="fit">Fit</button></div></div>
+<div class="top end"><button class="btn">Menu</button></div>
+<div data-board></div>
+<div class="rows">${this.start(this.state.board).map((u, i) => `
+<button class="row" data-up="${i}" style="--c:${u.color};--i:url(${this.icon(u.icon)})"><i class="ic"></i><span class="name">${u.name}</span><span class="lv"></span><span class="cost"></span></button>`).join('')}</div>
+<canvas class="fx"></canvas></div>`
     this.root = el.firstChild
-    this.paint()
-    const mount = this.root.querySelector('[data-board]')
-    this.view = mount && this.board(mount, bmp, this.cells(this.state.board, bmp))
-    o.ready?.(this.root, d)
-    this.snap()
+    this.update()
+    this.view = this.board(this.root.querySelector('[data-board]'), bmp, bmp.cells)
   },
   zoomed(percent, atMin, atMax) {
-    const root = this.root
-    if (!root) return
-    for (const el of root.querySelectorAll('[data-zoom-text]')) el.textContent = percent + '%'
-    for (const el of root.querySelectorAll('[data-zoom="out"]')) el.disabled = atMin
-    for (const el of root.querySelectorAll('[data-zoom="in"]')) el.disabled = atMax
-    for (const el of root.querySelectorAll('[data-zoom="fit"]')) el.disabled = atMin
+    this.root.querySelector('[data-zoom-text]').textContent = percent + '%'
+    for (const [name, off] of [['out', atMin], ['in', atMax], ['fit', atMin]]) this.root.querySelector(`[data-zoom="${name}"]`).disabled = off
   },
 }
-document.head.appendChild(Object.assign(document.createElement('style'), { id: 'layout-css' }))
-document.getElementById('screen').addEventListener('click', e => {
-  const b = e.target.closest('[data-zoom]')
-  if (b && DEMO.view) DEMO.view[b.dataset.zoom]()
-})
+document.head.appendChild(Object.assign(document.createElement('style'), { id: 'design-css' }))

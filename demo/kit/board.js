@@ -1,5 +1,5 @@
 {
-  const cv = document.createElement('canvas'), MAX = 192, EDGE = 24, calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const cv = document.createElement('canvas'), MAX = 256, EDGE = 24, calm = matchMedia('(prefers-reduced-motion: reduce)')
   let paint, v, drag = null, raf = 0
   const hold = (o, lead, size, view) => (size <= view ? Math.floor((view - size) / 2) : Math.min(EDGE, Math.max(view - size - EDGE, o + lead))) - lead
   const point = e => {
@@ -32,7 +32,7 @@
     paint.board(bmp.canvas, cells, bmp.w, bmp.h)
     let c = 0, fitC = 0, vw = 0, vh = 0, st
     const frame = () => {
-      const beam = +DEMO.state.beam
+      const beam = 1
       paint.draw(me.ox, me.oy, c, st, beam, calm.matches ? 0 : performance.now() / 1000 % 3600)
       raf = beam && st.ring && !calm.matches && v === me ? requestAnimationFrame(frame) : 0
     }
@@ -41,7 +41,7 @@
       oy: 0,
       next: up => up ? Math.max(c + 1, Math.round(c * 1.5)) : Math.min(c - 1, Math.round(c / 1.5)),
       place() {
-        st = DEMO.stamps(DEMO.state.grid, c)
+        st = DEMO.stamps('socket', c)
         const [a, b] = st.inset, w = bmp.w * c - a - b, h = bmp.h * c - a - b
         me.ox = hold(me.ox, a, w, vw)
         me.oy = hold(me.oy, a, h, vh)
@@ -65,7 +65,7 @@
       vw = cv.width = mount.clientWidth
       vh = cv.height = mount.clientHeight
       const tight = Math.floor(Math.min((vw - 16) / bmp.w, (vh - 16) / bmp.h))
-      fitC = Math.max(1, tight < 12 ? tight : Math.min(128, Math.round(tight * 0.86)))
+      fitC = Math.max(1, tight < 12 ? tight : Math.min(bmp.w > 1 ? 192 : 256, Math.round(tight * 0.86)))
       if (atFit || c < fitC) c = fitC
       me.place()
     }
@@ -76,7 +76,6 @@
       out: () => me.zoom(me.next(false)),
       fit: () => me.zoom(fitC),
       cell: () => c,
-      look: () => me.place(),
     }
   }
 }

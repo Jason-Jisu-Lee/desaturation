@@ -1,0 +1,71 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #050506;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font: 14px/18px ui-monospace, Consolas, monospace;
+  color: #ecebe6;
+}
+
+#bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #0b0b0e;
+  border-bottom: 2px solid #3a3a44;
+}
+
+#bar b {
+  color: #9a9aa3;
+  font-weight: normal;
+  margin: 0 4px 0 10px;
+}
+
+#bar button, #unhide {
+  border: 2px solid #3a3a44;
+  background: #0b0b0e;
+  color: #9a9aa3;
+  font: inherit;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+#bar button:hover, #unhide:hover {
+  color: #ecebe6;
+}
+
+#bar button.on {
+  border-color: #ecebe6;
+  color: #ecebe6;
+}
+
+#unhide {
+  display: none;
+  border-width: 0 0 2px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.nobar #bar, .bare #bar {
+  display: none;
+}
+
+.nobar #unhide {
+  display: block;
+}
+
+#view {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
