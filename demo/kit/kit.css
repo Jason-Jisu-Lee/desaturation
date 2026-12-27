@@ -1,0 +1,180 @@
+@font-face {
+  font-family: 'Jersey 15';
+  src: url(jersey-15.woff2);
+}
+
+:root {
+  --bg: #0b0b0e;
+  --text: #ecebe6;
+  --dim: #9a9aa3;
+  --outline: #3a3a44;
+  --track: #17171c;
+  --panel: #121216;
+  --edge: #2a2a33;
+  --gray1: #7d7d86;
+  --gray2: #55555c;
+  --gray3: #303036;
+  --pink: #f04f78;
+  --orange: #f79617;
+  --yellow: #f9c22b;
+  --green: #91db69;
+  --teal: #30e1b9;
+  --blue: #4d9be6;
+  --purple: #a884c0;
+  --cut: polygon(0 2px, 1px 2px, 1px 1px, 2px 1px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 1px) calc(100% - 2px), calc(100% - 1px) calc(100% - 1px), calc(100% - 2px) calc(100% - 1px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 2px), 0 calc(100% - 2px));
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #050506;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font: 14px/18px ui-monospace, Consolas, monospace;
+  color: #ecebe6;
+}
+
+#bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #0b0b0e;
+  border-bottom: 2px solid #3a3a44;
+}
+
+#bar b {
+  color: #9a9aa3;
+  font-weight: normal;
+  margin: 0 4px 0 10px;
+}
+
+#bar b:first-child {
+  margin-left: 0;
+}
+
+#bar hr {
+  flex-basis: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+}
+
+#bar i {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 10px;
+  overflow: hidden;
+  color: #f9c22b;
+  font-style: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#bar button, #unhide {
+  border: 2px solid #3a3a44;
+  background: #0b0b0e;
+  color: #9a9aa3;
+  font: inherit;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+#bar button:hover, #unhide:hover {
+  color: #ecebe6;
+}
+
+#bar button.on {
+  border-color: #ecebe6;
+  color: #ecebe6;
+}
+
+#bar button#unhide, #unhide {
+  display: none;
+  border-width: 0 0 2px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.nobar #bar, .bare #bar {
+  display: none;
+}
+
+.nobar #unhide {
+  display: block;
+}
+
+#view {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 27px/27px 'Jersey 15', monospace;
+  user-select: none;
+}
+
+:where(#screen *) {
+  box-sizing: border-box;
+}
+
+:where(#screen :is(p, h1, h2, h3, ul, ol, li, dl, dt, dd, small, b, i)) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+
+:where(#screen button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.screen > canvas.bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  image-rendering: pixelated;
+}
+
+[data-board] {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+}
+
+[data-board] > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
