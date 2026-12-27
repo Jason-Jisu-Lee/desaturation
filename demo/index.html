@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Font demo</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{height:100%;margin:0;background:#050506;color:#ecebe6;font:14px/18px ui-monospace,Consolas,monospace}
+body{display:flex;flex-direction:column}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;background:#0b0b0e;border-bottom:2px solid #3a3a44}
+b{color:#9a9aa3;font-weight:normal;width:50px}
+button{border:2px solid #3a3a44;background:none;color:#9a9aa3;font:inherit;padding:3px 10px;cursor:pointer}
+button:hover{color:#ecebe6}
+button.on{border-color:#ecebe6;color:#ecebe6}
+iframe{flex:1;border:0}
+</style>
+<nav><b>Font</b></nav>
+<iframe src="../"></iframe>
+<script type="module">
+const FONTS = [
+  ['Now'],
+  ['Pixelify Sans, thinner', 'pixelify-sans.woff2', 50, 20, 0, 0],
+  ['Departure Mono', 'departure-mono.woff2', 44, 22, 0, 0],
+  ['Jersey 15', 'jersey-15.woff2', 54, 27, 0, 0],
+  ['Silkscreen', 'silkscreen.woff2', 48, 16, -3, -1],
+  ['Press Start 2P', 'press-start-2p.woff2', 32, 16, 2, 1],
+  ['Tiny5', 'tiny5.woff2', 48, 24, 0, 1],
+]
+const frame = document.querySelector('iframe'), bar = document.querySelector('nav')
+let pick = +location.hash.slice(1) || 0, whole = 0
+const size = () => {
+  const d = devicePixelRatio, top = bar.getBoundingClientRect().bottom * d, wide = innerWidth * d, tall = innerHeight * d - top
+  whole = Math.floor(Math.min(wide / 1280, tall / 720))
+  frame.style.cssText = whole ? `flex:none;width:${1280 * whole / d}px;height:${720 * whole / d}px;margin:${(Math.round(top + (tall - 720 * whole) / 2) - top) / d}px 0 0 ${Math.floor((wide - 1280 * whole) / 2) / d}px` : ''
+}
+const show = () => {
+  history.replaceState(0, '', '#' + pick)
+  const doc = frame.contentDocument, game = doc.querySelector('.frame'), [, file, title, text, titleDown, buttonDown] = FONTS[pick]
+  if (!game) return
+  if (whole) game.style.transform = `scale(${whole / devicePixelRatio})`
+  const style = doc.getElementById('demo') ?? doc.head.appendChild(Object.assign(doc.createElement('style'), { id: 'demo' }))
+  style.textContent = file ? `:root{--font:'demo${pick}',monospace}.front h1{font-size:${title}px;font-weight:400}.front p{font-size:${text}px;line-height:24px}.front button{font:400 ${text}px var(--font)}` : ''
+  const box = game.getBoundingClientRect(), scale = box.width / 1280, off = x => ((x - box.x) / scale + 1e-3) % 1
+  const pen = doc.createElement('canvas').getContext('2d')
+  const lean = (el, px) => {
+    pen.font = `400 ${px}px demo${pick}`
+    const m = pen.measureText(el.textContent)
+    return Math.round((m.width - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2)
+  }
+  for (const el of doc.querySelectorAll('.front p, .front nav')) {
+    el.style.marginRight = ''
+    if (file) el.style.marginRight = 2 * off(el.getBoundingClientRect().x) + 'px'
+  }
+  for (const el of doc.querySelectorAll('.front h1 span')) {
+    el.style.padding = ''
+    if (!file) continue
+    const right = lean(el, title), range = doc.createRange()
+    el.style.padding = `${2 * Math.max(titleDown, 0)}px ${2 * Math.max(-right, 0)}px ${2 * Math.max(-titleDown, 0)}px ${2 * Math.max(right, 0)}px`
+    range.selectNodeContents(el)
+    el.style.paddingRight = 2 * (Math.max(-right, 0) + off(range.getBoundingClientRect().x)) + 'px'
+  }
+  for (const el of doc.querySelectorAll('.front button')) {
+    const right = file ? lean(el, text) : 0
+    el.style.padding = file ? `${2 * Math.max(buttonDown, 0)}px ${28 - right}px ${2 * Math.max(-buttonDown, 0)}px ${28 + right}px` : ''
+  }
+}
+FONTS.forEach(([label], i) => {
+  const b = bar.appendChild(document.createElement('button'))
+  b.textContent = i ? `${i} ${label}` : label
+  b.classList.toggle('on', pick === i)
+  b.onclick = () => {
+    for (const t of bar.querySelectorAll('button')) t.classList.toggle('on', t === b)
+    pick = i
+    show()
+  }
+})
+const ready = async () => {
+  const win = frame.contentWindow, doc = frame.contentDocument
+  while (!doc.querySelector('.front')) await new Promise(requestAnimationFrame)
+  await Promise.all(FONTS.map(([, file], i) => file && new win.FontFace('demo' + i, `url(/demo/fonts/${file})`, { weight: '400' }).load().then(f => doc.fonts.add(f))))
+  win.addEventListener('resize', () => requestAnimationFrame(show))
+  show()
+  document.body.dataset.ready = 1
+}
+size()
+addEventListener('resize', size)
+frame.contentDocument?.querySelector('.front') ? ready() : frame.addEventListener('load', ready)
+</script>
