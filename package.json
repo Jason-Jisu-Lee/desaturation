@@ -10,7 +10,6 @@
     "preview": "vite preview --open"
   },
   "devDependencies": {
-    "@fontsource-variable/pixelify-sans": "^6.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

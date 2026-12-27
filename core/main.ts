@@ -1,6 +1,9 @@
-import { font } from '../ui/font'
-import { frame } from '../ui/frame'
-import { front } from '../ui/front'
+import { font } from '../ui/look/font'
+import { frame } from '../ui/frame/frame'
+import { snap } from '../ui/frame/snap'
+import { front } from '../ui/screens/front'
 
 await font
-frame().append(front())
+const page = front()
+frame().append(page)
+snap(page)
