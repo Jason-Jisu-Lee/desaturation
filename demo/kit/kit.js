@@ -2,7 +2,8 @@ const DEMO = {
   themes: [],
   panels: [],
   laps: [],
-  state: { theme: 0, panel: 0, lap: 0, board: '1', bar: true },
+  flies: [],
+  state: { theme: 0, panel: 0, lap: 0, fly: 0, board: '1', bar: true },
   scale: 1,
   fit() {
     const view = document.getElementById('view'), el = document.getElementById('screen'), d = devicePixelRatio, r = view.getBoundingClientRect()

@@ -1,5 +1,5 @@
 {
-  const canvas = Object.assign(document.createElement('canvas'), { className: 'bg' }), gl = canvas.getContext('webgl2', { antialias: false, alpha: false }), made = new Map()
+  const canvas = Object.assign(document.createElement('canvas'), { className: 'bg' }), gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const head = `#version 300 es
 precision highp float;
@@ -7,7 +7,6 @@ uniform vec2 uRes;
 uniform vec4 uBoard;
 uniform float uTime;
 uniform vec3 uRamp[6];
-uniform vec3 uAccent;
 out vec4 o;
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * .1031);
@@ -18,9 +17,6 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
-}
-float fbm(vec2 p) {
-  return noise(p) * .5 + noise(p * 2.03 + 7.) * .28 + noise(p * 4.1 + 19.) * .15 + noise(p * 8.3 + 3.) * .07;
 }
 float bayer(vec2 p) {
   float v = 0., k = .5;
@@ -37,14 +33,14 @@ vec3 ramp(float v, vec2 p) {
 `
   const tail = `
 void main() {
-  vec2 p = vec2(gl_FragCoord.x - .5, uRes.y - gl_FragCoord.y - .5);
-  o = vec4(scene(floor(p)), 1.);
+  vec2 p = floor(vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)), c = uBoard.xy + uBoard.zw * .5;
+  o = vec4(ramp(.72 - length((p - c) / uRes) * .95 + noise(p * .012 + uTime * .02) * .16, p), 1.);
 }`
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   let now, last = -1
-  const build = src => {
+  const build = () => {
     const pr = gl.createProgram()
-    for (const [type, text] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }'], [gl.FRAGMENT_SHADER, head + src + tail]]) {
+    for (const [type, text] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }'], [gl.FRAGMENT_SHADER, head + tail]]) {
       const s = gl.createShader(type)
       gl.shaderSource(s, text)
       gl.compileShader(s)
@@ -57,11 +53,9 @@ void main() {
   DEMO.back = {
     canvas,
     use(t) {
-      if (!made.has(t)) made.set(t, build(t.glsl))
-      now = made.get(t)
+      now ??= build()
       gl.useProgram(now)
       gl.uniform3fv(gl.getUniformLocation(now, 'uRamp'), t.ramp.flatMap(rgb))
-      gl.uniform3fv(gl.getUniformLocation(now, 'uAccent'), rgb(t.accent))
       last = -1
     },
     size(w, h) {

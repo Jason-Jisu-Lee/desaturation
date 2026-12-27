@@ -31,7 +31,7 @@ DEMO.update = () => {
 DEMO.earn = n => {
   DEMO.hue += n
   DEMO.update()
-  DEMO.root.querySelector('[data-hue]').animate([{ color: DEMO.theme.accent }, { color: DEMO.theme.text }], { duration: 360, easing: 'steps(4)' })
+  DEMO.root.querySelector('[data-hue]').animate([{ color: DEMO.theme.accent, translate: '0 -6px' }, { color: DEMO.theme.accent, translate: '0 0', offset: 0.4 }, { color: DEMO.theme.text }], { duration: 360, easing: 'steps(3)' })
 }
 document.getElementById('screen').addEventListener('click', e => {
   const zoom = e.target.closest('[data-zoom]'), row = e.target.closest('[data-up]')

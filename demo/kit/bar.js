@@ -2,8 +2,9 @@
   const bar = document.getElementById('bar'), s = DEMO.state, hash = location.hash.slice(1).split(',')
   const pick = list => list.map((o, i) => [i, `${i + 1} ${o.name}`])
   const rows = [
-    ['Theme', 'theme', pick(DEMO.themes)],
+    ['Fly', 'fly', pick(DEMO.flies)],
     ['Lap', 'lap', pick(DEMO.laps)],
+    ['Color', 'theme', pick(DEMO.themes)],
     ['Panel', 'panel', pick(DEMO.panels)],
     ['Board', 'board', [['1', '1 x 1'], ['3', '3 x 3'], ['10', '10 x 10']]],
   ]
@@ -11,10 +12,11 @@
   if (DEMO.laps[hash[1] - 1]) s.lap = hash[1] - 1
   if (DEMO.panels[hash[2] - 1]) s.panel = hash[2] - 1
   if (['1', '3', '10'].includes(hash[3])) s.board = hash[3]
-  const bare = hash[4] === 'bare'
+  if (DEMO.flies[hash[4] - 1]) s.fly = hash[4] - 1
+  const bare = hash[5] === 'bare'
   document.body.classList.toggle('bare', bare)
   const mark = () => {
-    history.replaceState(0, '', `#${s.theme + 1},${s.lap + 1},${s.panel + 1},${s.board}${bare ? ',bare' : ''}`)
+    history.replaceState(0, '', `#${s.theme + 1},${s.lap + 1},${s.panel + 1},${s.board},${s.fly + 1}${bare ? ',bare' : ''}`)
     document.body.classList.toggle('nobar', !s.bar)
     for (const b of bar.querySelectorAll('[data-key]')) b.classList.toggle('on', String(s[b.dataset.key]) === b.dataset.value)
   }
