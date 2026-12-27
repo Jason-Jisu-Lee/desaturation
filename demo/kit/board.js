@@ -72,6 +72,7 @@
     me.watch.observe(mount)
     size()
     return {
+      inks: paint.inks,
       in: () => me.zoom(me.next(true)),
       out: () => me.zoom(me.next(false)),
       fit: () => me.zoom(fitC),

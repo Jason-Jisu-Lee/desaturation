@@ -3,7 +3,7 @@ DEMO.short = n => {
   return String(n)
 }
 DEMO.start = key => {
-  const [hue, gain, base] = { 1: [31, 2, 1], 3: [1160, 30, 40], 10: [12400, 260, 400] }[key]
+  const [hue, gain, base] = { 1: [28, 2, 1], 3: [1130, 12, 40], 10: [12300, 45, 400] }[key]
   DEMO.hue = hue
   DEMO.gain = gain
   return DEMO.ups = [
@@ -28,11 +28,11 @@ DEMO.update = () => {
     el.querySelector('.cost').textContent = DEMO.short(u.cost)
   }
 }
-setInterval(() => {
-  if (!DEMO.root) return
-  DEMO.hue += DEMO.gain
+DEMO.earn = n => {
+  DEMO.hue += n
   DEMO.update()
-}, 1500)
+  DEMO.root.querySelector('[data-hue]').animate([{ color: DEMO.theme.accent }, { color: DEMO.theme.text }], { duration: 360, easing: 'steps(4)' })
+}
 document.getElementById('screen').addEventListener('click', e => {
   const zoom = e.target.closest('[data-zoom]'), row = e.target.closest('[data-up]')
   if (zoom) return DEMO.view[zoom.dataset.zoom]()
@@ -41,15 +41,7 @@ document.getElementById('screen').addEventListener('click', e => {
   DEMO.hue -= u.cost
   u.level++
   u.cost = Math.round(u.cost * 1.5)
+  if (u.icon === 'drop') DEMO.gain = Math.ceil(DEMO.gain * 1.4)
   DEMO.update()
-  DEMO.paint()
   row.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 240, easing: 'steps(4)' })
 })
-{
-  const frame = t => {
-    const g = DEMO.root?.querySelector('canvas.fx').getContext('2d')
-    if (DEMO.now?.live && DEMO.frame) DEMO.now.live(g, t / 1000)
-    requestAnimationFrame(frame)
-  }
-  requestAnimationFrame(frame)
-}

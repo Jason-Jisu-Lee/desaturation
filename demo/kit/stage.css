@@ -4,10 +4,6 @@
 }
 
 :root {
-  --bg: #0b0b0e;
-  --text: #ecebe6;
-  --dim: #9a9aa3;
-  --off: #6c6c76;
   --cut: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
 }
 
@@ -68,6 +64,8 @@
 }
 
 .top.end {
+  background: var(--panel);
+  border-left: 2px solid var(--line);
   justify-content: flex-end;
 }
 
@@ -107,12 +105,12 @@
   min-width: 48px;
   height: 48px;
   padding: 0 14px;
-  background: #2a2a33;
+  background: var(--line);
   clip-path: var(--cut);
 }
 
 .s .btn:hover {
-  background: #3a3a44;
+  background: var(--off);
 }
 
 .s .btn:active {
@@ -121,7 +119,7 @@
 }
 
 .s .btn:disabled {
-  background: #17171c;
+  background: none;
   color: var(--off);
   cursor: default;
 }
@@ -138,6 +136,8 @@
   gap: 8px;
   min-height: 0;
   padding: 0 24px 16px;
+  background: var(--panel);
+  border-left: 2px solid var(--line);
   overflow: hidden auto;
   scrollbar-width: none;
 }

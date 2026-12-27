@@ -24,10 +24,10 @@ DEMO.painter = cv => {
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
     gl.uniform1i(at(name), i)
   }
-  gl.uniform3fv(at('uInk'), DEMO.inks.flatMap(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)))
   let stamp
   return {
     gl,
+    inks: tint => gl.uniform3fv(at('uInk'), DEMO.inks.flatMap(hex => [1, 3, 5].map((i, k) => parseInt(hex.slice(i, i + 2), 16) / 255 * tint[k]))),
     board(picture, cells, w, h) {
       put(0, w, h, picture)
       put(1, w, h, cells)

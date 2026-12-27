@@ -9,7 +9,7 @@ DEMO.bitmap = (key, w, h, draw) => {
     const m = Math.abs(x - cx) + Math.abs(y - cy), i = (y * w + x) * 4
     if (m <= r) g.fillRect(x, y, 1, 1)
     cells[i] = m <= r ? 3 : m === r + 1 ? 1 : 0
-    cells[i + 1] = m * 35 & 255
+    cells[i + 1] = w > 1 ? x * 97 + y * 57 & 255 : 0
   }
   DEMO.bitmaps[key] = { canvas, w, h, cells, rgba: g.getImageData(0, 0, w, h).data }
 }
