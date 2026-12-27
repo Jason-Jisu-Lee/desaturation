@@ -1,7 +1,7 @@
 DEMO.pops = []
 DEMO.blinks = []
 DEMO.goal = [64, 86]
-DEMO.even = v => Math.round(v / 2) * 2
+DEMO.even = v => Math.round(v / DEMO.px()) * DEMO.px()
 DEMO.ease = t => 1 - (1 - t) ** 3
 DEMO.span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)))
 {
@@ -13,6 +13,7 @@ DEMO.span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)))
     if (!DEMO.root || !f || !DEMO.theme) return
     const last = now
     now = performance.now() / 1000
+    DEMO.drift()
     DEMO.back.draw(now % 3600)
     if (board !== DEMO.view) {
       board = DEMO.view
@@ -44,7 +45,7 @@ DEMO.span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)))
     }
     let paid = 0
     for (const p of DEMO.pops) {
-      p.s = now - p.at
+      p.s = Math.max(0, DEMO.tick(now) - DEMO.tick(p.at))
       p.x = f.x + (p.i % bmp.w + 0.5) * c
       p.y = f.y + (p.i / bmp.w | 0) * c
       if (!p.paid && p.s >= DEMO.spark.land) paid += p.paid = p.n

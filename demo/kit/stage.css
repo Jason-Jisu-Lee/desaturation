@@ -4,6 +4,7 @@
 }
 
 :root {
+  --px: 2px;
   --cut: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
 }
 
@@ -53,7 +54,7 @@
   inset: 0;
   isolation: isolate;
   display: grid;
-  grid-template: 88px minmax(0, 1fr) / minmax(0, 1fr) 440px;
+  grid-template: 88px minmax(0, 1fr) / var(--stage) minmax(0, 1fr);
 }
 
 .top {
@@ -65,8 +66,7 @@
 
 .top.end {
   background: var(--panel);
-  border-left: 2px solid var(--line);
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 [data-hue] {
@@ -105,17 +105,15 @@
 .s .btn {
   min-width: 48px;
   height: 48px;
-  padding: 0 14px;
-  background: var(--line);
-  clip-path: var(--cut);
+  padding: 0 10px;
 }
 
 .s .btn:hover {
-  background: var(--off);
+  color: var(--accent);
 }
 
 .s .btn:active {
-  background: var(--text);
+  background: var(--accent);
   color: var(--bg);
 }
 
@@ -134,65 +132,96 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: safe center;
   min-height: 0;
-  padding: 0 24px 16px;
+  padding-bottom: 88px;
   background: var(--panel);
-  border-left: 2px solid var(--line);
   overflow: hidden auto;
   scrollbar-width: none;
 }
 
 .s .row {
   position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template: 28px 28px / 48px minmax(0, 1fr) auto;
-  column-gap: 16px;
-  align-content: center;
   flex: none;
-  height: 96px;
-  padding: 0 20px;
-  text-align: left;
-}
-
-.low .s .row {
-  height: 72px;
-}
-
-.s .row:disabled {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100px;
   color: var(--off);
   cursor: default;
 }
 
-.s .row.own {
-  color: var(--text);
+.low .s .row {
+  height: 76px;
 }
 
-.ic {
-  grid-row: 1 / 3;
-  align-self: center;
-  width: 48px;
-  height: 48px;
-  background: var(--c);
-  mask: var(--i) 0 0 / 100% 100%;
-  image-rendering: pixelated;
+.s .row::before, .s .row::after {
+  content: '';
+  position: absolute;
+  left: 120px;
+  bottom: 0;
+  width: 200px;
+  height: var(--px);
+  background: var(--line);
 }
 
-.lv {
-  grid-area: 2 / 2;
+.s .row::after {
+  width: calc(var(--p) * 200px);
+  background: var(--off);
+}
+
+.row i {
+  margin-left: 12px;
+  font-style: normal;
   color: var(--dim);
 }
 
-.row:disabled:not(.own) .lv {
-  color: inherit;
+.row i:empty, .cost:empty {
+  display: none;
 }
 
-.cost {
-  grid-area: 1 / 3 / 3 / 4;
-  align-self: center;
+.s .row.own {
+  color: var(--dim);
 }
 
-.own .cost {
-  visibility: hidden;
+.s .row.can {
+  color: var(--text);
+  cursor: pointer;
+}
+
+.s .row.can .cost {
+  color: var(--accent);
+}
+
+.s .row.can::after {
+  background: var(--accent);
+}
+
+.s .row.can:hover .name, .s .row.can:hover i {
+  color: var(--accent);
+}
+
+.s .row.can:active {
+  background: var(--accent);
+}
+
+.s .row.can:active :is(.name, .cost, i) {
+  color: var(--bg);
+}
+
+.tip {
+  position: absolute;
+  right: calc(100% - var(--stage) + 16px);
+  max-width: 400px;
+  padding: 14px 20px;
+  background: var(--bg);
+  box-shadow: 0 0 0 var(--px) var(--line);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.one {
+  --px: 4px;
 }

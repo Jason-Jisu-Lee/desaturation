@@ -3,7 +3,7 @@ precision highp float;
 precision highp int;
 uniform sampler2D uPic, uState, uStamp;
 uniform ivec2 uOrigin, uSize;
-uniform int uCell, uH, uRing, uBlock, uBlocks, uCap, uBeam;
+uniform int uCell, uQ, uH, uRing, uBlock, uBlocks, uCap, uBeam;
 uniform float uTime;
 uniform vec3 uInk[8];
 out vec4 o;
@@ -16,10 +16,10 @@ void main() {
   ivec2 cell = ivec2(floor(vec2(f) / float(uCell)));
   o = vec4(0.);
   if (cell.x < 0 || cell.y < 0 || cell.x >= uSize.x || cell.y >= uSize.y) return;
-  ivec2 p = f - cell * uCell;
+  ivec2 p = (f - cell * uCell) / uQ;
   vec4 st = texelFetch(uState, cell, 0);
   int kind = int(st.r * 255. + .5);
-  ivec4 s = ivec4(texelFetch(uStamp, ivec2(p.x + (kind == 3 ? uCell : 0), p.y), 0) * 255. + .5);
+  ivec4 s = ivec4(texelFetch(uStamp, ivec2(p.x + (kind == 3 ? uCell / uQ : 0), p.y), 0) * 255. + .5);
   if (s.r == 0) return;
   vec3 face = texelFetch(uPic, cell, 0).rgb;
   float lum = dot(face, vec3(.299, .587, .114));
@@ -39,6 +39,6 @@ void main() {
   int i = d / uBlock * 8 / uBlocks;
   float[8] hue = float[8](0., 345., 30., 60., 140., 190., 225., 280.);
   float[8] part = float[8](1., 1., .85, .7, .55, .4, .26, .14);
-  vec3 b = i == 0 ? vec3(1.) : wheel(mod(hue[i] + uTime * 90., 360.), i == 1 || i > 5 ? .66 : .6);
+  vec3 b = i == 0 ? vec3(1.) : wheel(mod(hue[i] + (uQ > 1 ? floor(uTime * 3.) * 30. : uTime * 90.), 360.), i == 1 || i > 5 ? .66 : .6);
   o = vec4(i == 0 && s.a > 127 && lum > .5 ? uInk[0] : mix(uInk[0], b, part[i] * (kind == 2 ? .4 : 1.)), 1.);
 }`
