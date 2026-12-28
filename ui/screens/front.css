@@ -46,11 +46,13 @@
   background: transparent;
   color: var(--text);
   border: 2px solid var(--outline);
+  outline: none;
   clip-path: var(--cut);
   cursor: pointer;
 }
 
-.front button.primary {
+.front button:hover,
+.front nav:not(:has(:hover)) button:focus-visible {
   background: var(--text);
   color: var(--bg);
   border-color: var(--text);

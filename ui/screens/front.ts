@@ -11,7 +11,7 @@ export function front(play: () => void) {
   const el = document.createElement('main')
   el.className = 'front'
   el.innerHTML = `<h1 aria-label="Desaturation">${squares.map(([c, s]) => `<span style="${s}">${c}</span>`).join('')}</h1>
-<nav><button class="primary">Start</button><button>Quit</button></nav>`
+<nav><button>Start</button><button>Quit</button></nav>`
   const [first, second] = el.querySelectorAll('button')
   first.onclick = play
   second.onclick = () => close()
