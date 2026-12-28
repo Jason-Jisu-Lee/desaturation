@@ -16,6 +16,7 @@ const value = u => {
 
 let t = 0, wait = 0, gap = 0, idle = 0
 const fly = [], bought = []
+let auto
 while (s.worth[0] && t < 3600) {
   t += DT
   if (!running(s, 0) && (idle += DT) > 0.4) {
@@ -28,6 +29,7 @@ while (s.worth[0] && t < 3600) {
   const want = upgrades.filter(u => !topped(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
   if (want && buy(s, want.id)) {
     bought.push(t)
+    if (want.id === 'auto') auto = t
     gap = Math.max(gap, t - (bought.at(-2) ?? 0))
     wait = slack
     if (s.levels[want.id] === 1 || s.levels[want.id] === want.top || want.id === 'beams' || want.id === 'hue' && s.levels.hue % 5 === 0) say(t, `${want.name} ${s.levels[want.id]}`)
@@ -35,3 +37,4 @@ while (s.worth[0] && t < 3600) {
 }
 say(t, 'Black')
 console.log(`${bought.length} buys, longest wait between two ${Math.round(gap)} seconds, first buy at ${clock(bought[0])}`)
+console.log(`after Autorun: ${bought.filter(b => b > auto).length} buys in ${clock(t - auto)}`)

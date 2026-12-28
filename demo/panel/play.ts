@@ -4,14 +4,17 @@ import './fill.css'
 import './ring.css'
 import './blocks.css'
 import '../../core/main'
+import { wake } from '../../ui/lap/wake'
 
 if (parent !== window) {
   const path = 'M172 2H342V82H2V2H172'
   addEventListener('message', e => {
-    document.documentElement.className = 'panel' + e.data
+    document.documentElement.className = 'panel' + e.data.panel
+    wake.kind = e.data.start
+    if (e.data.replay) wake.again()
   })
   const wait = setInterval(() => {
-    const go = [...document.querySelectorAll('button')].find(b => b.textContent === 'Continue')
+    const go = [...document.querySelectorAll('button')].find(b => b.textContent === 'Start')
     if (!go) return
     clearInterval(wait)
     go.click()

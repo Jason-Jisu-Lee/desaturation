@@ -1,7 +1,7 @@
 import { upgrades, type Id, type Upgrade } from '../../data/upgrades.ts'
 import { worthOf, type Color } from './worth.ts'
 
-export const RUN = 7
+export const RUN = 7, WARM = 0.4
 
 export type Stage = {
   w: number
@@ -10,6 +10,7 @@ export type Stage = {
   worth: number[]
   laps: number[]
   left: number[]
+  warm: number[]
   started: boolean[]
   moves: number
   hue: number
@@ -21,6 +22,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   worth: first.map(worthOf),
   laps: first.map(() => 0),
   left: first.map(() => 0),
+  warm: first.map(() => 0),
   started: first.map(() => false),
   moves: 1,
   hue: 0,
@@ -46,6 +48,7 @@ export function buy(s: Stage, id: Id) {
 
 export function press(s: Stage, i: number) {
   if (!s.worth[i] || !s.started[i] && !s.moves) return false
+  if (!running(s, i)) s.warm[i] = 0
   if (!s.started[i]) s.moves--
   s.started[i] = true
   s.left[i] = RUN
@@ -54,13 +57,19 @@ export function press(s: Stage, i: number) {
 
 export const running = (s: Stage, i: number) => s.worth[i] > 0 && s.started[i] && (s.levels.auto > 0 || s.left[i] > 0)
 
+function pace(s: Stage, i: number, t: number) {
+  const from = s.warm[i], to = Math.min(WARM, from + t)
+  s.warm[i] = to
+  return (to * to - from * from) / (2 * WARM) + from + t - to
+}
+
 export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, roll = Math.random) {
   const { gain, lap, beams, twice, auto } = stats(s)
   for (let i = 0; i < s.worth.length; i++) {
     if (!running(s, i)) continue
     const t = auto ? dt : Math.min(dt, s.left[i]), was = Math.floor(s.laps[i] * beams)
     if (!auto) s.left[i] -= t
-    s.laps[i] += t / lap
+    s.laps[i] += pace(s, i, t) / lap
     for (let n = Math.floor(s.laps[i] * beams) - was; n > 0 && s.worth[i]; n--) {
       const both = roll() < twice, hue = Math.min(s.worth[i], both ? gain * 2 : gain)
       s.worth[i] -= hue

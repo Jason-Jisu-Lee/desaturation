@@ -16,7 +16,7 @@ const play = (stage: Stage) => {
 }
 
 const title = () => {
-  const old = saved(), page = front(() => play(newStage(1, 1, [fromRgb(240, 79, 120)])), old && (() => play(old)))
+  const old = saved(), page = front(() => play(old?.worth.some(w => w) ? old : newStage(1, 1, [fromRgb(240, 79, 120)])))
   box.replaceChildren(page)
   snap(page)
 }
