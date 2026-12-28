@@ -34,7 +34,7 @@
 .front nav {
   display: grid;
   grid-row: 3;
-  gap: 32px;
+  gap: 10px;
   align-content: start;
   margin-top: 72px;
 }
