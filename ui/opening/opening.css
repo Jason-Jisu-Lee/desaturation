@@ -8,6 +8,10 @@
   pointer-events: none;
 }
 
+.opening .hue {
+  z-index: 1;
+}
+
 .notice {
   position: absolute;
   z-index: 1;

@@ -1,4 +1,4 @@
-export const PAN = 0.75, HOLD = 0.15, BUILT = 0.95
+const PAN = 0.75, HOLD = 0.15, BUILT = 0.95
 
 export function arrive(el: HTMLElement, [x, y]: number[], scale: number) {
   el.classList.add('arriving')

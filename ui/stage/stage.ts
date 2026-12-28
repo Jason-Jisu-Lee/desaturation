@@ -15,7 +15,7 @@ import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
 import { arrive } from './arrive'
-import { SIDE, goalOf } from './room'
+import { GOAL, SIDE, TOP } from './room'
 import { total } from './total'
 
 const SAVE = 5, AWAY = 0.5
@@ -53,13 +53,13 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     stage.hue += (e as CustomEvent<number>).detail
     show()
   }
-  const follow = () => box = { ...tiles.eye.box }
+  const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
     const { w, h, scale: k } = fit(el)
     scale = k
-    tiles.size(w - SIDE, h)
+    tiles.size(w - SIDE, h - TOP)
     follow()
-    air.size(w, h, [0, 0, w - SIDE, h], goalOf(w))
+    air.size(w, h, [0, TOP, w - SIDE, h - TOP], GOAL)
     sky.size(w, h, [box.x, box.y, box.w, box.h])
     empty?.size(w, h, box)
   }

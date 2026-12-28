@@ -1,5 +1,3 @@
-export const SIDE = 304
+export const TOP = 88, SIDE = 304, GOAL = [64, 86]
 
-export const goalOf = (w: number) => [w - SIDE + 64, 60]
-
-export const middleOf = (w: number, h: number) => [Math.floor((w - SIDE) / 2), Math.floor(h / 2)]
+export const middleOf = (w: number, h: number) => [Math.floor((w - SIDE) / 2), TOP + Math.floor((h - TOP) / 2)]

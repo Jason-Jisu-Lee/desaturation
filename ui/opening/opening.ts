@@ -6,8 +6,7 @@ import type { Look } from '../../data/colors'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { paint } from '../look/paint'
-import { HOLD, PAN } from '../stage/arrive'
-import { goalOf, middleOf } from '../stage/room'
+import { GOAL, middleOf } from '../stage/room'
 import { total } from '../stage/total'
 import { hole } from './hole'
 import { lights, type Light } from './lights'
@@ -60,7 +59,7 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
     orbs.size(cols, rows)
     gap.size(cols, rows)
     wheel.size(outer, h >= 900 ? 40 : 32, 4)
-    air.size(w, h, [0, 0, w, h], goalOf(w))
+    air.size(w, h, [0, 0, w, h], GOAL)
   }
   const cover = (from: HTMLCanvasElement) => g.drawImage(from, Math.round(w / 2 - from.width / 2 * c), Math.round(h / 2 - from.height / 2 * c), from.width * c, from.height * c)
   const show = (now: number) => {
@@ -98,9 +97,10 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
     g.imageSmoothingEnabled = false
     if (built === Infinity) show(now)
     else {
-      const [x, y] = middleOf(w, h), k = ease(part(now, built + HOLD, PAN)), far = Math.hypot(w, h) / c / 2 + 60
-      gap.draw(gap.el.width / 2 + (x - w / 2) / c * k, gap.el.height / 2 + (y - h / 2) / c * k, CELL / 2 / c + part(now, built, OPEN) ** 1.8 * far, toRgb(colorOf(stage.worth[0])))
+      const under = el.nextElementSibling!.getBoundingClientRect(), [x, y] = middleOf(w, h).map((v, i) => Math.round(v + [under.x, under.y][i] / scale)), far = Math.hypot(w, h) / c / 2 + 60
+      gap.draw(gap.el.width / 2 + (x - w / 2) / c, gap.el.height / 2 + (y - h / 2) / c, CELL / 2 / c + part(now, built, OPEN) ** 1.8 * far, toRgb(colorOf(stage.worth[0])))
       cover(gap.el)
+      g.clearRect(x - CELL / 2, y - CELL / 2, CELL, CELL)
       if (now > built + OPEN) return close()
     }
     const paid = air.draw(now, box(), -1)

@@ -3,7 +3,7 @@
   left: 0;
   top: 0;
   display: grid;
-  grid-template: 120px minmax(0, 1fr) / minmax(0, 1fr) 304px;
+  grid-template: 88px minmax(0, 1fr) / minmax(0, 1fr) 304px;
   isolation: isolate;
   overflow: hidden;
   transform-origin: 0 0;
@@ -63,6 +63,10 @@
   translate: 100% 0;
 }
 
+.stage.arriving .hue {
+  visibility: hidden;
+}
+
 .stage.arriving .corner {
   opacity: 0;
 }
@@ -95,7 +99,7 @@
 
 .field {
   position: relative;
-  grid-area: 1 / 1 / -1 / 2;
+  grid-area: 2 / 1;
   overflow: hidden;
   touch-action: none;
 }
