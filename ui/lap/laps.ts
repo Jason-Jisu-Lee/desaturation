@@ -7,7 +7,7 @@ import { numbers } from './number'
 import { LAND, drawSpark, spark, type Spark } from './spark'
 import { drawGather } from './gather'
 
-const GOAL = [64, 86], LANES = [0, -1, 1, -2, 2], MOST = 90, CROWD = 36
+const GOAL = [64, 86], LANES = [0, -1, 1, -2, 2], CROWD = 36
 
 export function laps(look: Look, stage: Stage) {
   const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, number = numbers(look)
@@ -30,10 +30,10 @@ export function laps(look: Look, stage: Stage) {
       el.height = h
       field = room
     },
-    add(i: number, hue: number, at: number, lap: number, box: Box) {
-      const { x, y, w, cell } = box, many = seen(box), [left, top, wide, high] = field, across = w / cell, px = x + (i % across + 0.5) * cell, py = y + (Math.floor(i / across) + 0.5) * cell
+    add(i: number, hue: number, at: number, box: Box) {
+      const { x, y, w, cell } = box, [left, top, wide, high] = field, across = w / cell, px = x + (i % across + 0.5) * cell, py = y + (Math.floor(i / across) + 0.5) * cell
       const out = px < left || py < top || px > left + wide || py > top + high
-      if (out || many > CROWD && Math.random() * many * LAND > MOST * lap) {
+      if (out || seen(box) > CROWD) {
         const same = quiet.at(-1)
         if (same?.at === at) same.hue += hue
         else quiet.push({ at, hue })
@@ -48,10 +48,10 @@ export function laps(look: Look, stage: Stage) {
       sparks.push(p)
     },
     draw(now: number, box: Box, hover: number) {
-      const { x, y, w, cell } = box, paid = flying(), across = w / cell
+      const { x, y, w, cell } = box, paid = flying(), across = w / cell, few = seen(box) <= CROWD
       sparks = sparks.filter(p => now - p.at < LAND)
       quiet = quiet.filter(p => now - p.at < LAND)
-      const busy = sparks.length > 0 || flash.any() || hover >= 0
+      const busy = few && sparks.length > 0 || flash.any() || hover >= 0
       if (busy || !blank) g.clearRect(0, 0, el.width, el.height)
       const spot = (p: Spark) => [x + (p.i % across + 0.5) * cell, y + Math.floor(p.i / across) * cell] as const
       inside()
@@ -62,10 +62,11 @@ export function laps(look: Look, stage: Stage) {
       blank = !drawGather(g, stage, box) && !busy
       flash.draw(g, now, box)
       g.restore()
+      if (!few) return paid - flying()
       for (const p of sparks) drawSpark(g, p, now - p.at, ...spot(p), GOAL, look.bg)
       if (box.y < field[1]) inside()
       else g.save()
-      if (seen(box) <= CROWD) for (const p of sparks) if (!p.read) number(g, p, now - p.at, ...spot(p))
+      for (const p of sparks) if (!p.read) number(g, p, now - p.at, ...spot(p))
       g.restore()
       return paid - flying()
     },

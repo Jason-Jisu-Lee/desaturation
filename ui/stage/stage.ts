@@ -85,7 +85,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
       if (away) return paid += hue
       air.blink(i, now, true, Math.min(1, 5 * lap))
       if (twice) tiles.whiten(i, now)
-      air.add(i, hue, now, lap, box)
+      air.add(i, hue, now, box)
     }, i => air.blink(i, now))
     sky.draw(now)
     tiles.draw(now)
