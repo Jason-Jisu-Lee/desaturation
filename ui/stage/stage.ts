@@ -1,6 +1,5 @@
 import './stage.css'
 import type { Look } from '../../data/colors'
-import { ring } from '../../audio/lap'
 import { save } from '../../core/save/save'
 import { press, reveal, running, stats, step, type Stage } from '../../core/rules/stage'
 import { back } from '../back/back'
@@ -74,7 +73,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   }
   const frame = () => {
     const now = clock(), dt = now - was, away = dt > AWAY, { lap } = stats(stage)
-    let paid = 0, rung = false
+    let paid = 0
     was = now
     if (empty) {
       sky.draw(now)
@@ -84,12 +83,10 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     }
     step(stage, dt, (i, hue, twice) => {
       if (away) return paid += hue
-      rung = true
       air.blink(i, now, true, Math.min(1, 5 * lap))
       if (twice) tiles.whiten(i, now)
       air.add(i, hue, now, lap, box)
     }, i => air.blink(i, now))
-    if (rung) ring(stage.started.filter(s => s).length / lap)
     sky.draw(now)
     tiles.draw(now)
     follow()

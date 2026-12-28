@@ -1,0 +1,53 @@
+:is(.count1, .count2, .count3) .endless .name {
+  display: inline-block;
+}
+
+:is(.count1, .count2, .count3, .count4) .endless .level {
+  display: inline-block;
+  position: static;
+  width: auto;
+  height: auto;
+  margin-left: 12px;
+  translate: 0 -4px;
+  background: none;
+  mask: none;
+  font-size: 37.3333px;
+  line-height: 44px;
+  opacity: 0.6;
+}
+
+.count1 .level::before {
+  content: '(';
+}
+
+.count1 .level::after {
+  content: ')';
+}
+
+.count1 .row:not(.endless) .level::before,
+.count1 .row:not(.endless) .level::after {
+  content: none;
+}
+
+.count3 .endless .level {
+  margin-left: 6px;
+  translate: 0 -20px;
+}
+
+.count4 .endless .level {
+  position: absolute;
+  left: auto;
+  right: 12px;
+  top: -20px;
+  bottom: auto;
+  padding: 0 12px;
+  translate: 0;
+  background: var(--edge);
+  color: var(--text);
+  line-height: 32px;
+  opacity: 1;
+}
+
+.count4 .endless.can:is(:hover, :focus-visible) .level {
+  color: var(--bg);
+}

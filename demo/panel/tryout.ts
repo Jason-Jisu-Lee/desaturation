@@ -1,8 +1,8 @@
-import './level.css'
-import { lapSound } from '../../audio/lap'
+import './count.css'
 import { load } from '../../core/boards/boards'
 import { GATHER, GROW, newStage } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
+import { rise } from '../../ui/board/rise'
 import { fonts } from '../../ui/look/font'
 import { stageScreen } from '../../ui/stage/stage'
 
@@ -19,15 +19,14 @@ export async function tryout() {
     const s = await pick(side), all = s.worth.map(() => true)
     close()
     Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0, seen: 4 })
-    s.levels = { hue: 20, speed: 6, twice: 2, auto: 1 }
+    s.levels = { hue: 20, speed: 0, twice: 2, auto: 1 }
     close = stageScreen(s, look, true, start)
   }
   await fonts
-  addEventListener('message', ({ data: { tiles, sound, level, again } }) => {
+  addEventListener('message', ({ data: { tiles, lap, count, again } }) => {
     side = tiles
-    lapSound.pick = sound
-    document.documentElement.classList.remove('level1', 'level2', 'level3')
-    if (level) document.documentElement.classList.add('level' + level)
+    rise.pick = lap
+    for (const n of [1, 2, 3, 4]) document.documentElement.classList.toggle('count' + n, n === count)
     if (again) start()
   })
   parent.postMessage('ready', '*')

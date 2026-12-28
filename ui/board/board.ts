@@ -2,6 +2,7 @@ import type { Look } from '../../data/colors'
 import { GATHER, GROW, gathering, running, stats, type Stage } from '../../core/rules/stage'
 import { program } from '../gl/program'
 import { face } from './face'
+import { rise } from './rise'
 import { shader } from './shader'
 import { socket, tinted, type Stamp } from './socket'
 import { view } from './view'
@@ -30,7 +31,7 @@ export function board(stage: Stage, look: Look) {
     if (!stamps.has(box.cell)) stamps.set(box.cell, socket(box.cell))
     const stamp = stamps.get(cell = box.cell)!
     put(2, cell * 2, cell, stamp.data)
-    for (const [name, v] of Object.entries({ uRing: stamp.ring, uBlock: stamp.block, uBlocks: stamp.blocks, uCap: stamp.cap, uCell: cell })) gl.uniform1i(at(name), v)
+    for (const [name, v] of Object.entries({ uRing: stamp.ring, uBlock: stamp.block, uBlocks: stamp.blocks, uCap: stamp.cap, uCell: cell, uEdge: stamp.edge })) gl.uniform1i(at(name), v)
   }
   return {
     el,
@@ -72,6 +73,7 @@ export function board(stage: Stage, look: Look) {
       put(0, stage.w, stage.h, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform2i(at('uOrigin'), box.x, box.y)
+      gl.uniform1i(at('uRise'), still ? 0 : rise.pick)
       draw()
     },
   }
