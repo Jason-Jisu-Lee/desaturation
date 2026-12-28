@@ -34,13 +34,14 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   moves: 1,
   hue: 0,
   seen: 1,
-  levels: { hue: 0, speed: 0, auto: 0, twice: 0 },
+  levels: { hue: 0, beam: 0, speed: 0, auto: 0, twice: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [fromRgb(240, 79, 120)])
 
 const effects: Record<Id, (level: number) => number> = {
   hue: n => 1 + n,
+  beam: n => n,
   speed: n => 1 + n / 10,
   auto: n => n,
   twice: n => n * 5,
@@ -50,8 +51,10 @@ export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id]
 
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP / effectOf(s, 'speed'), twice = effectOf(s, 'twice') / 100
-  return { gain, lap, twice, auto: s.levels.auto > 0, rate: gain / lap * (1 + twice) }
+  return { gain, lap, twice, beam: s.levels.beam > 0, auto: s.levels.auto > 0, rate: gain / lap * (1 + twice) }
 }
+
+export const untouched = (s: Stage) => !s.hue && !Object.values(s.levels).some(Boolean)
 
 export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
 
@@ -80,12 +83,14 @@ export function reveal(s: Stage) {
 }
 
 export function press(s: Stage, i: number) {
-  if (!s.worth[i] || !s.started[i] && !s.moves) return false
+  const hue = Math.min(s.worth[i], effectOf(s, 'hue'))
+  s.worth[i] -= hue
+  if (!s.worth[i] || !s.levels.beam || !s.started[i] && !s.moves) return hue
   if (!running(s, i)) s.warm[i] = 0
   if (!s.started[i]) s.moves--
   s.started[i] = true
   s.left[i] = RUN
-  return true
+  return hue
 }
 
 export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, launched: (i: number) => void = () => {}, roll = Math.random) {

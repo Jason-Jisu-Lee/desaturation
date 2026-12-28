@@ -1,16 +1,21 @@
 import { upgrades } from '../data/upgrades.ts'
 import { buy, costOf, firstStage, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
 
-const DT = 1 / 30, FLY = 0.78, slack = +(process.argv[2] ?? 1.5)
+const DT = 1 / 30, FLY = 0.78, slack = +(process.argv[2] ?? 1.5), CLICKS = +(process.argv[3] ?? 4)
 const s = firstStage(), total = s.worth[0]
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
-const say = (t, text) => console.log(clock(t).padStart(6), text.padEnd(20), `${Math.round(stats(s).rate)} a second`.padEnd(18), `${(100 - s.worth[0] / total * 100).toFixed(1)}% drained`)
+const say = (t, text) => console.log(clock(t).padStart(6), text.padEnd(20), `${Math.round(income())} a second`.padEnd(18), `${(100 - s.worth[0] / total * 100).toFixed(1)}% drained`)
 const value = u => {
-  const now = stats(s).rate
+  const now = income()
   s.levels[u.id]++
-  const then = stats(s).rate
+  const then = income()
   s.levels[u.id]--
   return u.id === 'auto' ? 0.35 : then / now - 1
+}
+
+const income = () => {
+  const { gain, rate, beam, auto } = stats(s)
+  return gain * (auto ? 0 : CLICKS) + (beam ? rate : 0)
 }
 
 let t = 0, wait = 0, gap = 0, idle = 0
@@ -18,8 +23,8 @@ const fly = [], bought = []
 let auto
 while (s.worth[0] && t < 3600) {
   t += DT
-  if (!running(s, 0) && (idle += DT) > 0.4) {
-    press(s, 0)
+  if ((!s.levels.auto || !running(s, 0)) && (idle += DT) >= 1 / CLICKS) {
+    fly.push([t + FLY, press(s, 0)])
     idle = 0
   }
   step(s, DT, (_, hue) => fly.push([t + FLY, hue]))

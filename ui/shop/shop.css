@@ -49,8 +49,34 @@
   height: 80px;
 }
 
-.shop .grid:disabled {
+.shop .grid:disabled:not(.locked) {
   visibility: hidden;
+}
+
+.shop .grid.locked {
+  position: relative;
+  overflow: hidden;
+  outline: 4px solid var(--line);
+  opacity: 1;
+  color: var(--text);
+  font-size: 112px;
+  line-height: 1;
+}
+
+.low.shop .grid.locked {
+  font-size: 74.67px;
+}
+
+.grid.locked::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  background: conic-gradient(from 20deg at 40% 60%, #4d9be6, #484a77, #4d65b4, #323353, #8fd3ff, #4d65b4, #4d9be6);
+  filter: blur(16px) brightness(0.55);
+}
+
+.grid.locked span {
+  position: relative;
 }
 
 .grid img {
@@ -126,7 +152,7 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-:root:not(.dev) .shop:not(.open) :is(.shelf, .corner, .arrow, .side, p) {
+:root:not(.dev) .shop:not(.open) :is(.shelf, .corner, .arrow, p) {
   display: none;
 }
 

@@ -1,9 +1,9 @@
 import type { Box } from '../board/view'
 import { lane } from '../board/socket'
 
-const BLINK = 0.07, TINY = 12
+const BLINK = 0.07, REST = 0.34, TINY = 12
 
-type Blink = { at: number, white: boolean, force: number }
+type Blink = { at: number, force: number }
 
 export const tile = (i: number, { x, y, w, cell }: Box) => {
   const m = cell < TINY ? 0 : lane(cell), across = Math.round(w / cell)
@@ -11,10 +11,14 @@ export const tile = (i: number, { x, y, w, cell }: Box) => {
 }
 
 export function blinks(across: number, down: number) {
-  const list = new Map<number, Blink>(), el = Object.assign(document.createElement('canvas'), { width: across, height: down }), small = el.getContext('2d')!, ink = small.createImageData(across, down)
+  const list = new Map<number, Blink>(), last = new Float64Array(across * down).fill(-1), el = Object.assign(document.createElement('canvas'), { width: across, height: down }), small = el.getContext('2d')!, ink = small.createImageData(across, down)
   return {
     any: () => list.size > 0,
-    add: (i: number, at: number, white: boolean, force: number) => list.set(i, { at, white, force }),
+    add(i: number, at: number, force: number) {
+      if (at - last[i] < REST) return
+      last[i] = at
+      list.set(i, { at, force })
+    },
     draw(g: CanvasRenderingContext2D, now: number, box: Box) {
       const tiny = box.cell < TINY
       for (const [i, b] of list) if (now - b.at >= BLINK) list.delete(i)
@@ -23,12 +27,12 @@ export function blinks(across: number, down: number) {
       for (const [i, b] of list) {
         const alpha = (now - b.at < BLINK / 2 ? 0.4 : 0.18) * b.force
         if (tiny) {
-          if (b.white) ink.data.fill(255, i * 4, i * 4 + 3)
+          ink.data.fill(255, i * 4, i * 4 + 3)
           ink.data[i * 4 + 3] = alpha * 255
           continue
         }
         g.globalAlpha = alpha
-        g.fillStyle = b.white ? '#fff' : '#000'
+        g.fillStyle = '#fff'
         g.fillRect(...tile(i, box))
       }
       g.globalAlpha = 1

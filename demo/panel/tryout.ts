@@ -16,8 +16,7 @@ export async function tryout() {
   const start = async () => {
     const s = await pick(side), all = s.worth.map(() => true)
     close()
-    Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0, seen: 4 })
-    s.levels = { hue: 20, speed: 0, twice: 2, auto: 1 }
+    if (side > 1) Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0, seen: 5, levels: { hue: 20, beam: 1, speed: 0, twice: 2, auto: 1 } })
     close = stageScreen(s, look, true, start)
   }
   await fonts

@@ -24,7 +24,7 @@ export function laps(look: Look, stage: Stage, few: () => boolean) {
   return {
     el,
     flying,
-    blink: (i: number, at: number, white = true, force = 1) => flash.add(i, at, white, force),
+    blink: (i: number, at: number, force = 1) => flash.add(i, at, force),
     size(w: number, h: number, room: number[]) {
       el.width = w
       el.height = h

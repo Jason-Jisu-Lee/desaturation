@@ -29,7 +29,15 @@ assert.ok(![...names].some(n => /undefined|  /.test(n)))
 assert.equal(nameOf([0, 0, 0]), 'Black')
 assert.equal(nameOf([245, 84, 63]), 'Rich pink')
 
+const click = one([245, 84, 63]), before = click.worth[0]
+assert.equal(press(click, 0), 1)
+click.levels.hue = 4
+assert.equal(press(click, 0), 5)
+assert.equal(click.worth[0], before - 6)
+assert.equal(run(click, 10).length, 0)
+
 const slow = one([245, 84, 63])
+slow.levels.beam = 1
 assert.equal(run(slow, 10).length, 0)
 assert.ok(press(slow, 0))
 assert.equal(slow.moves, 0)
@@ -58,7 +66,7 @@ for (const u of upgrades) {
 
 const count = (levels, seconds = 6, roll) => {
   const s = one([245, 84, 63])
-  Object.assign(s.levels, { auto: 1, ...levels })
+  Object.assign(s.levels, { beam: 1, auto: 1, ...levels })
   press(s, 0)
   return run(s, seconds + GATHER + 0.01, roll)
 }
@@ -78,9 +86,9 @@ assert.equal(count({ hue: 3 })[0][0], 4)
 assert.deepEqual(count({ hue: 3, twice: 1 }, 6, () => 0)[0], [8, true])
 
 const last = one([10, 0, 0])
-Object.assign(last.levels, { auto: 1, hue: 4 })
-press(last, 0)
-assert.equal(run(last, 30).reduce((sum, [hue]) => sum + hue, 0), 10)
+Object.assign(last.levels, { beam: 1, auto: 1, hue: 3 })
+assert.equal(press(last, 0), 4)
+assert.equal(run(last, 30).reduce((sum, [hue]) => sum + hue, 0), 6)
 assert.equal(last.worth[0], 0)
 assert.ok(!press(last, 0))
 

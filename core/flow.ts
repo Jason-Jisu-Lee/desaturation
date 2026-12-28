@@ -1,6 +1,6 @@
 import { looks } from '../data/colors'
 import { load } from './boards/boards'
-import { black, type Stage } from './rules/stage'
+import { black, untouched, type Stage } from './rules/stage'
 import { saved } from './save/save'
 import { frame } from '../ui/frame/frame'
 import { snap } from '../ui/frame/snap'
@@ -31,7 +31,7 @@ export async function begin() {
     const reach = last ? Math.max(last.reach, black(last) ? last.board + 1 : 0) : 0
     shop(look, reach, last?.board ?? 0, title, async board => {
       const stage = last = last?.board === board && !black(last) ? last : await load(board, reach)
-      stageScreen(stage, look, !stage.started.some(s => s), browse)
+      stageScreen(stage, look, untouched(stage), browse)
     })
   }
 
