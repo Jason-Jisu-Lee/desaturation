@@ -1,0 +1,88 @@
+.s5 .rows {
+  display: grid;
+  grid-template-columns: 192px 192px;
+  place-content: safe center;
+  gap: 16px;
+}
+
+.s5 .stage .row {
+  --hue: #f04f78;
+  isolation: isolate;
+  height: 192px;
+  color: var(--dim);
+  background: var(--bg);
+  box-shadow: inset 0 8px #04070d, inset 8px 0 #080d18, inset 0 -8px color-mix(in srgb, var(--line), var(--off) 20%), inset -8px 0 var(--line);
+}
+
+.s5 .stage.low .row {
+  height: 144px;
+}
+
+.s5 .stage .row:nth-child(2) {
+  --hue: #f79617;
+}
+
+.s5 .stage .row:nth-child(3) {
+  --hue: #f9c22b;
+}
+
+.s5 .stage .row:nth-child(4) {
+  --hue: #91db69;
+}
+
+.s5 .stage .row:nth-child(5) {
+  --hue: #30e1b9;
+  grid-column: 1 / 3;
+  justify-self: center;
+  width: 192px;
+}
+
+.s5 .name {
+  width: 160px;
+}
+
+.s5 .bar {
+  position: absolute;
+  z-index: -1;
+  inset: 8px;
+  width: auto;
+  height: auto;
+  background: linear-gradient(#3b4150 0 0) bottom / 100% calc(var(--p) * 100%) no-repeat;
+}
+
+.s5 .stage .row.can {
+  color: var(--bg);
+}
+
+.s5 .row.can .bar {
+  background: var(--hue);
+  box-shadow: inset 4px 4px color-mix(in srgb, var(--hue), #000 25%);
+}
+
+.s5 .stage .row:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+.s5 .stage .row.can:is(:hover, :focus-visible) .name {
+  color: var(--bg);
+}
+
+.s5 .stage .row.can:is(:hover, :focus-visible) .bar {
+  background: color-mix(in srgb, var(--hue), #fff 45%);
+}
+
+.s5 .stage .row.can:active {
+  background: var(--bg);
+}
+
+.s5 .stage .row.can:active .bar {
+  background: #fff;
+}
+
+.s5 .stage .row.own {
+  color: var(--off);
+}
+
+.s5 .row.own .bar {
+  background: #000;
+}

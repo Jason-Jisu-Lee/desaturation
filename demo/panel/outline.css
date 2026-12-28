@@ -1,0 +1,56 @@
+.s1 .rows {
+  align-items: center;
+  gap: 20px;
+}
+
+.s1 .stage .row {
+  width: 352px;
+  height: 88px;
+  margin: 4px 0;
+  background: var(--bg);
+  box-shadow: 0 -4px var(--line), 0 4px var(--line), -4px 0 var(--line), 4px 0 var(--line);
+}
+
+.s1 .stage.low .row {
+  height: 72px;
+}
+
+.s1 .stage.low .rows {
+  gap: 12px;
+}
+
+.s1 .name {
+  translate: 0 -4px;
+}
+
+.s1 .bar {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: calc(100% - 16px);
+}
+
+.s1 .stage .row:is(:hover, :focus-visible) {
+  box-shadow: 0 -4px var(--off), 0 4px var(--off), -4px 0 var(--off), 4px 0 var(--off);
+}
+
+.s1 .stage .row.can:is(:hover, :focus-visible) {
+  background: var(--text);
+  box-shadow: 0 -4px var(--text), 0 4px var(--text), -4px 0 var(--text), 4px 0 var(--text);
+}
+
+.s1 .stage .row.can:is(:hover, :focus-visible) .name {
+  color: var(--bg);
+}
+
+.s1 .stage .row.can:is(:hover, :focus-visible) .bar {
+  background: var(--bg);
+}
+
+.s1 .stage .row.can:active {
+  background: var(--accent);
+}
+
+.s1 .row.own .bar {
+  visibility: hidden;
+}

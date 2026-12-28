@@ -1,0 +1,57 @@
+.s3 .rows {
+  align-items: center;
+  gap: 12px;
+}
+
+.s3 .stage .row {
+  --face: color-mix(in srgb, var(--line) 60%, var(--bg));
+  width: 360px;
+  height: 104px;
+  gap: 8px;
+  padding-top: 12px;
+  background: linear-gradient(var(--face) 0 0) 0 12px / 100% calc(100% - 12px) no-repeat;
+  box-shadow: inset 0 -4px var(--bg);
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
+.s3 .stage.low .row {
+  height: 92px;
+}
+
+.s3 .stage.low .rows {
+  gap: 8px;
+}
+
+.s3 .bar {
+  height: 8px;
+  background: linear-gradient(var(--off) 0 0) 0 / calc(var(--p) * 100%) no-repeat var(--bg);
+}
+
+.s3 .stage .row.can {
+  --face: color-mix(in srgb, var(--line), var(--off) 45%);
+  padding: 0 0 12px;
+  background: var(--face);
+  box-shadow: inset 0 4px color-mix(in srgb, var(--face), var(--text) 30%), inset 0 -16px color-mix(in srgb, var(--face), var(--bg) 60%);
+}
+
+.s3 .stage .row.can:is(:hover, :focus-visible) {
+  --face: color-mix(in srgb, var(--line), var(--off) 85%);
+}
+
+.s3 .stage .row.can:is(:hover, :focus-visible) .name {
+  color: var(--text);
+}
+
+.s3 .stage .row.can:active {
+  padding: 12px 0 0;
+  background: linear-gradient(var(--face) 0 0) 0 12px / 100% calc(100% - 12px) no-repeat;
+  box-shadow: inset 0 -4px var(--bg);
+}
+
+.s3 .stage .row.can:active .name {
+  color: var(--accent);
+}
+
+.s3 .row.own .bar {
+  visibility: hidden;
+}
