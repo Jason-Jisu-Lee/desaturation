@@ -25,10 +25,10 @@ export function panel(stage: Stage, bought: () => void) {
     row.onkeydown = e => {
       if (e.repeat && e.key !== 'Tab') e.preventDefault()
     }
-    row.onfocus = () => box.show(u, el.offsetTop + row.offsetTop + row.offsetHeight / 2)
+    row.onfocus = () => box.show(u, row)
     row.onmouseenter = () => {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      box.show(u, el.offsetTop + row.offsetTop + row.offsetHeight / 2)
+      box.show(u, row)
     }
     row.onmouseleave = row.onblur = box.hide
     let later = k >= stage.seen

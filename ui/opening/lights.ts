@@ -1,4 +1,6 @@
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16), GLOW = 0.42, TONES = 7, RING = [1, 0.8, 1.9]
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
+
+const GLOW = 0.42, TONES = 7, RING = [1, 0.8, 1.9]
 
 export type Light = { x: number, y: number, level: number, lit: boolean, pop: number, near: boolean }
 

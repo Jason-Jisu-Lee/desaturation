@@ -1,5 +1,5 @@
 import { upgrades, type Id, type Upgrade } from '../../data/upgrades.ts'
-import { fromRgb, worthOf, type Color } from './worth.ts'
+import { worthOf, type Color } from './worth.ts'
 
 export const RUN = 7, GATHER = 0.6, GROW = 0.3
 
@@ -37,7 +37,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, beam: 0, speed: 0, auto: 0, twice: 0 },
 })
 
-export const firstStage = () => newStage(1, 1, [fromRgb(240, 79, 120)])
+export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
 
 const effects: Record<Id, (level: number) => number> = {
   hue: n => 1 + n,

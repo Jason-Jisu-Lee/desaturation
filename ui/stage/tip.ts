@@ -20,11 +20,12 @@ export function tip(stage: Stage) {
   return {
     el,
     update,
-    show(u: Upgrade, middle: number) {
+    show(u: Upgrade, row: HTMLElement) {
       on = u
       update()
       el.hidden = false
-      el.style.top = 2 * Math.round((middle - el.offsetHeight / 2) / 2) + 'px'
+      if (el.closest('.dock')) el.style.left = Math.min(row.offsetLeft - 2, el.parentElement!.offsetWidth - el.offsetWidth - 8) + 'px'
+      else el.style.top = 2 * Math.round((row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2) / 2) + 'px'
     },
     hide() {
       on = null

@@ -8,12 +8,12 @@ import { numbers } from './number'
 import { LAND, drawSpark, spark, type Spark } from './spark'
 import { drawGather } from './gather'
 
-const GOAL = [64, 86], LANES = [0, -1, 1, -2, 2]
+const LANES = [0, -1, 1, -2, 2]
 
 export function laps(look: Look, stage: Stage, few: () => boolean) {
   const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, number = numbers(look)
   const flash = blinks(stage.w, stage.h)
-  let sparks: Spark[] = [], quiet: { at: number, hue: number }[] = [], blank = true, field = [0, 0, 0, 0]
+  let sparks: Spark[] = [], quiet: { at: number, hue: number }[] = [], blank = true, field = [0, 0, 0, 0], goal = [0, 0]
   const inside = () => {
     g.save()
     g.beginPath()
@@ -25,10 +25,11 @@ export function laps(look: Look, stage: Stage, few: () => boolean) {
     el,
     flying,
     blink: (i: number, at: number, force = 1) => flash.add(i, at, force),
-    size(w: number, h: number, room: number[]) {
+    size(w: number, h: number, room: number[], to: number[]) {
       el.width = w
       el.height = h
       field = room
+      goal = to
     },
     add(i: number, hue: number, at: number, box: Box) {
       const { x, y, w, cell } = box, [left, top, wide, high] = field, across = w / cell, px = x + (i % across + 0.5) * cell, py = y + (Math.floor(i / across) + 0.5) * cell
@@ -62,7 +63,7 @@ export function laps(look: Look, stage: Stage, few: () => boolean) {
       flash.draw(g, now, box)
       g.restore()
       if (!shows) return paid - flying()
-      for (const p of sparks) drawSpark(g, p, now - p.at, ...spot(p), GOAL, look.bg)
+      for (const p of sparks) drawSpark(g, p, now - p.at, ...spot(p), goal, look.bg)
       if (box.y < field[1]) inside()
       else g.save()
       for (const p of sparks) if (!p.read) number(g, p, now - p.at, ...spot(p), cell)

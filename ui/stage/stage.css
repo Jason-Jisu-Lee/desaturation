@@ -55,6 +55,22 @@
   pointer-events: none;
 }
 
+.stage :is(.corner, .rows) {
+  transition: opacity 0.4s, translate 0.35s steps(9);
+}
+
+.stage.arriving .rows {
+  translate: 100% 0;
+}
+
+.stage.arriving .corner {
+  opacity: 0;
+}
+
+.stage.dock.arriving .rows {
+  translate: 0 132px;
+}
+
 .corner {
   display: flex;
   align-items: center;

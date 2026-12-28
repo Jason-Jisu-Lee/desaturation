@@ -1,4 +1,5 @@
 import './stage.css'
+import './dock.css'
 import type { Look } from '../../data/colors'
 import { save } from '../../core/save/save'
 import { press, reveal, stats, step, type Stage } from '../../core/rules/stage'
@@ -14,12 +15,13 @@ import { cross } from './icon'
 import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
-import { SIDE, TOP } from './room'
+import { arrive } from './arrive'
+import { goalOf, rooms } from './room'
 import { total } from './total'
 
 const SAVE = 5, AWAY = 0.5
 
-export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void) {
+export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void, room = rooms.side, from?: number[]) {
   const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')
   const sky = back(look), tiles = board(stage, look), air = laps(look, stage, tiles.eye.few), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
@@ -29,7 +31,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   const read = readout(stage)
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
   let box: Box, scale = 1, was = clock(), kept = was, raf = 0
-  el.className = 'stage'
+  el.className = `stage ${room.name}`
   corner.className = 'corner'
   field.className = 'field'
   corner.innerHTML = `<button class="leave" aria-label="Back">${cross}</button>`
@@ -41,7 +43,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     el.classList.add('placing')
   }
   document.body.append(el)
-  fadeIn(el)
+  if (!from) fadeIn(el)
 
   const show = () => {
     hue.set(stage.hue)
@@ -52,13 +54,13 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     stage.hue += (e as CustomEvent<number>).detail
     show()
   }
-  const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
+  const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + room.top }
   const size = () => {
     const { w, h, scale: k } = fit(el)
     scale = k
-    tiles.size(w - SIDE, h - TOP)
+    tiles.size(w - room.side, h - room.top - room.bottom)
     follow()
-    air.size(w, h, [0, TOP, w - SIDE, h - TOP])
+    air.size(w, h, [0, room.top, w - room.side, h - room.top - room.bottom], goalOf(room, h))
     sky.size(w, h, [box.x, box.y, box.w, box.h])
     empty?.size(w, h, box)
   }
@@ -131,11 +133,12 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   el.addEventListener('webglcontextrestored', () => {
     if (!el.isConnected) return
     close()
-    stageScreen(stage, look, false, leave)
+    stageScreen(stage, look, false, leave, room)
   }, true)
   addEventListener('pagehide', keep)
   addEventListener('hue', give)
   size()
+  if (from) arrive(el, from, scale)
   addEventListener('resize', size)
   show()
   frame()

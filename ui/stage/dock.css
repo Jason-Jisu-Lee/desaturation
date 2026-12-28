@@ -1,0 +1,97 @@
+.stage.dock {
+  grid-template: minmax(0, 1fr) 124px / minmax(0, 1fr);
+}
+
+body:has(.stage.dock) .dev-console {
+  top: 12px;
+  bottom: auto;
+}
+
+.dock .field {
+  grid-area: 1 / 1;
+}
+
+.dock .corner {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  height: 88px;
+  background: none;
+}
+
+.dock .hue {
+  grid-area: 2 / 1;
+  z-index: 1;
+  align-self: center;
+  justify-self: start;
+  padding: 0 32px;
+}
+
+.dock .about {
+  top: auto;
+  bottom: 148px;
+  left: 32px;
+}
+
+.dock .rows {
+  grid-area: 2 / 1;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 12px 32px 0 256px;
+  background: var(--bg);
+  box-shadow: 0 -4px var(--line);
+  overflow: visible;
+}
+
+.stage.dock .row {
+  width: 232px;
+  height: 76px;
+  margin: 0 4px;
+}
+
+.stage.low.dock .rows {
+  gap: 4px;
+  padding: 12px 16px 0 216px;
+}
+
+.stage.low.dock .row {
+  width: 200px;
+}
+
+.dock .name {
+  translate: 0 -8px;
+  font-size: 37.3333px;
+  line-height: 32px;
+}
+
+.dock .endless .name {
+  translate: 0 -2px;
+}
+
+.dock .level {
+  --step: round(down, 216px / var(--top), 1px);
+  bottom: 16px;
+  height: 8px;
+  mask: linear-gradient(90deg, #000 calc(var(--step) - 2px), transparent 0) 0 0 / var(--step) 100%;
+}
+
+.low.dock .level {
+  --step: round(down, 184px / var(--top), 1px);
+}
+
+.dock .endless .level {
+  top: -18px;
+  bottom: auto;
+  height: auto;
+}
+
+.dock .bar {
+  bottom: 6px;
+}
+
+.dock .tip {
+  right: auto;
+  bottom: 148px;
+}
