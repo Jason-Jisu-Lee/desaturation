@@ -10,23 +10,32 @@
   pointer-events: none;
 }
 
-.tip p:first-child {
-  display: flex;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 8px;
-}
-
-.tip span {
+.tip .value {
+  margin-top: 8px;
   color: var(--dim);
 }
 
+.tip .value svg {
+  width: 24px;
+  margin: 0 12px;
+  fill: var(--dim);
+}
+
 .tip b {
-  margin-left: 12px;
   color: var(--accent);
   font-weight: normal;
 }
 
-.tip .far {
-  color: var(--off);
+.tip .price {
+  display: flex;
+  justify-content: space-between;
+  gap: 48px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+  color: var(--dim);
+}
+
+.tip .can {
+  color: var(--accent);
 }

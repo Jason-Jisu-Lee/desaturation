@@ -23,6 +23,10 @@
   margin-left: -2px;
 }
 
+.dev-console button:nth-child(3) {
+  margin-left: 8px;
+}
+
 .dev-console button:hover {
   color: #ecebe6;
 }

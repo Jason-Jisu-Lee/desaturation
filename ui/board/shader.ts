@@ -1,3 +1,4 @@
+import { noise } from './noise'
 import { ways } from './ways'
 
 export const shader = `#version 300 es
@@ -7,8 +8,9 @@ uniform sampler2D uPic, uState, uStamp;
 uniform ivec2 uOrigin, uSize;
 uniform int uCell, uH, uRing, uBlock, uBlocks, uCap, uBeam, uLap, uEdge, uFace;
 uniform vec3 uInk[5], uGold;
+uniform float uGain;
 out vec4 o;
-${ways}void main() {
+${noise}${ways}void main() {
   ivec2 f = ivec2(int(gl_FragCoord.x), uH - 1 - int(gl_FragCoord.y)) - uOrigin;
   ivec2 cell = ivec2(floor(vec2(f) / float(uCell)));
   o = vec4(0.);
@@ -22,13 +24,19 @@ ${ways}void main() {
   float part = min(1., float(st.a) / 200.), glow = kind == 1 ? 1. : kind == 2 ? .4 : .4 + .6 * part, turned = float(st.g * 256 + st.b) / 65536.;
   if (s.r == 1) {
     if (uLap > 0 && kind != 0 && kind != 3) {
-      vec3 seen = way(face, p - uEdge, turned, glow, st.a == 255);
+      vec3 seen = way(texelFetch(uPic, cell + ivec2(0, uSize.y), 0) * 255., p - uEdge, turned, glow, st.a == 255);
       face = kind == 4 ? mix(face, seen, floor(part * 6.) / 6.) : seen;
     }
     float a = float(s.g - 128) / 127.;
     o = vec4(a < 0. ? mix(face, vec3(.05, .04, .12), -a * (1.25 - .75 * dot(face, vec3(.299, .587, .114)))) : face, 1.);
   } else o = vec4(uInk[s.r - 2], 1.);
-  if (uLap > 0 || s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
+  if (s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
+  if (uLap == 3) {
+    float along = float(s.b + 256 * (s.a - 1)) / float(uRing), ahead = turned - along;
+    vec3 full = face / max(.02, max(face.r, max(face.g, face.b)));
+    if (kind != 4 && ahead > 0.) o = vec4(mix(uInk[0], ahead < .02 ? vec3(1.) : full, glow), 1.);
+  }
+  if (uLap > 0) return;
   float at = turned * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), float(uRing))), size = uBlock;
   int full = size * uBlocks, tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));

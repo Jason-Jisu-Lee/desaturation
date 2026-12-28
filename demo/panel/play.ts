@@ -6,7 +6,7 @@ import { dev } from '../../ui/dev/dev'
 dev()
 
 if (parent !== window) {
-  addEventListener('message', e => looks.midnight.lap = e.data)
+  addEventListener('message', e => Object.assign(looks.midnight, e.data))
   const wait = setInterval(() => {
     const go = [...document.querySelectorAll('button')].find(b => b.textContent === 'Start')
     if (!go) return

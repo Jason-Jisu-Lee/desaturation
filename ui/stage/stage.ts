@@ -8,11 +8,11 @@ import { board, type Box } from '../board/board'
 import { face } from '../board/face'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
+import { cross, endless } from './icon'
 import { panel } from './panel'
 import { readout } from './readout'
 
 const TOP = 88, SIDE = 440, SAVE = 5, AWAY = 0.5
-const CROSS = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="${[0, 1, 2, 3, 4, 5, 6].map(k => `M${k} ${k}h1v1h-1zM${6 - k} ${k}h1v1h-1z`).join('')}"/></svg>`
 
 export function stageScreen(stage: Stage, look: Look, leave: () => void) {
   const el = document.createElement('main'), hue = document.createElement('p'), corner = document.createElement('div'), field = document.createElement('div')
@@ -27,7 +27,7 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
   hue.className = 'hue'
   corner.className = 'corner'
   field.className = 'field'
-  corner.innerHTML = `<button class="leave" aria-label="Back">${CROSS}</button>`
+  corner.innerHTML = `<button class="leave" aria-label="Back">${cross}</button>`
   for (const k of ['bg', 'text', 'dim', 'off', 'line', 'accent'] as const) el.style.setProperty('--' + k, look[k])
   el.style.setProperty('--panel', look.bg + 'e0')
   field.append(tiles.el)
@@ -35,9 +35,13 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
   document.body.append(el)
 
   const show = () => {
-    hue.innerHTML = short(stage.hue).replace(/\d/g, '<i>$&</i>')
+    hue.innerHTML = stage.hue === Infinity ? endless : short(stage.hue).replace(/\d/g, '<i>$&</i>')
     reveal(stage)
     side.update()
+  }
+  const give = (e: Event) => {
+    stage.hue += (e as CustomEvent<number>).detail
+    show()
   }
   const size = () => {
     const { w, h, scale: k } = fit(el)
@@ -106,6 +110,7 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     cancelAnimationFrame(raf)
     removeEventListener('resize', size)
     removeEventListener('pagehide', keep)
+    removeEventListener('hue', give)
     sky.drop()
     tiles.drop()
     el.remove()
@@ -121,6 +126,7 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     stageScreen(stage, look, leave)
   }, true)
   addEventListener('pagehide', keep)
+  addEventListener('hue', give)
   size()
   addEventListener('resize', size)
   show()

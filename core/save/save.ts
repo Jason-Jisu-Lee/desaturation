@@ -13,6 +13,6 @@ export const saved = (): Stage | null => {
 
 export const save = (s: Stage, flying: number) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...s, hue: s.hue + flying }))
+    localStorage.setItem(KEY, JSON.stringify({ ...s, hue: Math.min(s.hue + flying, 1e18) }))
   } catch {}
 }

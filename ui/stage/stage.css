@@ -52,6 +52,13 @@
   line-height: 64px;
 }
 
+.hue svg {
+  display: block;
+  width: 72px;
+  margin-top: 12px;
+  fill: currentColor;
+}
+
 .hue i {
   display: inline-block;
   width: 32px;

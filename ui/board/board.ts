@@ -1,7 +1,7 @@
 import type { Look } from '../../data/colors'
 import { GATHER, GROW, gathering, running, stats, type Stage } from '../../core/rules/stage'
 import { program, rgb } from '../gl/program'
-import { face } from './face'
+import { face, shown } from './face'
 import { shader } from './shader'
 import { inks, socket, type Stamp } from './socket'
 
@@ -11,7 +11,7 @@ export type Box = { x: number, y: number, w: number, h: number, cell: number }
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
+  const pic = new Uint8Array(n * 8).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
   let box: Box, stamp: Stamp, pace = -1
   const put = (i: number, w: number, h: number, data: Uint8Array) => {
     gl.activeTexture(gl.TEXTURE0 + i)
@@ -55,7 +55,12 @@ export function board(stage: Stage, look: Look) {
         if (runs) ran[i] = now
         const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : stage.started[i] ? 2 : 0
         const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)
-        if (stage.worth[i] !== drawn[i] || gain + rate !== pace) pic.set(face(stage, i), i * 4)
+        if (stage.worth[i] !== drawn[i] || gain + rate !== pace) {
+          const [h, s, l] = shown(stage, i)
+          pic.set(face(stage, i), i * 4)
+          pic.set([h, s * 2.55, l * 2.55], (n + i) * 4)
+        }
+        pic[(n + i) * 4 + 3] = Math.floor(stage.laps[i] / many)
         drawn[i] = stage.worth[i]
         state[i * 4] = kind
         state[i * 4 + 1] = turn >> 8
@@ -63,9 +68,10 @@ export function board(stage: Stage, look: Look) {
         state[i * 4 + 3] = runs && now < white[i] ? 255 : Math.min(1, part) * 200
       }
       pace = gain + rate
-      put(0, stage.w, stage.h, pic)
+      put(0, stage.w, stage.h * 2, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform1i(at('uLap'), look.lap)
+      gl.uniform1f(at('uGain'), gain * many < 128 ? gain * many : 0)
       gl.uniform1i(at('uBeam'), look.beam)
       draw()
     },
