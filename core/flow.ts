@@ -10,7 +10,7 @@ import { front } from '../ui/screens/front'
 import { shop } from '../ui/shop/shop'
 import { stageScreen } from '../ui/stage/stage'
 
-const look = looks.midnight
+const look = looks.ink
 
 export async function begin() {
   await fonts
@@ -31,7 +31,7 @@ export async function begin() {
     const reach = last ? Math.max(last.reach, black(last) ? last.board + 1 : 0) : 0
     shop(look, reach, last?.board ?? 0, title, async board => {
       const stage = last = last?.board === board && !black(last) ? last : await load(board, reach)
-      stageScreen(stage, looks.ink, untouched(stage), browse)
+      stageScreen(stage, look, untouched(stage), browse)
     })
   }
 
