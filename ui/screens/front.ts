@@ -7,11 +7,14 @@ const squares = [
   ['N', 'background:#121216;color:#9a9aa3;border:2px solid #2a2a33'],
 ]
 
-export function front() {
+export function front(play: () => void, resume: (() => void) | null) {
   const el = document.createElement('main')
   el.className = 'front'
   el.innerHTML = `<h1 aria-label="Desaturation">${squares.map(([c, s]) => `<span style="${s}">${c}</span>`).join('')}</h1>
 <p>Placeholder, placeholder, placeholder.</p>
-<nav><button class="primary">New game</button><button>Continue</button><button>Settings</button></nav>`
+<nav><button class="primary">New game</button><button${resume ? '' : ' disabled'}>Continue</button><button>Settings</button></nav>`
+  const [first, second] = el.querySelectorAll('button')
+  first.onclick = play
+  second.onclick = resume
   return el
 }

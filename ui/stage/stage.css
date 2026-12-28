@@ -1,0 +1,93 @@
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template: 88px minmax(0, 1fr) / minmax(0, 1fr) 440px;
+  isolation: isolate;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 37.3333px/28px 'Jersey 10', monospace;
+  user-select: none;
+}
+
+:where(.stage) * {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+:where(.stage) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stage canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+
+.stage .back {
+  z-index: -1;
+}
+
+.stage .laps {
+  pointer-events: none;
+}
+
+.hue {
+  padding: 12px 24px;
+  font-size: 74.6667px;
+  line-height: 64px;
+}
+
+.hue i {
+  display: inline-block;
+  width: 32px;
+  font-style: normal;
+  text-align: center;
+}
+
+.hue i:first-child {
+  width: auto;
+}
+
+.corner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px;
+  background: var(--panel);
+}
+
+.leave {
+  width: 48px;
+  height: 48px;
+  color: var(--dim);
+}
+
+.leave svg {
+  display: block;
+  width: 28px;
+  margin: auto;
+  fill: currentColor;
+  fill-rule: nonzero;
+}
+
+.leave:is(:hover, :focus-visible) {
+  outline: 0;
+  color: var(--accent);
+}
+
+.field {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}

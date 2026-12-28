@@ -1,0 +1,44 @@
+.panel3 .rows {
+  gap: 4px;
+}
+
+.panel3 .stage .row {
+  background: #101a2ccc;
+}
+
+.panel3 .row::before {
+  display: none;
+}
+
+.panel3 .row::after {
+  z-index: -1;
+  left: 0;
+  width: round(down, calc(var(--p) * 440px), 4px);
+  height: 100%;
+  background: var(--line);
+}
+
+.panel3 .stage .row {
+  isolation: isolate;
+  color: var(--dim);
+}
+
+.panel3 .stage .row.can, .panel3 .stage .row.can :is(.name, i, .cost) {
+  color: var(--bg);
+}
+
+.panel3 .row.can::after {
+  background: var(--accent);
+}
+
+.panel3 .row.can:hover::after {
+  background: #ffd08a;
+}
+
+.panel3 .row.own::after {
+  background: none;
+}
+
+.panel3 .stage .row.can:active {
+  translate: 0 4px;
+}

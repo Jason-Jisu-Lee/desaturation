@@ -55,6 +55,11 @@
   cursor: pointer;
 }
 
+.front button:disabled {
+  color: var(--outline);
+  cursor: default;
+}
+
 .front button.primary {
   background: var(--text);
   color: var(--bg);

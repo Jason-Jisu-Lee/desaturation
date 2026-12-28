@@ -1,0 +1,65 @@
+.row > svg {
+  display: none;
+}
+
+.panel2 .rows {
+  gap: 12px;
+  align-items: center;
+}
+
+.panel2 .stage .row {
+  width: 344px;
+  height: 92px;
+  padding-bottom: 8px;
+  background: #152136;
+  box-shadow: inset 0 4px #1b2a42;
+  clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+}
+
+.panel2 .low .row {
+  height: 80px;
+}
+
+.panel2 .row::before, .panel2 .row::after {
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: #0c1322;
+}
+
+.panel2 .row::after {
+  width: round(down, calc(var(--p) * 344px), 4px);
+  background: #2a405e;
+}
+
+.panel2 .stage .row.can {
+  background: #2a405e;
+  box-shadow: inset 0 4px #3f5a7e;
+}
+
+.panel2 .row.can::after {
+  width: 100%;
+  background: #b07c3a;
+}
+
+.panel2 .stage .row.can:hover {
+  background: #34507a;
+}
+
+.panel2 .stage .row.can:active {
+  translate: 0 4px;
+  padding-bottom: 0;
+  background: #34507a;
+}
+
+.panel2 .row.can:active::after, .panel2 .row.can:active::before {
+  height: 4px;
+}
+
+.panel2 .row.can:active :is(.name, i) {
+  color: var(--text);
+}
+
+.panel2 .row.can:active .cost {
+  color: var(--accent);
+}

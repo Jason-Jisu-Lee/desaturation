@@ -1,0 +1,62 @@
+import type { Look } from '../../data/colors'
+import { running, stats, type Stage } from '../../core/rules/stage'
+import { program, rgb } from '../gl/program'
+import { face } from './face'
+import { shader } from './shader'
+import { inks, socket, type Stamp } from './socket'
+
+export type Box = { x: number, y: number, w: number, h: number, cell: number }
+
+export function board(stage: Stage, look: Look) {
+  const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n)
+  let box: Box, stamp: Stamp
+  const put = (i: number, w: number, h: number, data: Uint8Array) => {
+    gl.activeTexture(gl.TEXTURE0 + i)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
+  }
+  for (const [i, name] of ['uPic', 'uState', 'uStamp'].entries()) {
+    gl.activeTexture(gl.TEXTURE0 + i)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
+    gl.uniform1i(at(name), i)
+  }
+  gl.uniform3fv(at('uInk'), inks.flatMap(hex => rgb(hex).map((v, i) => v * look.tint[i])))
+  gl.uniform2i(at('uSize'), stage.w, stage.h)
+  return {
+    el,
+    drop,
+    size(w: number, h: number) {
+      const tight = Math.floor(Math.min((w - 16) / stage.w, (h - 16) / stage.h)), cell = Math.max(1, tight < 12 ? tight : Math.min(n > 1 ? 192 : 256, Math.round(tight * 0.86)))
+      el.width = w
+      el.height = h
+      stamp = socket(cell)
+      put(2, cell * 2, cell, stamp.data)
+      box = { x: Math.floor((w - stage.w * cell) / 2), y: Math.floor((h - stage.h * cell) / 2), w: stage.w * cell, h: stage.h * cell, cell }
+      for (const [name, v] of Object.entries({ uRing: stamp.ring, uBlock: stamp.block, uBlocks: stamp.blocks, uCap: stamp.cap, uCell: cell, uH: h })) gl.uniform1i(at(name), v)
+      gl.uniform2i(at('uOrigin'), box.x, box.y)
+      return box
+    },
+    hit(x: number, y: number) {
+      const i = Math.floor((x - box.x) / box.cell), j = Math.floor((y - box.y) / box.cell)
+      return i < 0 || j < 0 || i >= stage.w || j >= stage.h ? -1 : j * stage.w + i
+    },
+    whiten(i: number, now: number) {
+      if (now > white[i] + 0.6) white[i] = now + 0.15
+    },
+    draw(now: number) {
+      const { beams, rate } = stats(stage)
+      for (let i = 0; i < n; i++) {
+        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536)
+        pic.set(face(stage, i, rate), i * 4)
+        state.set([!stage.worth[i] ? 3 : running(stage, i) ? 1 : stage.started[i] ? 2 : 0, turn >> 8, turn & 255, now < white[i] ? 255 : 0], i * 4)
+      }
+      put(0, stage.w, stage.h, pic)
+      put(1, stage.w, stage.h, state)
+      gl.uniform1i(at('uBeams'), beams)
+      gl.uniform1f(at('uTime'), calm.matches ? 0 : now % 3600)
+      draw()
+    },
+  }
+}

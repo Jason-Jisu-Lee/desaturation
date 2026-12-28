@@ -1,0 +1,70 @@
+import { upgrades, type Id, type Upgrade } from '../../data/upgrades.ts'
+import { worthOf, type Color } from './worth.ts'
+
+export const RUN = 7
+
+export type Stage = {
+  w: number
+  h: number
+  first: Color[]
+  worth: number[]
+  laps: number[]
+  left: number[]
+  started: boolean[]
+  moves: number
+  hue: number
+  levels: Record<Id, number>
+}
+
+export const newStage = (w: number, h: number, first: Color[]): Stage => ({
+  w, h, first,
+  worth: first.map(worthOf),
+  laps: first.map(() => 0),
+  left: first.map(() => 0),
+  started: first.map(() => false),
+  moves: 1,
+  hue: 0,
+  levels: { hue: 0, speed: 0, beams: 0, auto: 0, twice: 0 },
+})
+
+export function stats({ levels }: Stage) {
+  const gain = 1 + levels.hue * (levels.hue + 1) / 2, lap = 1.5 / (1 + levels.speed * 0.2), beams = 1 + levels.beams, twice = levels.twice * 0.05
+  return { gain, lap, beams, twice, auto: levels.auto > 0, rate: gain * beams / lap * (1 + twice) }
+}
+
+export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
+
+export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
+
+export function buy(s: Stage, id: Id) {
+  const u = upgrades.find(u => u.id === id)!, cost = costOf(s, u)
+  if (topped(s, u) || s.hue < cost) return false
+  s.hue -= cost
+  s.levels[id]++
+  return true
+}
+
+export function press(s: Stage, i: number) {
+  if (!s.worth[i] || !s.started[i] && !s.moves) return false
+  if (!s.started[i]) s.moves--
+  s.started[i] = true
+  s.left[i] = RUN
+  return true
+}
+
+export const running = (s: Stage, i: number) => s.worth[i] > 0 && s.started[i] && (s.levels.auto > 0 || s.left[i] > 0)
+
+export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, roll = Math.random) {
+  const { gain, lap, beams, twice, auto } = stats(s)
+  for (let i = 0; i < s.worth.length; i++) {
+    if (!running(s, i)) continue
+    const t = auto ? dt : Math.min(dt, s.left[i]), was = Math.floor(s.laps[i] * beams)
+    if (!auto) s.left[i] -= t
+    s.laps[i] += t / lap
+    for (let n = Math.floor(s.laps[i] * beams) - was; n > 0 && s.worth[i]; n--) {
+      const both = roll() < twice, hue = Math.min(s.worth[i], both ? gain * 2 : gain)
+      s.worth[i] -= hue
+      lapped(i, hue, both)
+    }
+  }
+}

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { upgrades } from '../data/upgrades.ts'
+import { RUN, buy, costOf, newStage, press, running, stats, step, topped } from '../core/rules/stage.ts'
+import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
+
+const one = color => newStage(1, 1, [color]), rich = s => Object.assign(s, { hue: 1e15 })
+const run = (s, seconds, roll = () => 1) => {
+  const laps = []
+  for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, (_, hue, twice) => laps.push([hue, twice]), roll)
+  return laps
+}
+
+assert.equal(worthOf([255, 100, 100]), 100 * 25856 + 100 * 256 + 255)
+assert.deepEqual(colorOf(worthOf([0, 40, 50]) - 1), [255, 39, 50])
+assert.deepEqual(colorOf(worthOf([0, 0, 50]) - 1), [255, 100, 49])
+assert.deepEqual(colorOf(0), [0, 0, 0])
+for (const w of [0, 1, 255, 256, 25855, 25856, 1650677]) assert.equal(worthOf(colorOf(w)), w)
+assert.deepEqual(toRgb([0, 0, 0]), [0, 0, 0])
+for (const c of [[240, 79, 120], [24, 23, 47], [255, 255, 255], [48, 225, 185]]) toRgb(fromRgb(...c)).forEach((v, i) => assert.ok(Math.abs(v - c[i]) < 5, `${c} came back as ${toRgb(fromRgb(...c))}`))
+
+const slow = one([245, 84, 63])
+assert.equal(run(slow, 10).length, 0)
+assert.ok(press(slow, 0))
+assert.equal(slow.moves, 0)
+assert.equal(run(slow, RUN + 5).length, 4)
+assert.ok(!running(slow, 0))
+assert.ok(Math.abs(slow.laps[0] - RUN / 1.5) < 1e-6)
+press(slow, 0)
+assert.equal(run(slow, RUN + 5).length, 5)
+
+for (const u of upgrades) {
+  const s = rich(one([245, 84, 63])), cost = costOf(s, u), was = stats(s)
+  assert.ok(buy(s, u.id))
+  assert.equal(s.hue, 1e15 - cost)
+  assert.notDeepEqual(stats(s), was, u.name + ' does nothing')
+  assert.ok(u.top === 1 || costOf(s, u) > cost)
+  while (u.top && !topped(s, u)) assert.ok(rich(s) && buy(s, u.id))
+  if (u.top) assert.ok(!buy(s, u.id))
+  assert.ok(!buy(Object.assign(one([1, 1, 1]), { hue: cost - 1 }), u.id))
+}
+
+const count = (levels, seconds = 6, roll) => {
+  const s = one([245, 84, 63])
+  Object.assign(s.levels, { auto: 1, ...levels })
+  press(s, 0)
+  return run(s, seconds + 0.01, roll)
+}
+assert.equal(count({}, 30).length, 20)
+assert.equal(count({ beams: 1 }).length, 8)
+assert.equal(count({ beams: 5 }).length, 24)
+assert.equal(count({ speed: 5 }).length, 8)
+assert.equal(count({ hue: 3 })[0][0], 7)
+assert.deepEqual(count({ hue: 3, twice: 1 }, 6, () => 0)[0], [14, true])
+
+const last = one([10, 0, 0])
+Object.assign(last.levels, { auto: 1, hue: 4 })
+press(last, 0)
+assert.equal(run(last, 30).reduce((sum, [hue]) => sum + hue, 0), 10)
+assert.equal(last.worth[0], 0)
+assert.ok(!press(last, 0))
+
+assert.equal(JSON.parse(readFileSync('assets/art/desaturation_grid_stages.json', 'utf8')).stages.length, 45)
+console.log('rules ok')

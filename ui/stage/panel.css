@@ -1,0 +1,94 @@
+.rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 0;
+  padding-bottom: 88px;
+  background: var(--panel);
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.stage .row {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100px;
+  color: var(--off);
+  outline: 0;
+  cursor: default;
+}
+
+.low .row {
+  height: 76px;
+}
+
+.row::before, .row::after {
+  content: '';
+  position: absolute;
+  left: 120px;
+  bottom: 0;
+  width: 200px;
+  height: 2px;
+  background: var(--line);
+}
+
+.row::after {
+  width: calc(var(--p) * 200px);
+  background: var(--off);
+}
+
+.row i {
+  margin-left: 12px;
+  font-style: normal;
+  color: var(--dim);
+}
+
+.row i:empty, .cost:empty {
+  display: none;
+}
+
+.stage .row.own {
+  color: var(--dim);
+}
+
+.stage .row.can {
+  color: var(--text);
+  cursor: pointer;
+}
+
+.row.can .cost {
+  color: var(--accent);
+}
+
+.row.can::after {
+  background: var(--accent);
+}
+
+.row.can:is(:hover, :focus-visible) :is(.name, i) {
+  color: var(--accent);
+}
+
+.stage .row.can:active {
+  background: var(--accent);
+}
+
+.row.can:active :is(.name, .cost, i) {
+  color: var(--bg);
+}
+
+.tip {
+  position: absolute;
+  right: 456px;
+  max-width: 400px;
+  padding: 14px 20px;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--line);
+  translate: 0 -50%;
+  pointer-events: none;
+}

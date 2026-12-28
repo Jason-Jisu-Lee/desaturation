@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --open",
-    "check": "tsc",
-    "build": "tsc && vite build",
+    "check": "tsc && node --experimental-strip-types --no-warnings tools/rules.mjs",
+    "pace": "node --experimental-strip-types --no-warnings tools/pace.mjs",
+    "build": "npm run check && vite build",
     "preview": "vite preview --open"
   },
   "devDependencies": {
