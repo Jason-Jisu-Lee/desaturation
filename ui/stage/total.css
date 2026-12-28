@@ -1,5 +1,8 @@
 .hue {
-  padding: 12px 24px;
+  z-index: 1;
+  grid-area: 1 / 2;
+  place-self: center start;
+  padding-left: 32px;
   font-size: 74.6667px;
   line-height: 64px;
 }
@@ -28,8 +31,8 @@
 
 .about {
   position: absolute;
-  top: 88px;
-  left: 24px;
+  top: 28px;
+  right: 324px;
   padding: 16px 24px;
   background: var(--bg);
   box-shadow: 0 0 0 2px var(--line);

@@ -24,8 +24,7 @@ export function tip(stage: Stage) {
       on = u
       update()
       el.hidden = false
-      if (el.closest('.dock')) el.style.left = Math.min(row.offsetLeft - 2, el.parentElement!.offsetWidth - el.offsetWidth - 8) + 'px'
-      else el.style.top = 2 * Math.round((row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2) / 2) + 'px'
+      el.style.top = 2 * Math.round((row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2) / 2) + 'px'
     },
     hide() {
       on = null

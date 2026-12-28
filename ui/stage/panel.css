@@ -1,24 +1,22 @@
 .rows {
   position: relative;
+  grid-area: 1 / 2 / -1 / 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe center;
-  gap: 20px;
+  gap: 24px;
   min-height: 0;
-  padding-bottom: 88px;
-  background: var(--panel);
-  overflow: hidden auto;
-  scrollbar-width: none;
+  padding-top: 128px;
+  background: var(--bg);
+  box-shadow: -4px 0 var(--line);
 }
 
 .stage .row {
   --edge: var(--line);
   position: relative;
   flex: none;
-  width: 352px;
-  height: 108px;
-  margin: 4px 0;
+  width: 232px;
+  height: 76px;
   background: var(--bg);
   box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge);
   color: var(--off);
@@ -30,27 +28,17 @@
   visibility: hidden;
 }
 
-.low .rows {
-  gap: 12px;
-  padding-bottom: 32px;
-}
-
-.stage.low .row {
-  height: 96px;
-}
-
 .name {
   display: block;
-  translate: 0 -12px;
-  font-size: 56px;
-  line-height: 44px;
+  translate: 0 -8px;
+  line-height: 32px;
 }
 
 .bar {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 8px;
+  bottom: 6px;
   height: 4px;
   background: var(--line);
 }
@@ -64,25 +52,25 @@
 }
 
 .level {
-  --step: round(down, 340px / var(--top), 1px);
+  --step: round(down, 216px / var(--top), 1px);
   position: absolute;
   left: 50%;
-  bottom: 20px;
+  bottom: 16px;
   width: calc(var(--step) * var(--top) - 4px);
-  height: 12px;
+  height: 8px;
   translate: -50% 0;
   background: linear-gradient(90deg, currentColor calc(var(--step) * var(--n)), var(--line) 0);
-  mask: linear-gradient(90deg, #000 calc(var(--step) - 4px), transparent 0) 0 0 / var(--step) 100%;
+  mask: linear-gradient(90deg, #000 calc(var(--step) - 2px), transparent 0) 0 0 / var(--step) 100%;
 }
 
 .endless .name {
-  translate: 0 -4px;
+  translate: 0 -2px;
 }
 
 .endless .level {
   left: auto;
   right: 12px;
-  top: -20px;
+  top: -18px;
   bottom: auto;
   width: auto;
   height: auto;
@@ -91,7 +79,6 @@
   background: var(--edge);
   color: var(--text);
   mask: none;
-  font-size: 37.3333px;
   line-height: 32px;
 }
 

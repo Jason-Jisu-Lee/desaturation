@@ -1,5 +1,4 @@
 import '../stage/stage.css'
-import '../stage/dock.css'
 import './opening.css'
 import { firstStage, press, type Stage } from '../../core/rules/stage'
 import { colorOf, toRgb } from '../../core/rules/worth'
@@ -8,7 +7,7 @@ import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { paint } from '../look/paint'
 import { HOLD, PAN } from '../stage/arrive'
-import { goalOf, middleOf, type Room } from '../stage/room'
+import { goalOf, middleOf } from '../stage/room'
 import { total } from '../stage/total'
 import { hole } from './hole'
 import { lights, type Light } from './lights'
@@ -20,11 +19,11 @@ const WAIT = 0.9, FLY = 0.9, SWEEP = 1.4, SPIN = 2.2, CLOSE = 0.7, OPEN = 1.3
 
 const part = (now: number, from: number, long: number) => Math.min(1, Math.max(0, (now - from) / long)), ease = (k: number) => k * k * (3 - 2 * k), held = (k: number) => Math.ceil(k * 10) / 10
 
-export function opening(look: Look, room: Room, done: (stage: Stage, from: number[]) => void) {
+export function opening(look: Look, done: (stage: Stage, from: number[]) => void) {
   const el = document.createElement('main'), canvas = document.createElement('canvas'), g = canvas.getContext('2d')!, stage = firstStage(), first = stage.first[0], hue = total()
   const orbs = lights(), wheel = ring(), gap = hole(), air = laps(look, stage, () => true), clock = () => performance.now() / 1000, lit = [Infinity, Infinity, Infinity]
   let c = 8, w = 0, h = 0, scale = 1, raf = 0, mouse = [-1e4, -1e4], outer = 296, begun = Infinity, clicks = 0, last = -Infinity, left = Infinity, built = Infinity
-  el.className = `stage opening ${room.name}`
+  el.className = 'stage opening'
   hue.el.hidden = true
   paint(el, look)
   el.append(canvas, hue.el, air.el)
@@ -61,7 +60,7 @@ export function opening(look: Look, room: Room, done: (stage: Stage, from: numbe
     orbs.size(cols, rows)
     gap.size(cols, rows)
     wheel.size(outer, h >= 900 ? 40 : 32, 4)
-    air.size(w, h, [0, 0, w, h], goalOf(room, h))
+    air.size(w, h, [0, 0, w, h], goalOf(w))
   }
   const cover = (from: HTMLCanvasElement) => g.drawImage(from, Math.round(w / 2 - from.width / 2 * c), Math.round(h / 2 - from.height / 2 * c), from.width * c, from.height * c)
   const show = (now: number) => {
@@ -99,7 +98,7 @@ export function opening(look: Look, room: Room, done: (stage: Stage, from: numbe
     g.imageSmoothingEnabled = false
     if (built === Infinity) show(now)
     else {
-      const [x, y] = middleOf(room, w, h), k = ease(part(now, built + HOLD, PAN)), far = Math.hypot(w, h) / c / 2 + 60
+      const [x, y] = middleOf(w, h), k = ease(part(now, built + HOLD, PAN)), far = Math.hypot(w, h) / c / 2 + 60
       gap.draw(gap.el.width / 2 + (x - w / 2) / c * k, gap.el.height / 2 + (y - h / 2) / c * k, CELL / 2 / c + part(now, built, OPEN) ** 1.8 * far, toRgb(colorOf(stage.worth[0])))
       cover(gap.el)
       if (now > built + OPEN) return close()
@@ -113,7 +112,7 @@ export function opening(look: Look, room: Room, done: (stage: Stage, from: numbe
     el.style.cursor = dark().length || drains(now) && aimed() ? 'pointer' : ''
     if (clicks === CLICKS && stage.hue === CLICKS && left === Infinity) left = now + 0.2
     if (built === Infinity && now > left + CLOSE + 0.1) {
-      const [x, y] = middleOf(room, w, h)
+      const [x, y] = middleOf(w, h)
       built = now
       el.classList.add('built')
       done(stage, [Math.floor(w / 2) - x, Math.floor(h / 2) - y])

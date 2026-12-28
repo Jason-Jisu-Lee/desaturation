@@ -5,8 +5,8 @@ export function notice(host: HTMLElement, scale: () => number, confirmed: () => 
   el.className = 'notice'
   el.append(me, Object.assign(document.createElement('p'), { textContent: 'Pixel shader successfully installed' }), button)
   host.append(el)
-  el.animate([{ translate: '-50% -160px' }, { translate: '-50% 0' }], { duration: 420, delay: 700, easing: 'steps(10)', fill: 'backwards' })
-  el.animate([{ filter: 'brightness(2.4)' }, { filter: 'none' }], { duration: 300, delay: 1120, easing: 'steps(3)' })
+  el.animate([{ clipPath: 'inset(50% -4px)' }, { clipPath: 'inset(-4px)' }], { duration: 300, delay: 700, easing: 'steps(8)', fill: 'backwards' })
+  el.animate([{ filter: 'brightness(2.4)' }, { filter: 'none' }], { duration: 300, delay: 1000, easing: 'steps(3)' })
   button.onclick = () => {
     const from = me.getBoundingClientRect(), box = host.getBoundingClientRect(), k = scale(), at = [from.x - box.x + from.width / 2, from.y - box.y + from.height / 2].map(v => v / k)
     button.disabled = true
@@ -16,7 +16,7 @@ export function notice(host: HTMLElement, scale: () => number, confirmed: () => 
       me.remove()
       confirmed()
     }, () => {})
-    el.animate([{ translate: '-50% 0' }, { translate: '-50% -160px' }], { duration: 300, easing: 'steps(8)', fill: 'forwards' }).finished.then(() => el.remove(), () => {})
+    el.animate([{ clipPath: 'inset(-4px)' }, { clipPath: 'inset(50% -4px)' }], { duration: 240, easing: 'steps(8)', fill: 'forwards' }).finished.then(() => el.remove(), () => {})
   }
   button.focus({ preventScroll: true })
 }

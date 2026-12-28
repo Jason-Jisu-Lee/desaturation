@@ -1,5 +1,4 @@
 import './stage.css'
-import './dock.css'
 import type { Look } from '../../data/colors'
 import { save } from '../../core/save/save'
 import { press, reveal, stats, step, type Stage } from '../../core/rules/stage'
@@ -16,12 +15,12 @@ import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
 import { arrive } from './arrive'
-import { goalOf, rooms } from './room'
+import { SIDE, goalOf } from './room'
 import { total } from './total'
 
 const SAVE = 5, AWAY = 0.5
 
-export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void, room = rooms.side, from?: number[]) {
+export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void, from?: number[]) {
   const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')
   const sky = back(look), tiles = board(stage, look), air = laps(look, stage, tiles.eye.few), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
@@ -31,7 +30,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   const read = readout(stage)
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
   let box: Box, scale = 1, was = clock(), kept = was, raf = 0
-  el.className = `stage ${room.name}`
+  el.className = 'stage'
   corner.className = 'corner'
   field.className = 'field'
   corner.innerHTML = `<button class="leave" aria-label="Back">${cross}</button>`
@@ -54,13 +53,13 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     stage.hue += (e as CustomEvent<number>).detail
     show()
   }
-  const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + room.top }
+  const follow = () => box = { ...tiles.eye.box }
   const size = () => {
     const { w, h, scale: k } = fit(el)
     scale = k
-    tiles.size(w - room.side, h - room.top - room.bottom)
+    tiles.size(w - SIDE, h)
     follow()
-    air.size(w, h, [0, room.top, w - room.side, h - room.top - room.bottom], goalOf(room, h))
+    air.size(w, h, [0, 0, w - SIDE, h], goalOf(w))
     sky.size(w, h, [box.x, box.y, box.w, box.h])
     empty?.size(w, h, box)
   }
@@ -133,7 +132,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   el.addEventListener('webglcontextrestored', () => {
     if (!el.isConnected) return
     close()
-    stageScreen(stage, look, false, leave, room)
+    stageScreen(stage, look, false, leave)
   }, true)
   addEventListener('pagehide', keep)
   addEventListener('hue', give)

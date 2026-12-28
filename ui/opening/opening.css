@@ -11,7 +11,7 @@
 .notice {
   position: absolute;
   z-index: 1;
-  top: 48px;
+  top: 50%;
   left: 50%;
   display: flex;
   align-items: center;
@@ -19,7 +19,7 @@
   padding: 20px 24px;
   background: #0c0d12;
   box-shadow: 0 -4px #3a3e4b, 0 4px #3a3e4b, -4px 0 #3a3e4b, 4px 0 #3a3e4b;
-  translate: -50% 0;
+  translate: -50% -50%;
   white-space: nowrap;
 }
 
