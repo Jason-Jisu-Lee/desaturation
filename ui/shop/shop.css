@@ -1,0 +1,137 @@
+.stage.shop {
+  grid-template: minmax(0, 36fr) minmax(0, 64fr) / minmax(0, 1fr);
+}
+
+.shop .corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 88px;
+  background: none;
+}
+
+.reel {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 64px auto 64px;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 64px;
+  padding: 32px 0 16px;
+}
+
+.row-of-grids {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+
+.shop .grid {
+  --edge: transparent;
+  display: grid;
+  place-items: center;
+  width: 256px;
+  height: 256px;
+}
+
+.low.shop .grid {
+  width: 160px;
+  height: 160px;
+}
+
+.shop .grid.side {
+  width: 128px;
+  height: 128px;
+  opacity: 0.4;
+}
+
+.low.shop .grid.side {
+  width: 80px;
+  height: 80px;
+}
+
+.shop .grid:disabled {
+  visibility: hidden;
+}
+
+.grid img {
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--edge);
+  transition: translate 0.12s steps(3);
+}
+
+.shop .grid:is(:hover, :focus-visible) {
+  --edge: var(--text);
+  outline: 0;
+  opacity: 1;
+}
+
+.grid:is(:hover, :focus-visible) img {
+  translate: 0 -8px;
+}
+
+.grid:active img {
+  translate: 0 0;
+}
+
+.reel p {
+  grid-column: 2;
+  color: var(--dim);
+  text-align: center;
+}
+
+.shop .arrow {
+  height: 96px;
+  color: var(--dim);
+}
+
+.arrow svg {
+  display: block;
+  width: 32px;
+  margin: auto;
+  fill: currentColor;
+}
+
+.shop .arrow:is(:hover, :focus-visible) {
+  outline: 0;
+  color: var(--accent);
+}
+
+.arrow.none {
+  visibility: hidden;
+}
+
+.shelf {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  gap: 32px;
+  padding: 48px max(64px, 50% - 800px) 64px;
+  background: var(--panel);
+}
+
+.low .shelf {
+  gap: 20px;
+  padding-block: 28px 32px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  box-shadow: 0 -4px var(--line), 0 4px var(--line), -4px 0 var(--line), 4px 0 var(--line);
+  color: var(--off);
+  font-size: 56px;
+}
+
+:root:not(.dev) .shop:not(.open) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:root:not(.dev) .shop:not(.open) :is(.shelf, .corner, .arrow, .side, p) {
+  display: none;
+}
+
+:root:not(.dev) .shop:not(.open) .reel {
+  display: grid;
+  grid-template: 1fr / auto;
+  padding: 0;
+}

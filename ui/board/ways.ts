@@ -15,7 +15,7 @@ vec3 layers(vec4 own, ivec2 g, vec2 c, float half_, float t, float on) {
     return tone(own, 0., cut > 0. && u < cut + .08 ? 1. + .35 * on : 1.);
   }
   float lip = q == 0. ? (c.y < 0. && abs(c.y) >= abs(c.x) || c.x < 0. && abs(c.x) > abs(c.y) ? .72 : .86) : 1.;
-  return tone(own, min(t, k) * uGain + deep * (7. + min(uGain, 8.)), (1. - .075 * deep) * lip);
+  return tone(own, k * uGain, (1. - .075 * deep) * lip);
 }
 vec3 whirl(vec4 own, ivec2 g, vec2 c, float t, float on) {
   float r = length(c), flow = own.a + t, turn = atan(c.y, c.x) + 2.4 * log(r + .06) + flow * 6.28319;
@@ -24,21 +24,21 @@ vec3 whirl(vec4 own, ivec2 g, vec2 c, float t, float on) {
   if (r < .09) return tone(own, 0., .08);
   float light = step5(.62 + .34 * arm + .3 * (foam - .5), g) * smoothstep(.02, .4, r);
   if (edge > 0. && edge < .07) return tone(own, uGain, 1. + .85 * on);
-  if (edge > 0.) return tone(own, uGain + 16. * exp(-edge * 3.) * (1. - t), min(1.12, light + .12));
+  if (edge > 0.) return tone(own, uGain, min(1.12, light + .12));
   return tone(own, 0., light);
 }
 vec3 siphon(vec4 own, ivec2 g, vec2 c, float t, float on) {
   float r = max(abs(c.x), abs(c.y)), u = around(c, r), line = floor(u * 56.), h = hash(vec2(line, 3.)), flow = own.a + t, edge = r - sqrt(t);
-  if (edge < 0.) return tone(own, uGain + 14. * exp(edge * 5.) * (1. - t), step5(1. - .22 * exp(edge * 6.), g));
+  if (edge < 0.) return tone(own, uGain, step5(1. - .22 * exp(edge * 6.), g));
   if (edge < .035) return tone(own, uGain, 1. + .8 * on);
   float d = fract(r * 1.2 - flow * (2. + floor(h * 3.)) + h * 7.);
   return tone(own, 0., d > .86 ? 1. + .55 * on : d > .5 ? step5(.62 + (d - .5), g) : .62);
 }
 vec3 burn(vec4 own, ivec2 g, float t, float on) {
   float n = smoothstep(.18, .82, cloud(vec2(g) * .085 + own.a * 17.)), edge = n - (t * 1.24 - .12);
-  if (edge < 0.) return tone(own, uGain + 18. * exp(edge * 7.) * (1. - t), step5(1. - .3 * exp(edge * 9.), g));
+  if (edge < 0.) return tone(own, uGain, step5(1. - .3 * exp(edge * 9.), g));
   if (edge < .035) return tone(own, uGain, 1. + .95 * on);
-  if (edge < .08) return tone(own, uGain * .5, 1. + .45 * on);
+  if (edge < .08) return tone(own, uGain, 1. + .45 * on);
   if (edge < .22 && hash(vec2(g) + floor((own.a + t) * 20.)) > .95) return tone(own, 0., 1. + .8 * on);
   return tone(own, 0., step5(1. - .5 * (1. - smoothstep(.08, .24, edge)), g));
 }

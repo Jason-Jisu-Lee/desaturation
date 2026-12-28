@@ -11,6 +11,7 @@ export function dev() {
   const set = (on: boolean) => {
     root.classList.toggle('dev', on)
     modes.forEach((b, i) => b.classList.toggle('on', on === !!i))
+    dispatchEvent(new Event('dev'))
   }
   const modes = ['Player', 'Dev'].map((name, i) => button(name, () => set(!!i)))
   for (const [name, detail] of [['+100 hue', 100], ['+500 hue', 500], ['Infinite hue', Infinity]] as const) button(name, () => dispatchEvent(new CustomEvent('hue', { detail })))

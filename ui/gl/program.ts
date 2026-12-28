@@ -3,9 +3,9 @@ void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ?
 
 export const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
 
-export function program(cv: HTMLCanvasElement, fragment: string, options?: WebGLContextAttributes) {
+export function program(cv: HTMLCanvasElement, fragment: string, options?: WebGLContextAttributes, vertex = CORNERS) {
   const gl = cv.getContext('webgl2', { antialias: false, ...options })!, pr = gl.createProgram(), spots = new Map<string, WebGLUniformLocation | null>()
-  for (const [type, src] of [[gl.VERTEX_SHADER, CORNERS], [gl.FRAGMENT_SHADER, fragment]] as const) {
+  for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const s = gl.createShader(type)!
     gl.shaderSource(s, src)
     gl.compileShader(s)

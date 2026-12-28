@@ -1,0 +1,39 @@
+import { looks } from '../data/colors'
+import { load } from './boards/boards'
+import { black, type Stage } from './rules/stage'
+import { saved } from './save/save'
+import { frame } from '../ui/frame/frame'
+import { snap } from '../ui/frame/snap'
+import { fadeIn, fadeOut } from '../ui/look/fade'
+import { fonts } from '../ui/look/font'
+import { front } from '../ui/screens/front'
+import { shop } from '../ui/shop/shop'
+import { stageScreen } from '../ui/stage/stage'
+
+const look = looks.midnight
+
+export async function begin() {
+  await fonts
+  const box = frame()
+  let last: Stage | null = saved()
+
+  const title = () => {
+    const page = front(() => fadeOut(page).then(() => {
+      box.replaceChildren()
+      browse()
+    }))
+    box.replaceChildren(page)
+    snap(page)
+    fadeIn(page)
+  }
+
+  const browse = () => {
+    const reach = last ? Math.max(last.reach, black(last) ? last.board + 1 : 0) : 0
+    shop(look, reach, last?.board ?? 0, title, async board => {
+      const stage = last = last?.board === board && !black(last) ? last : await load(board, reach)
+      stageScreen(stage, look, !stage.started.some(s => s), browse)
+    })
+  }
+
+  title()
+}

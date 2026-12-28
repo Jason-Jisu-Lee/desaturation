@@ -1,23 +1,29 @@
 import type { Look } from '../../data/colors'
-import type { Stage } from '../../core/rules/stage'
+import { stats, type Stage } from '../../core/rules/stage'
 import type { Box } from '../board/board'
 import { lane } from '../board/socket'
 import { numbers } from './number'
 import { LAND, drawSpark, spark, type Spark } from './spark'
 import { drawGather } from './gather'
 
-const BLINK = 0.1, GOAL = [64, 86], LANES = [0, -1, 1, -2, 2]
+const BLINK = 0.1, GOAL = [64, 86], LANES = [0, -1, 1, -2, 2], MOST = 90
 
 export function laps(look: Look, stage: Stage) {
   const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, number = numbers(look)
   const blinks = new Map<number, { at: number, color: string, force: number }>()
-  let sparks: Spark[] = [], blank = true
-  const flying = () => sparks.reduce((sum, p) => sum + p.hue, 0)
+  let sparks: Spark[] = [], quiet: { at: number, hue: number }[] = [], blank = true
+  const flying = () => [...sparks, ...quiet].reduce((sum, p) => sum + p.hue, 0)
   return {
     el,
     flying,
     blink: (i: number, at: number, color = '#fff', force = 1) => blinks.set(i, { at, color, force }),
     add(i: number, hue: number, at: number, face: number[], cell: number) {
+      if (Math.random() * stage.worth.length * LAND > MOST * stats(stage).lap) {
+        const same = quiet.at(-1)
+        if (same?.at === at) same.hue += hue
+        else quiet.push({ at, hue })
+        return
+      }
       const p = spark(i, hue, at, face, cell), last = (lane: number) => sparks.findLast(q => q.i === i && q.lane === lane)
       if (p.big) {
         p.lane = LANES.reduce((best, lane) => (last(lane)?.at ?? 0) < (last(best)?.at ?? 0) ? lane : best)
@@ -29,6 +35,7 @@ export function laps(look: Look, stage: Stage) {
     draw(now: number, box: Box, hover: number) {
       const { x, y, w, cell } = box, paid = flying(), m = cell < 12 ? 0 : lane(cell), across = w / cell
       sparks = sparks.filter(p => now - p.at < LAND)
+      quiet = quiet.filter(p => now - p.at < LAND)
       for (const [i, b] of blinks) if (now - b.at >= BLINK) blinks.delete(i)
       const busy = sparks.length > 0 || blinks.size > 0 || hover >= 0
       if (busy || !blank) g.clearRect(0, 0, el.width, el.height)

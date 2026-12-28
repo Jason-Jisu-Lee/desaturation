@@ -1,8 +1,12 @@
-export const inks = ['#0b0b0e', '#17171c', '#2a2a33', '#121216', '#1e1e25']
+import { rgb } from '../gl/program'
+
+const inks = ['#0b0b0e', '#17171c', '#2a2a33', '#121216', '#1e1e25']
+
+export const tinted = (tint: number[]) => inks.flatMap(hex => rgb(hex).map((v, i) => v * tint[i]))
 
 export const lane = (c: number) => c >= 224 ? 12 : c >= 160 ? 8 : c >= 96 ? 6 : c >= 64 ? 4 : c >= 40 ? 3 : c >= 24 ? 2 : c >= 6 ? 1 : 0
 
-export type Stamp = { data: Uint8Array, ring: number, blocks: number, block: number, cap: number, edge: number, face: number }
+export type Stamp = { data: Uint8Array, ring: number, blocks: number, block: number, cap: number, edge: number, face: number, cast: number }
 
 export function socket(c: number): Stamp {
   const data = new Uint8Array(c * c * 8), wall = c >= 64 ? lane(c) - 1 : c >= 40 ? 2 : c >= 12 ? 1 : 0, p = c >= 24 ? 1 : 0, o = p + wall
@@ -20,7 +24,7 @@ export function socket(c: number): Stamp {
     else px(side, x, y, d === t ? 2 : d === b ? 4 : d === l ? 5 : 6)
   }
   const ring = c < 6 ? 0 : wall ? track(data, c, p, c - 2 * p, wall) : track(data, c, 0, n, 1)
-  return { data, ring, blocks, block: Math.max(1, Math.round(ring * 0.36 / blocks)), cap: lane(c) >= 4 ? 2 : 1, edge: o, face: n }
+  return { data, ring, blocks, block: Math.max(1, Math.round(ring * 0.36 / blocks)), cap: lane(c) >= 4 ? 2 : 1, edge: o, face: n, cast }
 }
 
 function track(data: Uint8Array, c: number, p: number, n: number, w: number) {

@@ -6,6 +6,8 @@ export const RUN = 7, GATHER = 0.6, GROW = 0.3
 const LAP = 1.5
 
 export type Stage = {
+  board: number
+  reach: number
   w: number
   h: number
   first: Color[]
@@ -21,6 +23,8 @@ export type Stage = {
 }
 
 export const newStage = (w: number, h: number, first: Color[]): Stage => ({
+  board: 0,
+  reach: 0,
   w, h, first,
   worth: first.map(worthOf),
   laps: first.map(() => 0),
@@ -50,6 +54,8 @@ export function stats(s: Stage) {
 }
 
 export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
+
+export const black = (s: Stage) => !s.worth.some(w => w)
 
 export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
 

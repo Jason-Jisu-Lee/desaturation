@@ -42,7 +42,16 @@
   z-index: -1;
 }
 
-.stage .laps {
+.stage :is(.laps, .place) {
+  pointer-events: none;
+}
+
+.stage :is(.hue, .corner, .rows) {
+  transition: opacity 0.4s;
+}
+
+.stage.placing :is(.hue, .corner, .rows) {
+  opacity: 0;
   pointer-events: none;
 }
 

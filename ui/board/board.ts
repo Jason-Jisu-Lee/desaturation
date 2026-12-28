@@ -1,9 +1,9 @@
 import type { Look } from '../../data/colors'
 import { GATHER, GROW, gathering, running, stats, type Stage } from '../../core/rules/stage'
 import { program, rgb } from '../gl/program'
-import { face, shown } from './face'
+import { face, held, shown } from './face'
 import { shader } from './shader'
-import { inks, socket, type Stamp } from './socket'
+import { socket, tinted, type Stamp } from './socket'
 
 const SHUT = 0.25, SEEN = 3
 
@@ -24,7 +24,7 @@ export function board(stage: Stage, look: Look) {
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
     gl.uniform1i(at(name), i)
   }
-  gl.uniform3fv(at('uInk'), inks.flatMap(hex => rgb(hex).map((v, i) => v * look.tint[i])))
+  gl.uniform3fv(at('uInk'), tinted(look.tint))
   gl.uniform3fv(at('uGold'), rgb(look.accent))
   gl.uniform2i(at('uSize'), stage.w, stage.h)
   return {
@@ -49,7 +49,7 @@ export function board(stage: Stage, look: Look) {
       if (now > white[i] + 0.6) white[i] = now + 0.15
     },
     draw(now: number) {
-      const { gain, rate, lap } = stats(stage), many = look.lap ? Math.ceil(1 / lap / SEEN) : 1
+      const { gain, rate, lap } = stats(stage), many = look.lap ? Math.ceil(1 / lap / SEEN) : 1, taken = gain * (1 - held(gain))
       for (let i = 0; i < n; i++) {
         const turn = calm.matches ? 0 : Math.floor(stage.laps[i] / many % 1 * 65536), warm = stage.warm[i], held = gathering(stage, i), runs = !held && running(stage, i)
         if (runs) ran[i] = now
@@ -58,7 +58,7 @@ export function board(stage: Stage, look: Look) {
         if (stage.worth[i] !== drawn[i] || gain + rate !== pace) {
           const [h, s, l] = shown(stage, i)
           pic.set(face(stage, i), i * 4)
-          pic.set([h, s * 2.55, l * 2.55], (n + i) * 4)
+          pic.set([(h + taken * (Math.floor(stage.laps[i]) % many)) % 256, s * 2.55, l * 2.55], (n + i) * 4)
         }
         pic[(n + i) * 4 + 3] = Math.floor(stage.laps[i] / many)
         drawn[i] = stage.worth[i]
@@ -71,7 +71,7 @@ export function board(stage: Stage, look: Look) {
       put(0, stage.w, stage.h * 2, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform1i(at('uLap'), look.lap)
-      gl.uniform1f(at('uGain'), gain * many < 128 ? gain * many : 0)
+      gl.uniform1f(at('uGain'), taken * many)
       gl.uniform1i(at('uBeam'), look.beam)
       draw()
     },
