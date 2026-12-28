@@ -2,16 +2,16 @@ import type { Look } from '../../data/colors'
 import type { Stage } from '../../core/rules/stage'
 import type { Box } from '../board/view'
 import { face } from '../board/face'
-import { lane } from '../board/socket'
+import { blinks, tile } from './blink'
 import { numbers } from './number'
 import { LAND, drawSpark, spark, type Spark } from './spark'
 import { drawGather } from './gather'
 
-const BLINK = 0.1, GOAL = [64, 86], LANES = [0, -1, 1, -2, 2], MOST = 90
+const GOAL = [64, 86], LANES = [0, -1, 1, -2, 2], MOST = 90
 
 export function laps(look: Look, stage: Stage) {
   const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, number = numbers(look)
-  const blinks = new Map<number, { at: number, color: string, force: number }>()
+  const flash = blinks(stage.w, stage.h)
   let sparks: Spark[] = [], quiet: { at: number, hue: number }[] = [], blank = true, field = [0, 0, 0, 0]
   const inside = () => {
     g.save()
@@ -23,7 +23,7 @@ export function laps(look: Look, stage: Stage) {
   return {
     el,
     flying,
-    blink: (i: number, at: number, color = '#fff', force = 1) => blinks.set(i, { at, color, force }),
+    blink: (i: number, at: number, white = true, force = 1) => flash.add(i, at, white, force),
     size(w: number, h: number, room: number[]) {
       el.width = w
       el.height = h
@@ -47,23 +47,19 @@ export function laps(look: Look, stage: Stage) {
       sparks.push(p)
     },
     draw(now: number, box: Box, hover: number) {
-      const { x, y, w, cell } = box, paid = flying(), m = cell < 12 ? 0 : lane(cell), across = w / cell
+      const { x, y, w, cell } = box, paid = flying(), across = w / cell
       sparks = sparks.filter(p => now - p.at < LAND)
       quiet = quiet.filter(p => now - p.at < LAND)
-      for (const [i, b] of blinks) if (now - b.at >= BLINK) blinks.delete(i)
-      const busy = sparks.length > 0 || blinks.size > 0 || hover >= 0
+      const busy = sparks.length > 0 || flash.any() || hover >= 0
       if (busy || !blank) g.clearRect(0, 0, el.width, el.height)
-      const cover = (i: number, color: string, alpha: number) => {
-        g.globalAlpha = alpha
-        g.fillStyle = color
-        g.fillRect(x + i % across * cell + m, y + Math.floor(i / across) * cell + m, cell - m * 2, cell - m * 2)
-        g.globalAlpha = 1
-      }
       const spot = (p: Spark) => [x + (p.i % across + 0.5) * cell, y + Math.floor(p.i / across) * cell] as const
       inside()
-      if (hover >= 0) cover(hover, '#fff', 0.08)
+      if (hover >= 0) {
+        g.fillStyle = 'rgb(255 255 255 / 8%)'
+        g.fillRect(...tile(hover, box))
+      }
       blank = !drawGather(g, stage, box) && !busy
-      for (const [i, b] of blinks) cover(i, b.color, (now - b.at < BLINK / 2 ? 0.4 : 0.18) * b.force)
+      flash.draw(g, now, box)
       g.restore()
       for (const p of sparks) drawSpark(g, p, now - p.at, ...spot(p), GOAL, look.bg)
       if (box.y < field[1]) inside()

@@ -63,6 +63,10 @@
   background: var(--off);
 }
 
+.level {
+  display: none;
+}
+
 .stage .row:is(:hover, :focus-visible) {
   --edge: var(--off);
 }

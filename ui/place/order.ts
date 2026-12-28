@@ -5,8 +5,8 @@ export type Plan = { spots: Float32Array<ArrayBuffer>, stride: number, end: numb
 const clamp = (v: number, from = 0, to = 1) => Math.min(to, Math.max(from, v))
 const soft = (v: number) => v * v * (3 - 2 * v)
 
-export function plan(w: number, h: number, cell: number, slow: boolean): Plan {
-  const n = w * h, last = 0.9 + 4 * clamp(Math.log(n) / Math.log(1e4)), first = slow ? FIRST : FLIGHT, from = first + 0.05, span = last - from
+export function plan(w: number, h: number, cell: number): Plan {
+  const n = w * h, last = 0.9 + 4 * clamp(Math.log(n) / Math.log(1e4)), from = FIRST + 0.05, span = last - from
   let low = 1e-3, high = 40
   for (let i = 0; i < 50 && n > 1; i++) {
     const a = (low + high) / 2
@@ -23,7 +23,7 @@ export function plan(w: number, h: number, cell: number, slow: boolean): Plan {
     zooms.push(Math.exp(b * (1 - soft(clamp((t - last + 0.35) / 0.45)))))
   }
   const spots = new Float32Array(n * SIZE)
-  grow(w, h, (k, i, by, dx, dy) => spots.set([i % w, Math.floor(i / w), land(k), by < 0 ? first : clamp(land(k) - land(by), 0.08, FLIGHT), dx, dy], k * SIZE))
+  grow(w, h, (k, i, by, dx, dy) => spots.set([i % w, Math.floor(i / w), land(k), by < 0 ? FIRST : clamp(land(k) - land(by), 0.08, FLIGHT), dx, dy], k * SIZE))
   return {
     spots, stride: SIZE, end: last + 0.1,
     zoom(t) {

@@ -1,3 +1,5 @@
+import './level.css'
+import { lapSound } from '../../audio/lap'
 import { load } from '../../core/boards/boards'
 import { GATHER, GROW, newStage } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
@@ -16,16 +18,17 @@ export async function tryout() {
   const start = async () => {
     const s = await pick(side), all = s.worth.map(() => true)
     close()
-    Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0 })
-    s.levels.auto = 1
-    s.levels.hue = 20
+    Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0, seen: 4 })
+    s.levels = { hue: 20, speed: 6, twice: 2, auto: 1 }
     close = stageScreen(s, look, true, start)
   }
   await fonts
-  addEventListener('message', ({ data: { tiles, grid } }) => {
+  addEventListener('message', ({ data: { tiles, sound, level, again } }) => {
     side = tiles
-    look.grid = grid
-    start()
+    lapSound.pick = sound
+    document.documentElement.classList.remove('level1', 'level2', 'level3')
+    if (level) document.documentElement.classList.add('level' + level)
+    if (again) start()
   })
   parent.postMessage('ready', '*')
 }

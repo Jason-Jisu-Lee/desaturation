@@ -11,7 +11,8 @@ export function panel(stage: Stage, bought: () => void) {
   const updates = upgrades.map((u, k) => {
     const row = document.createElement('button')
     row.className = 'row'
-    row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span>`
+    row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`
+    const level = row.querySelector<HTMLElement>('.level')!
     el.append(row)
     row.onclick = () => {
       if (!buy(stage, u.id)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
@@ -30,7 +31,7 @@ export function panel(stage: Stage, bought: () => void) {
     row.onmouseleave = row.onblur = box.hide
     let later = k >= stage.seen
     return () => {
-      const own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
+      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
       if (later && k < stage.seen) {
         later = false
         row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
@@ -39,6 +40,10 @@ export function panel(stage: Stage, bought: () => void) {
       row.setAttribute('aria-disabled', String(part < 1 || own))
       row.classList.toggle('own', own)
       row.classList.toggle('can', !own && part === 1)
+      level.textContent = n + (u.top ? '/' + u.top : '')
+      level.classList.toggle('endless', !u.top)
+      level.style.setProperty('--n', String(n))
+      level.style.setProperty('--top', String(u.top ?? 0))
       row.style.setProperty('--p', String(Math.floor(part * STEPS) / STEPS))
     }
   })

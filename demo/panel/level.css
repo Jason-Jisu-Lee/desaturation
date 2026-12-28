@@ -1,0 +1,74 @@
+:is(.level1, .level2, .level3) .tip .price span:last-child {
+  display: none;
+}
+
+:is(.level1, .level3) .stage .row {
+  height: 108px;
+}
+
+:is(.level1, .level3) .name {
+  translate: 0 -12px;
+}
+
+.level1 .level {
+  display: block;
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  font-size: 37.3333px;
+  line-height: 28px;
+}
+
+.level1 .row:not(.own) .bar {
+  right: 104px;
+  bottom: 14px;
+}
+
+.level2 .rows {
+  gap: 36px;
+}
+
+.level2 .level {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  padding: 0 12px;
+  translate: -50% 0;
+  background: var(--edge);
+  color: var(--text);
+  font-size: 37.3333px;
+  line-height: 32px;
+}
+
+.level2 .row .bar {
+  bottom: 14px;
+}
+
+.level2 .row.can:is(:hover, :focus-visible) .level {
+  color: var(--bg);
+}
+
+.level3 .level {
+  display: block;
+  --step: round(down, 340px / var(--top), 1px);
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  width: calc(var(--step) * var(--top) - 4px);
+  height: 12px;
+  translate: -50% 0;
+  font-size: 0;
+  background: linear-gradient(90deg, currentColor calc(var(--step) * var(--n)), var(--line) 0);
+  mask: linear-gradient(90deg, #000 calc(var(--step) - 4px), transparent 0) 0 0 / var(--step) 100%;
+}
+
+.level3 .level.endless {
+  bottom: 16px;
+  width: auto;
+  height: auto;
+  background: none;
+  mask: none;
+  font-size: 37.3333px;
+  line-height: 24px;
+}
