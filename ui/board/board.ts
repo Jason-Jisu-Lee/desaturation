@@ -1,16 +1,17 @@
 import type { Look } from '../../data/colors'
-import { running, stats, type Stage } from '../../core/rules/stage'
+import { GATHER, gathering, running, stats, type Stage } from '../../core/rules/stage'
 import { program, rgb } from '../gl/program'
-import { WAKE, wake } from '../lap/wake'
 import { face } from './face'
 import { shader } from './shader'
 import { inks, socket, type Stamp } from './socket'
+
+const GROW = 0.3
 
 export type Box = { x: number, y: number, w: number, h: number, cell: number }
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), woke = new Float64Array(n).fill(-9)
+  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n)
   let box: Box, stamp: Stamp
   const put = (i: number, w: number, h: number, data: Uint8Array) => {
     gl.activeTexture(gl.TEXTURE0 + i)
@@ -46,13 +47,12 @@ export function board(stage: Stage, look: Look) {
     whiten(i: number, now: number) {
       if (now > white[i] + 0.6) white[i] = now + 0.15
     },
-    wake: (i: number, now: number) => woke[i] = now,
     draw(now: number) {
       const { beams, rate } = stats(stage)
       for (let i = 0; i < n; i++) {
-        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536)
+        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536), held = gathering(stage, i), warm = stage.warm[i], grown = (warm - GATHER) / GROW
         pic.set(face(stage, i, rate), i * 4)
-        state.set([!stage.worth[i] ? 3 : running(stage, i) ? 1 : stage.started[i] ? 2 : 0, turn >> 8, turn & 255, now < white[i] ? 255 : wake.kind === 1 && now - woke[i] < WAKE ? 1 + (now - woke[i]) / WAKE * 200 : 0], i * 4)
+        state.set([!stage.worth[i] ? 3 : held && !stage.laps[i] ? 4 : running(stage, i) ? 1 : stage.started[i] ? 2 : 0, turn >> 8, turn & 255, now < white[i] ? 255 : held ? 1 + warm / GATHER * 99 : running(stage, i) && grown < 1 ? 101 + grown * 99 : 0], i * 4)
       }
       put(0, stage.w, stage.h, pic)
       put(1, stage.w, stage.h, state)

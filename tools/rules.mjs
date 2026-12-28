@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { upgrades } from '../data/upgrades.ts'
-import { RUN, WARM, buy, costOf, newStage, press, running, stats, step, topped } from '../core/rules/stage.ts'
+import { BURST, GATHER, RUN, buy, costOf, newStage, press, running, stats, step, topped } from '../core/rules/stage.ts'
 import { nameOf } from '../core/rules/name.ts'
 import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
 
 const one = color => newStage(1, 1, [color]), rich = s => Object.assign(s, { hue: 1e15 })
 const run = (s, seconds, roll = () => 1) => {
   const laps = []
-  for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, (_, hue, twice) => laps.push([hue, twice]), roll)
+  for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, (_, hue, twice) => laps.push([hue, twice]), undefined, roll)
   return laps
 }
 
@@ -32,9 +32,14 @@ assert.ok(press(slow, 0))
 assert.equal(slow.moves, 0)
 assert.equal(run(slow, RUN + 5).length, 4)
 assert.ok(!running(slow, 0))
-assert.ok(Math.abs(slow.laps[0] - (RUN - WARM / 2) / 1.5) < 1e-6)
+assert.ok(Math.abs(slow.laps[0] - (RUN + BURST) / 1.5) < 1e-6)
 press(slow, 0)
-assert.equal(run(slow, RUN + 5).length, 5)
+const held = slow.laps[0]
+run(slow, GATHER - 0.05)
+assert.equal(slow.laps[0], held)
+const early = run(slow, 0.1).length
+assert.ok(slow.laps[0] > held)
+assert.equal(early + run(slow, RUN + 5).length, 5)
 
 for (const u of upgrades) {
   const s = rich(one([245, 84, 63])), cost = costOf(s, u), was = stats(s)
@@ -51,7 +56,7 @@ const count = (levels, seconds = 6, roll) => {
   const s = one([245, 84, 63])
   Object.assign(s.levels, { auto: 1, ...levels })
   press(s, 0)
-  return run(s, seconds + WARM / 2 + 0.01, roll)
+  return run(s, seconds + GATHER - BURST + 0.01, roll)
 }
 assert.equal(count({}, 30).length, 20)
 assert.equal(count({ beams: 1 }).length, 8)

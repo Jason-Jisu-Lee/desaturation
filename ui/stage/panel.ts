@@ -1,41 +1,46 @@
 import './panel.css'
 import { upgrades } from '../../data/upgrades'
 import { buy, costOf, topped, type Stage } from '../../core/rules/stage'
-import { short } from '../../core/rules/short'
+import { tip } from './tip'
 
-const STEPS = 12
+const STEPS = 60
+
+export const levelOf = (n: number, top?: number) => top ? `${n}/${top}` : String(n)
 
 export function panel(stage: Stage, bought: () => void) {
-  const el = document.createElement('div'), tip = document.createElement('p')
+  const el = document.createElement('div'), box = tip(stage)
   el.className = 'rows'
-  tip.className = 'tip'
-  tip.hidden = true
   const updates = upgrades.map(u => {
     const row = document.createElement('button')
     row.className = 'row'
-    row.innerHTML = `<span class="name">${u.name}<i></i></span><span class="cost"></span>`
-    const [level, cost] = [row.querySelector('i')!, row.querySelector('.cost')!]
+    row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`
+    const level = row.querySelector('.level')!
     el.append(row)
     row.onclick = () => {
       if (!buy(stage, u.id)) return
       row.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 240, easing: 'steps(4)' })
       bought()
     }
-    row.onmouseenter = row.onfocus = () => {
-      tip.textContent = u.tip
-      tip.hidden = false
-      tip.style.top = Math.round((el.offsetTop + row.offsetTop + row.offsetHeight / 2) / 4) * 4 + 'px'
-    }
-    row.onmouseleave = row.onblur = () => tip.hidden = true
+    row.onmouseenter = row.onfocus = () => box.show(u, el.offsetTop + row.offsetTop + row.offsetHeight / 2)
+    row.onmouseleave = row.onblur = box.hide
     return () => {
-      const top = topped(stage, u), price = costOf(stage, u), part = top ? 1 : Math.min(1, stage.hue / price)
-      row.setAttribute('aria-disabled', String(part < 1 || top))
-      row.classList.toggle('own', top)
-      row.classList.toggle('can', !top && part === 1)
+      const own = topped(stage, u), n = stage.levels[u.id], part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
+      row.setAttribute('aria-disabled', String(part < 1 || own))
+      row.classList.toggle('own', own)
+      row.classList.toggle('can', !own && part === 1)
       row.style.setProperty('--p', String(Math.floor(part * STEPS) / STEPS))
-      level.textContent = stage.levels[u.id] && u.top !== 1 ? String(stage.levels[u.id]) : ''
-      cost.textContent = top ? '' : short(price)
+      row.style.setProperty('--n', String(n))
+      row.style.setProperty('--top', String(u.top ?? 0))
+      level.classList.toggle('endless', !u.top)
+      level.textContent = levelOf(n, u.top)
     }
   })
-  return { el, tip, update: () => updates.forEach(update => update()) }
+  return {
+    el,
+    tip: box.el,
+    update() {
+      updates.forEach(update => update())
+      box.update()
+    },
+  }
 }

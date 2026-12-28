@@ -8,7 +8,6 @@ import { board, type Box } from '../board/board'
 import { face } from '../board/face'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
-import { wake } from '../lap/wake'
 import { panel } from './panel'
 import { readout } from './readout'
 
@@ -17,7 +16,7 @@ const CROSS = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="${[0
 
 export function stageScreen(stage: Stage, look: Look, leave: () => void) {
   const el = document.createElement('main'), hue = document.createElement('p'), corner = document.createElement('div'), field = document.createElement('div')
-  const sky = back(look), tiles = board(stage, look), air = laps(look), clock = () => performance.now() / 1000
+  const sky = back(look), tiles = board(stage, look), air = laps(look, stage), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
     show()
     save(stage, air.flying())
@@ -54,15 +53,8 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     field.style.cursor = hover < 0 ? '' : 'pointer'
   }
   const hit = (i: number) => {
-    const now = clock(), asleep = !running(stage, i), { beams } = stats(stage)
-    if (!press(stage, i)) return
-    if (!asleep) return air.blink(i, now, '#000')
-    tiles.wake(i, now)
-    air.wake(i, now, Array.from({ length: beams }, (_, n) => (stage.laps[i] + n / beams) % 1))
-  }
-  wake.again = () => {
-    stage.left.fill(0)
-    hit(0)
+    const now = clock(), awake = running(stage, i)
+    if (press(stage, i) && awake) air.blink(i, now, '#000')
   }
   field.onpointermove = point
   field.onpointerleave = () => over = hover = -1
@@ -79,7 +71,7 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
       air.blink(i, now, '#fff', Math.min(1, 5 * lap / beams))
       if (twice) tiles.whiten(i, now)
       air.add(i, hue, now, face(stage, i, rate), box.cell)
-    })
+    }, i => air.blink(i, now))
     if (hover >= 0 && !stage.worth[hover]) hover = -1
     sky.draw(now)
     tiles.draw(now)

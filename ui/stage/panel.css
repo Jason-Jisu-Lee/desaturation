@@ -17,40 +17,35 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 100px;
+  gap: 12px;
+  height: 108px;
   color: var(--off);
   outline: 0;
   cursor: default;
 }
 
-.low .row {
-  height: 76px;
+.low .rows {
+  padding-bottom: 32px;
 }
 
-.row::before, .row::after {
-  content: '';
-  position: absolute;
-  left: 120px;
-  bottom: 0;
-  width: 200px;
-  height: 2px;
-  background: var(--line);
+.stage.low .row {
+  height: 96px;
 }
 
-.row::after {
-  width: calc(var(--p) * 200px);
-  background: var(--off);
+.name {
+  font-size: 56px;
+  line-height: 44px;
 }
 
-.row i {
-  margin-left: 12px;
-  font-style: normal;
-  color: var(--dim);
+.bar {
+  width: 256px;
+  height: 4px;
+  background: linear-gradient(var(--off) 0 0) 0 / calc(var(--p) * 100%) no-repeat var(--line);
 }
 
-.row i:empty, .cost:empty {
+.level {
   display: none;
+  color: var(--dim);
 }
 
 .stage .row.own {
@@ -62,15 +57,11 @@
   cursor: pointer;
 }
 
-.row.can .cost {
-  color: var(--accent);
-}
-
-.row.can::after {
+.row.can .bar {
   background: var(--accent);
 }
 
-.row.can:is(:hover, :focus-visible) :is(.name, i) {
+.row.can:is(:hover, :focus-visible) .name {
   color: var(--accent);
 }
 
@@ -78,17 +69,6 @@
   background: var(--accent);
 }
 
-.row.can:active :is(.name, .cost, i) {
+.row.can:active :is(.name, .level) {
   color: var(--bg);
-}
-
-.tip {
-  position: absolute;
-  right: 456px;
-  max-width: 400px;
-  padding: 14px 20px;
-  background: var(--bg);
-  box-shadow: 0 0 0 2px var(--line);
-  translate: 0 -50%;
-  pointer-events: none;
 }

@@ -1,0 +1,38 @@
+.tip {
+  position: absolute;
+  right: 456px;
+  min-width: 320px;
+  padding: 20px 24px;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--line);
+  line-height: 32px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip p {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 8px;
+}
+
+.tip span, .tip dt {
+  color: var(--dim);
+}
+
+.tip dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+}
+
+.tip b {
+  margin-left: 12px;
+  color: var(--accent);
+  font-weight: normal;
+}
+
+.tip .far {
+  color: var(--off);
+}

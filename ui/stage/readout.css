@@ -12,10 +12,6 @@
   pointer-events: none;
 }
 
-.readout[hidden] {
-  display: none;
-}
-
 .readout dt {
   color: var(--dim);
 }

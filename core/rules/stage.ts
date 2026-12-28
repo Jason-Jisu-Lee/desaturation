@@ -1,7 +1,9 @@
 import { upgrades, type Id, type Upgrade } from '../../data/upgrades.ts'
 import { worthOf, type Color } from './worth.ts'
 
-export const RUN = 7, WARM = 0.4
+export const RUN = 7, GATHER = 0.6, BURST = 0.4
+
+const LAP = 1.5, KICK = 2
 
 export type Stage = {
   w: number
@@ -29,18 +31,33 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, beams: 0, auto: 0, twice: 0 },
 })
 
-export function stats({ levels }: Stage) {
-  const gain = 1 + levels.hue * (levels.hue + 1) / 2, lap = 1.5 / (1 + levels.speed * 0.2), beams = 1 + levels.beams, twice = levels.twice * 0.05
-  return { gain, lap, beams, twice, auto: levels.auto > 0, rate: gain * beams / lap * (1 + twice) }
+const effects: Record<Id, (level: number) => number> = {
+  hue: n => 1 + n * (n + 1) / 2,
+  speed: n => 100 + n * 20,
+  beams: n => 1 + n,
+  auto: n => n,
+  twice: n => n * 5,
+}
+
+export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
+
+export function stats(s: Stage) {
+  const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed'), beams = effectOf(s, 'beams'), twice = effectOf(s, 'twice') / 100
+  return { gain, lap, beams, twice, auto: s.levels.auto > 0, rate: gain * beams / lap * (1 + twice) }
 }
 
 export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
 
 export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
 
+export const running = (s: Stage, i: number) => s.worth[i] > 0 && s.started[i] && (s.levels.auto > 0 || s.left[i] > 0)
+
+export const gathering = (s: Stage, i: number) => running(s, i) && s.warm[i] < GATHER
+
 export function buy(s: Stage, id: Id) {
   const u = upgrades.find(u => u.id === id)!, cost = costOf(s, u)
   if (topped(s, u) || s.hue < cost) return false
+  if (id === 'auto') s.warm = s.warm.map((v, i) => running(s, i) ? v : 0)
   s.hue -= cost
   s.levels[id]++
   return true
@@ -55,21 +72,25 @@ export function press(s: Stage, i: number) {
   return true
 }
 
-export const running = (s: Stage, i: number) => s.worth[i] > 0 && s.started[i] && (s.levels.auto > 0 || s.left[i] > 0)
-
-function pace(s: Stage, i: number, t: number) {
-  const from = s.warm[i], to = Math.min(WARM, from + t)
-  s.warm[i] = to
-  return (to * to - from * from) / (2 * WARM) + from + t - to
+function kick(since: number) {
+  const t = Math.min(BURST, since)
+  return KICK * (t - t * t / (2 * BURST))
 }
 
-export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, roll = Math.random) {
+export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, launched: (i: number) => void = () => {}, roll = Math.random) {
   const { gain, lap, beams, twice, auto } = stats(s)
   for (let i = 0; i < s.worth.length; i++) {
     if (!running(s, i)) continue
-    const t = auto ? dt : Math.min(dt, s.left[i]), was = Math.floor(s.laps[i] * beams)
+    const hold = Math.min(dt, Math.max(0, GATHER - s.warm[i]))
+    if (hold) {
+      s.warm[i] = hold < dt ? GATHER : s.warm[i] + hold
+      if (s.warm[i] < GATHER) continue
+      launched(i)
+    }
+    const t = auto ? dt - hold : Math.min(dt - hold, s.left[i]), since = s.warm[i] - GATHER, was = Math.floor(s.laps[i] * beams)
     if (!auto) s.left[i] -= t
-    s.laps[i] += pace(s, i, t) / lap
+    s.warm[i] = Math.min(GATHER + BURST, s.warm[i] + t)
+    s.laps[i] += (t + kick(since + t) - kick(since)) / lap
     for (let n = Math.floor(s.laps[i] * beams) - was; n > 0 && s.worth[i]; n--) {
       const both = roll() < twice, hue = Math.min(s.worth[i], both ? gain * 2 : gain)
       s.worth[i] -= hue

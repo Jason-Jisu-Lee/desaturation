@@ -29,16 +29,13 @@ void main() {
   if (s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
   float span = float(uRing) / float(uBeams), at = float(st.g * 256 + st.b) / 65536. * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), span)), size = max(1, min(uBlock, int(span * .72 / float(uBlocks))));
-  if (st.a > 0 && st.a < 255) {
-    float w = float(st.a) / 200., q = float(d / size * size);
-    q = min(q, span - q);
-    if (q < w * span) o = vec4(mix(o.rgb, wheel(mod(q / span * 720. + uTime * 90., 360.), .7), 1. - w * w), 1.);
-  }
+  float held = st.a > 0 && st.a <= 100 ? float(st.a) / 100. : 0., grown = st.a > 100 && st.a <= 200 ? float(st.a - 100) / 100. : 1.;
+  int live = kind == 4 ? int(held + .5) : max(1, int(ceil(float(uBlocks) * (held > 0. ? 1. - held : grown))));
   if (d >= int(span) - uCap) o = vec4(uInk[0], 1.);
-  if (d >= size * uBlocks) return;
+  if (d >= size * live) return;
   int i = d / size * 8 / uBlocks;
   float[8] hue = float[8](0., 345., 30., 60., 140., 190., 225., 280.);
   float[8] part = float[8](1., 1., .85, .7, .55, .4, .26, .14);
   vec3 b = i == 0 || st.a == 255 ? vec3(1.) : wheel(mod(hue[i] + uTime * 90., 360.), i == 1 || i > 5 ? .66 : .6);
-  o = vec4(mix(uInk[0], b, part[i] * (kind == 2 ? .4 : 1.)), 1.);
+  o = vec4(mix(uInk[0], b, part[i] * (kind == 2 ? .4 : held > 0. ? .4 + .6 * held : 1.)), 1.);
 }`
