@@ -50,23 +50,25 @@ export function board(stage: Stage, look: Look) {
       if (now > white[i] + 0.6) white[i] = now + 0.15
     },
     draw(now: number) {
-      const { gain, rate } = stats(stage)
+      const power = stats(stage), changed = power.gain + power.rate !== pace, still = calm.matches
       eye.step(Math.min(0.1, now - was))
       was = now
       if (box.cell !== cell) cut()
       for (let i = 0; i < n; i++) {
-        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], held = gathering(stage, i), runs = !held && running(stage, i)
+        const turn = still ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], held = gathering(stage, i), runs = !held && running(stage, i)
         if (runs) ran[i] = now
         const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : stage.started[i] ? 2 : 0
         const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)
-        if (stage.worth[i] !== drawn[i] || gain + rate !== pace) pic.set(face(stage, i), i * 4)
-        drawn[i] = stage.worth[i]
+        if (stage.worth[i] !== drawn[i] || changed) {
+          pic.set(face(stage, i, power), i * 4)
+          drawn[i] = stage.worth[i]
+        }
         state[i * 4] = kind
         state[i * 4 + 1] = turn >> 8
         state[i * 4 + 2] = turn
         state[i * 4 + 3] = runs && now < white[i] ? 255 : Math.min(1, part) * 200
       }
-      pace = gain + rate
+      pace = power.gain + power.rate
       put(0, stage.w, stage.h, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform2i(at('uOrigin'), box.x, box.y)

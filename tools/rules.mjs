@@ -63,7 +63,7 @@ const count = (levels, seconds = 6, roll) => {
   return run(s, seconds + GATHER + 0.01, roll)
 }
 assert.equal(count({}, 30).length, 20)
-assert.equal(count({ speed: 5 }).length, Math.floor(4 * 1.2 ** 5 + 0.03))
+assert.equal(count({ speed: 5 }).length, Math.floor(4 * 1.5 + 0.03))
 
 const fresh = one([245, 84, 63])
 assert.ok(!reveal(rich(fresh)))

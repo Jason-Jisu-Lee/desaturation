@@ -19,7 +19,7 @@ export function numbers(look: Look) {
     return cv
   }
   return (g: CanvasRenderingContext2D, p: Spark, age: number, x: number, y: number) => {
-    const size = p.big ? 56 : 37.3333, text = '+' + short(p.hue), key = text + size, k = age / LAND
+    const size = p.big ? 56 : 37.3333, text = '-' + short(p.hue), key = text + size, k = age / LAND
     if (made.size > 200) made.clear()
     if (!made.has(key)) made.set(key, make(text, size))
     const cv = made.get(key)!

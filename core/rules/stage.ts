@@ -41,7 +41,7 @@ export const firstStage = () => newStage(1, 1, [fromRgb(240, 79, 120)])
 
 const effects: Record<Id, (level: number) => number> = {
   hue: n => 1 + n,
-  speed: n => 1.2 ** n,
+  speed: n => 1 + n / 10,
   auto: n => n,
   twice: n => n * 5,
 }

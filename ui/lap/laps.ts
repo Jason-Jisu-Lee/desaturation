@@ -1,6 +1,7 @@
 import type { Look } from '../../data/colors'
-import { stats, type Stage } from '../../core/rules/stage'
+import type { Stage } from '../../core/rules/stage'
 import type { Box } from '../board/view'
+import { face } from '../board/face'
 import { lane } from '../board/socket'
 import { numbers } from './number'
 import { LAND, drawSpark, spark, type Spark } from './spark'
@@ -28,16 +29,16 @@ export function laps(look: Look, stage: Stage) {
       el.height = h
       field = room
     },
-    add(i: number, hue: number, at: number, face: number[], { x, y, w, h, cell }: Box) {
+    add(i: number, hue: number, at: number, lap: number, { x, y, w, h, cell }: Box) {
       const [left, top, wide, high] = field, across = w / cell, px = x + (i % across + 0.5) * cell, py = y + (Math.floor(i / across) + 0.5) * cell
       const seen = stage.worth.length * Math.min(1, wide / w) * Math.min(1, high / h), out = px < left || py < top || px > left + wide || py > top + high
-      if (out || Math.random() * seen * LAND > MOST * stats(stage).lap) {
+      if (out || Math.random() * seen * LAND > MOST * lap) {
         const same = quiet.at(-1)
         if (same?.at === at) same.hue += hue
         else quiet.push({ at, hue })
         return
       }
-      const p = spark(i, hue, at, face, cell), last = (lane: number) => sparks.findLast(q => q.i === i && q.lane === lane)
+      const p = spark(i, hue, at, face(stage, i), cell), last = (lane: number) => sparks.findLast(q => q.i === i && q.lane === lane)
       if (p.big) {
         p.lane = LANES.reduce((best, lane) => (last(lane)?.at ?? 0) < (last(best)?.at ?? 0) ? lane : best)
         const old = last(p.lane)

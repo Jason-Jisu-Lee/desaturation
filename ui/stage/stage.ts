@@ -1,27 +1,25 @@
 import './stage.css'
 import type { Look } from '../../data/colors'
-import { ring } from '../../audio/lap'
 import { save } from '../../core/save/save'
 import { press, reveal, running, stats, step, type Stage } from '../../core/rules/stage'
-import { short } from '../../core/rules/short'
 import { back } from '../back/back'
 import { board } from '../board/board'
-import { face } from '../board/face'
 import type { Box } from '../board/view'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { fadeIn, fadeOut } from '../look/fade'
 import { paint } from '../look/paint'
 import { place } from '../place/place'
-import { cross, endless } from './icon'
+import { cross } from './icon'
 import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
+import { total } from './total'
 
 const TOP = 88, SIDE = 440, SAVE = 5, AWAY = 0.5
 
 export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void) {
-  const el = document.createElement('main'), hue = document.createElement('p'), corner = document.createElement('div'), field = document.createElement('div')
+  const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')
   const sky = back(look), tiles = board(stage, look), air = laps(look, stage), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
     show()
@@ -31,13 +29,12 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
   let box: Box, scale = 1, was = clock(), kept = was, raf = 0
   el.className = 'stage'
-  hue.className = 'hue'
   corner.className = 'corner'
   field.className = 'field'
   corner.innerHTML = `<button class="leave" aria-label="Back">${cross}</button>`
   paint(el, look)
   field.append(tiles.el)
-  el.append(sky.el, hue, corner, field, side.el, air.el, side.tip, read.el)
+  el.append(sky.el, hue.el, corner, field, side.el, air.el, side.tip, read.el, hue.label)
   if (empty) {
     field.after(empty.el)
     el.classList.add('placing')
@@ -46,7 +43,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   fadeIn(el)
 
   const show = () => {
-    hue.innerHTML = stage.hue === Infinity ? endless : short(stage.hue).replace(/\d/g, '<i>$&</i>')
+    hue.set(stage.hue)
     reveal(stage)
     side.update()
   }
@@ -76,22 +73,20 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   }
   const frame = () => {
     const now = clock(), dt = now - was, away = dt > AWAY, { lap } = stats(stage)
-    let paid = 0, rung = false
+    let paid = 0
     was = now
     if (empty) {
       sky.draw(now)
-      tiles.draw(now)
+      if (empty.over(now)) tiles.draw(now)
       if (empty.draw(now)) filled()
       return raf = requestAnimationFrame(frame)
     }
     step(stage, dt, (i, hue, twice) => {
       if (away) return paid += hue
-      rung = true
       air.blink(i, now, '#fff', Math.min(1, 5 * lap))
       if (twice) tiles.whiten(i, now)
-      air.add(i, hue, now, face(stage, i), box)
+      air.add(i, hue, now, lap, box)
     }, i => air.blink(i, now))
-    if (rung) ring(stage.started.filter(s => s).length / lap)
     sky.draw(now)
     tiles.draw(now)
     follow()

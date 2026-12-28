@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["audio", "core", "data", "ui", "demo"]
+  "include": ["core", "data", "ui", "demo"]
 }
