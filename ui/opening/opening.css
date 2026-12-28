@@ -1,0 +1,12 @@
+.stage.opening {
+  display: block;
+  background: #000;
+}
+
+.opening p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: #ecebe6;
+  text-align: center;
+}

@@ -2,6 +2,7 @@ import { load } from '../../core/boards/boards'
 import { GATHER, GROW, newStage } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
 import { fonts } from '../../ui/look/font'
+import { opening } from '../../ui/opening/opening'
 import { stageScreen } from '../../ui/stage/stage'
 
 const BOARDS: Record<number, number> = { 1: 0, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.midnight
@@ -20,9 +21,11 @@ export async function tryout() {
     close = stageScreen(s, look, true, start)
   }
   await fonts
-  addEventListener('message', ({ data: { tiles, again } }) => {
-    side = tiles
-    if (again) start()
+  addEventListener('message', ({ data: { tiles, opening: lights, again } }) => {
+    side = again === 'opening' ? 1 : tiles
+    if (again === 'tiles' || !lights) return start()
+    close()
+    close = opening(start)
   })
   parent.postMessage('ready', '*')
 }
