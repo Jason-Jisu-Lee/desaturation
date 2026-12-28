@@ -4,6 +4,7 @@
   display: grid;
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
+  padding-bottom: 72px;
 }
 
 .front > * {
