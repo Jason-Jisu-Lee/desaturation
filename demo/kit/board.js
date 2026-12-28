@@ -30,23 +30,21 @@
     v?.watch.disconnect()
     mount.appendChild(cv)
     paint.board(bmp.canvas, cells, bmp.w, bmp.h)
-    let c = 0, q = 1, fitC = 0, vw = 0, vh = 0, st
-    const snap = n => DEMO.state.feel === 'one' && n >= 4 ? n & ~3 : n
+    let c = 0, fitC = 0, vw = 0, vh = 0, st
     const frame = () => {
       const beam = 1
-      paint.draw(me.ox, me.oy, c, q, st, beam, calm.matches ? 0 : DEMO.tick(performance.now() / 1000) % 3600)
+      paint.draw(me.ox, me.oy, c, st, beam, calm.matches ? 0 : performance.now() / 1000 % 3600)
       raf = beam && st.ring && !calm.matches && v === me ? requestAnimationFrame(frame) : 0
     }
     const me = v = {
       ox: 0,
       oy: 0,
-      next: up => up ? Math.max(c + 4, Math.round(c * 1.5)) : Math.min(c - 1, Math.round(c / 1.5)),
+      next: up => up ? Math.max(c + 1, Math.round(c * 1.5)) : Math.min(c - 1, Math.round(c / 1.5)),
       place() {
-        q = DEMO.state.feel === 'one' && c >= 4 ? 4 : 1
-        st = DEMO.stamps('socket', c / q)
+        st = DEMO.stamps('socket', c)
         const [a, b] = st.inset, w = bmp.w * c - a - b, h = bmp.h * c - a - b
-        me.ox = Math.floor(hold(me.ox, a, w, vw) / q) * q
-        me.oy = Math.floor(hold(me.oy, a, h, vh) / q) * q
+        me.ox = hold(me.ox, a, w, vw)
+        me.oy = hold(me.oy, a, h, vh)
         cv.style.cursor = bmp.w * c > vw || bmp.h * c > vh ? (drag ? 'grabbing' : 'grab') : ''
         DEMO.zoomed(Math.round(c / fitC * 100), c <= fitC, c >= MAX)
         DEMO.framed?.(me.ox + a, me.oy + a, w, h)
@@ -54,7 +52,7 @@
         frame()
       },
       zoom(to, px = vw / 2, py = vh / 2) {
-        to = snap(Math.max(fitC, Math.min(MAX, to)))
+        to = Math.max(fitC, Math.min(MAX, to))
         me.ox = Math.round(px - (px - me.ox) * to / c)
         me.oy = Math.round(py - (py - me.oy) * to / c)
         c = to
@@ -67,7 +65,7 @@
       vw = cv.width = mount.clientWidth
       vh = cv.height = mount.clientHeight
       const tight = Math.floor(Math.min((vw - 16) / bmp.w, (vh - 16) / bmp.h))
-      fitC = snap(Math.max(1, tight < 12 ? tight : Math.min(bmp.w > 1 ? 192 : 256, Math.round(tight * 0.86))))
+      fitC = Math.max(1, tight < 12 ? tight : Math.min(bmp.w > 1 ? 192 : 256, Math.round(tight * 0.86)))
       if (atFit || c < fitC) c = fitC
       me.place()
     }

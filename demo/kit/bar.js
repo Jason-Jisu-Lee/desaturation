@@ -1,19 +1,17 @@
 {
   const bar = document.getElementById('bar'), s = DEMO.state, hash = location.hash.slice(1).split(',')
-  const pick = list => list.map((o, i) => [i, `${i + 1} ${o.name ?? o}`])
   const rows = [
-    ['Feel', 'feel', [['now', '1 Now'], ['one', '2 One pixel size']]],
-    ['Spark', 'spark', pick(DEMO.sparks)],
-    ['Size', 'size', pick(DEMO.sizes)],
-    ['Board', 'board', [['1', '1 x 1'], ['3', '3 x 3'], ['10', '10 x 10'], ['200', '200 x 200']]],
+    ['Hue per lap', 'hue', [1, 3, 7, 25, 100, 500, 5000].map(n => [n, DEMO.short(n)])],
+    ['Board', 'board', [['1', '1 x 1'], ['3', '3 x 3'], ['10', '10 x 10'], ['30', '30 x 30']]],
     ['Beams on', 'run', [['some', 'A few pixels'], ['all', 'Every pixel']]],
-    ['Color', 'drift', [['slow', 'Two minutes round'], ['fast', 'Sped up, to preview']]],
+    ['Background', 'back', ['Now', 'Flow', 'Breathe', 'Swell'].map((n, i) => [i, `${i + 1} ${n}`])],
+    ['Color', 'color', [['stage', '1 One per stage'], ['midnight', '2 Midnight only']]],
   ]
   rows.forEach(([, key, options], i) => {
     const hit = options.find(o => String(o[0]) === hash[i])
     if (hit) s[key] = hit[0]
   })
-  const bare = hash[6] === 'bare'
+  const bare = hash[5] === 'bare'
   document.body.classList.toggle('bare', bare)
   const mark = () => {
     history.replaceState(0, '', '#' + rows.map(r => s[r[1]]).join() + (bare ? ',bare' : ''))
@@ -23,7 +21,9 @@
   DEMO.set = change => {
     Object.assign(s, change)
     mark()
-    if ('board' in change || 'run' in change || 'feel' in change) DEMO.show()
+    if ('hue' in change) DEMO.gain = s.hue
+    if ('board' in change || 'run' in change) DEMO.show()
+    else if ('color' in change) DEMO.look()
     else if ('bar' in change) DEMO.fit()
   }
   for (const [label, key, options] of rows) {

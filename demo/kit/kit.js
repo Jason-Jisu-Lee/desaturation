@@ -1,8 +1,7 @@
 const DEMO = {
   themes: [],
-  sparks: [],
-  sizes: ['Small', 'Medium', 'Large'],
-  state: { feel: 'now', drift: 'slow', spark: 5, size: 1, run: 'some', board: '1', bar: true },
+  stage: { 1: 0, 3: 2, 10: 1, 30: 3 },
+  state: { hue: 3, board: '10', run: 'some', back: 1, color: 'stage', bar: true },
   scale: 1,
   fit() {
     const view = document.getElementById('view'), el = document.getElementById('screen'), d = devicePixelRatio, r = view.getBoundingClientRect()
@@ -14,7 +13,6 @@ const DEMO = {
     el.style.width = this.size[0] + 'px'
     el.style.height = this.size[1] + 'px'
     el.classList.toggle('low', H / k < 900)
-    el.classList.toggle('one', this.state.feel === 'one')
     el.style.setProperty('--stage', (this.size[0] - 440 & ~3) + 'px')
     el.style.transform = `scale(${k / d})`
     const fx = this.root?.querySelector('canvas.fx')
@@ -24,11 +22,12 @@ const DEMO = {
   framed(x, y, w, h) {
     this.frame = { x, y: y + 88, w, h }
   },
-  px() {
-    return this.state.feel === 'one' ? 4 : 2
-  },
-  tick(t) {
-    return this.state.feel === 'one' ? Math.floor(t * 24) / 24 : t
+  look() {
+    const t = this.theme = this.themes[this.state.color === 'stage' ? this.stage[this.state.board] : 0], el = document.getElementById('screen')
+    for (const k of ['bg', 'text', 'dim', 'off', 'line', 'accent']) el.style.setProperty('--' + k, t[k])
+    el.style.setProperty('--panel', t.bg + 'e0')
+    this.back.use(t)
+    this.view.inks(t.tint)
   },
   show() {
     const el = document.getElementById('screen'), bmp = this.bitmaps[this.state.board]
@@ -49,7 +48,7 @@ const DEMO = {
     this.view = this.board(this.root.querySelector('[data-board]'), bmp, bmp.cells)
     this.pops = []
     this.blinks = []
-    this.drift(true)
+    this.look()
   },
   zoomed(percent, atMin, atMax) {
     this.root.querySelector('[data-zoom-text]').textContent = percent + '%'

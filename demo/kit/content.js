@@ -1,4 +1,4 @@
-DEMO.spots = { 3: [0, 2, 1], 10: [1, 8, 2], 200: [30, 170, 60] }
+DEMO.spots = { 3: [0, 2, 1], 10: [1, 8, 2], 30: [5, 25, 7] }
 DEMO.bitmaps = {}
 DEMO.bitmap = (key, w, h, draw) => {
   const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = canvas.getContext('2d'), [cx, cy, r] = DEMO.spots[key] ?? [0, 0, -1]

@@ -3,9 +3,9 @@ DEMO.short = n => {
   return String(n)
 }
 DEMO.start = key => {
-  const [hue, gain, base] = { 1: [28, 2, 1], 3: [1130, 12, 40], 10: [12300, 45, 400], 200: [1240000, 2, 40000] }[key]
+  const [hue, base] = { 1: [28, 1], 3: [1130, 40], 10: [12300, 400], 30: [124000, 4000] }[key]
   DEMO.hue = hue
-  DEMO.gain = gain
+  DEMO.gain = DEMO.state.hue
   return DEMO.ups = [
     { name: 'Hue per lap', tip: 'More hue from every lap.', level: 3, cost: 20, hue: true },
     { name: 'Refresh rate', tip: 'Beams run faster.', level: 2, cost: 30 },

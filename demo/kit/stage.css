@@ -4,7 +4,6 @@
 }
 
 :root {
-  --px: 2px;
   --cut: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
 }
 
@@ -163,7 +162,7 @@
   left: 120px;
   bottom: 0;
   width: 200px;
-  height: var(--px);
+  height: 2px;
   background: var(--line);
 }
 
@@ -217,11 +216,7 @@
   max-width: 400px;
   padding: 14px 20px;
   background: var(--bg);
-  box-shadow: 0 0 0 var(--px) var(--line);
+  box-shadow: 0 0 0 2px var(--line);
   translate: 0 -50%;
   pointer-events: none;
-}
-
-.one {
-  --px: 4px;
 }

@@ -33,9 +33,9 @@ DEMO.painter = cv => {
       put(1, w, h, cells)
       gl.uniform2i(at('uSize'), w, h)
     },
-    draw(x, y, c, q, st, beam, time) {
+    draw(x, y, c, st, beam, time) {
       if (st !== stamp) {
-        put(2, c / q * 2, c / q, (stamp = st).data)
+        put(2, c * 2, c, (stamp = st).data)
         gl.uniform1i(at('uRing'), st.ring)
         gl.uniform1i(at('uBlock'), st.block)
         gl.uniform1i(at('uBlocks'), st.blocks)
@@ -44,7 +44,6 @@ DEMO.painter = cv => {
       gl.viewport(0, 0, cv.width, cv.height)
       gl.uniform2i(at('uOrigin'), x, y)
       gl.uniform1i(at('uCell'), c)
-      gl.uniform1i(at('uQ'), q)
       gl.uniform1i(at('uH'), cv.height)
       gl.uniform1i(at('uBeam'), beam)
       gl.uniform1f(at('uTime'), time)
