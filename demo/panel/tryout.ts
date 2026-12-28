@@ -1,5 +1,5 @@
 import { load } from '../../core/boards/boards'
-import { GATHER, GROW, newStage } from '../../core/rules/stage'
+import { newStage, press } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
 import { fonts } from '../../ui/look/font'
 import { opening } from '../../ui/opening/opening'
@@ -17,7 +17,11 @@ export async function tryout() {
   const start = async () => {
     const s = await pick(side), all = s.worth.map(() => true)
     close()
-    if (side > 1) Object.assign(s, { hue: 500, started: all, warm: all.map(() => GATHER + GROW), laps: all.map(() => Math.random()), moves: 0, seen: 5, levels: { hue: 20, beam: 1, speed: 0, twice: 2, auto: 1 } })
+    if (side > 1) {
+      const big = side > 5
+      Object.assign(s, { hue: 500, seen: 6, levels: { hue: 20, beam: 1, spread: big ? 20 : 4, speed: big ? 30 : 0, twice: 2, auto: 1 } })
+      press(s, (all.length - 1) / 2 + (side % 2 ? 0 : side / 2) | 0)
+    }
     close = stageScreen(s, look, true, start)
   }
   await fonts

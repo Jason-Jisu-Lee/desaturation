@@ -1,7 +1,9 @@
 import type { Box } from '../board/view'
 import { lane } from '../board/socket'
 
-const BLINK = 0.07, REST = 0.34, TINY = 12
+export const TINY = 12
+
+const BLINK = 0.07, REST = 0.34
 
 type Blink = { at: number, force: number }
 

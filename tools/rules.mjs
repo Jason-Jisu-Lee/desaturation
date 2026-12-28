@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { upgrades } from '../data/upgrades.ts'
-import { GATHER, RUN, buy, costOf, newStage, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
+import { GATHER, RUN, buy, costOf, newStage, offered, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
 import { nameOf } from '../core/rules/name.ts'
 import { short } from '../core/rules/short.ts'
 import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
@@ -40,7 +40,6 @@ const slow = one([245, 84, 63])
 slow.levels.beam = 1
 assert.equal(run(slow, 10).length, 0)
 assert.ok(press(slow, 0))
-assert.equal(slow.moves, 0)
 assert.equal(run(slow, RUN + 5).length, 4)
 assert.ok(!running(slow, 0))
 assert.ok(Math.abs(slow.laps[0] - RUN / 1.5) < 1e-6)
@@ -75,15 +74,42 @@ assert.equal(count({ speed: 5 }).length, Math.floor(4 * 1.5 + 0.03))
 
 const fresh = one([245, 84, 63])
 assert.ok(!reveal(rich(fresh)))
-upgrades.forEach((u, i) => {
+assert.ok(!offered(fresh).some(u => u.id === 'spread'))
+offered(fresh).forEach((u, i, list) => {
   assert.equal(fresh.seen, i + 1)
   assert.ok(rich(fresh) && buy(fresh, u.id))
-  const next = upgrades[i + 1]
+  const next = list[i + 1]
   assert.ok(!reveal(Object.assign(fresh, { hue: next ? next.cost / 2 - 1 : 1e15 })))
   if (next) assert.ok(reveal(Object.assign(fresh, { hue: next.cost / 2 })))
 })
 assert.equal(count({ hue: 3 })[0][0], 4)
 assert.deepEqual(count({ hue: 3, twice: 1 }, 6, () => 0)[0], [8, true])
+
+const grid = (levels = {}) => {
+  const s = newStage(3, 3, Array(9).fill([245, 84, 63]))
+  Object.assign(s.levels, { beam: 1, ...levels })
+  press(s, 4)
+  return s
+}
+const started = s => s.started.filter(Boolean).length
+const alone = grid({ auto: 1 })
+press(alone, 0)
+run(alone, 30, () => 0)
+assert.equal(started(alone), 1)
+alone.worth[4] = 0
+press(alone, 0)
+assert.ok(running(alone, 0))
+const sick = grid({ auto: 1, spread: 1 })
+run(sick, GATHER + 1.6, () => 0)
+assert.equal(started(sick), 2)
+assert.equal(sick.from[5], 4)
+run(sick, 60, () => 0)
+assert.equal(started(sick), 9)
+const gap = grid({ auto: 1, spread: 1 })
+for (const i of [1, 3, 7]) gap.worth[i] = 0
+gap.worth[5] = 0
+run(gap, 60, () => 0)
+assert.equal(started(gap), 1)
 
 const last = one([10, 0, 0])
 Object.assign(last.levels, { beam: 1, auto: 1, hue: 3 })

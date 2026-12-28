@@ -1,9 +1,10 @@
 import { upgrades, type Id, type Upgrade } from '../../data/upgrades.ts'
+import { next } from './next.ts'
 import { worthOf, type Color } from './worth.ts'
 
 export const RUN = 7, GATHER = 0.6, GROW = 0.3
 
-const LAP = 1.5
+const LAP = 1.5, PART = 1, PARTS = 600
 
 export type Stage = {
   board: number
@@ -16,7 +17,7 @@ export type Stage = {
   left: number[]
   warm: number[]
   started: boolean[]
-  moves: number
+  from: number[]
   hue: number
   seen: number
   levels: Record<Id, number>
@@ -31,10 +32,10 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   left: first.map(() => 0),
   warm: first.map(() => 0),
   started: first.map(() => false),
-  moves: 1,
+  from: first.map(() => -1),
   hue: 0,
   seen: 1,
-  levels: { hue: 0, beam: 0, speed: 0, auto: 0, twice: 0 },
+  levels: { hue: 0, beam: 0, spread: 0, speed: 0, auto: 0, twice: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
@@ -42,6 +43,7 @@ export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
 const effects: Record<Id, (level: number) => number> = {
   hue: n => 1 + n,
   beam: n => n,
+  spread: n => n * 5,
   speed: n => 1 + n / 10,
   auto: n => n,
   twice: n => n * 5,
@@ -50,9 +52,11 @@ const effects: Record<Id, (level: number) => number> = {
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
 
 export function stats(s: Stage) {
-  const gain = effectOf(s, 'hue'), lap = LAP / effectOf(s, 'speed'), twice = effectOf(s, 'twice') / 100
-  return { gain, lap, twice, beam: s.levels.beam > 0, auto: s.levels.auto > 0, rate: gain / lap * (1 + twice) }
+  const gain = effectOf(s, 'hue'), lap = LAP / effectOf(s, 'speed'), twice = effectOf(s, 'twice') / 100, spread = effectOf(s, 'spread') / 100
+  return { gain, lap, twice, spread, beam: s.levels.beam > 0, auto: s.levels.auto > 0, rate: gain / lap * (1 + twice) }
 }
+
+export const offered = (s: Stage) => upgrades.filter(u => u.id !== 'spread' || s.worth.length > 1)
 
 export const untouched = (s: Stage) => !s.hue && !Object.values(s.levels).some(Boolean)
 
@@ -76,25 +80,35 @@ export function buy(s: Stage, id: Id) {
 }
 
 export function reveal(s: Stage) {
-  const next = upgrades[s.seen]
-  if (!next || !s.levels[upgrades[s.seen - 1].id] || s.hue < next.cost / 2) return false
+  const list = offered(s), more = list[s.seen]
+  if (!more || !s.levels[list[s.seen - 1].id] || s.hue < more.cost / 2) return false
   s.seen++
   return true
+}
+
+function start(s: Stage, i: number, from: number) {
+  if (!running(s, i)) {
+    s.warm[i] = 0
+    s.from[i] = from
+  }
+  s.started[i] = true
+  s.left[i] = RUN
 }
 
 export function press(s: Stage, i: number) {
   const hue = Math.min(s.worth[i], effectOf(s, 'hue'))
   s.worth[i] -= hue
-  if (!s.worth[i] || !s.levels.beam || !s.started[i] && !s.moves) return hue
-  if (!running(s, i)) s.warm[i] = 0
-  if (!s.started[i]) s.moves--
-  s.started[i] = true
-  s.left[i] = RUN
+  if (s.worth[i] && s.levels.beam && (s.started[i] || !s.started.some((v, k) => v && s.worth[k]))) start(s, i, -1)
   return hue
 }
 
 export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, launched: (i: number) => void = () => {}, roll = Math.random) {
-  const { gain, lap, twice, auto } = stats(s)
+  const parts = Math.min(PARTS, Math.ceil(dt / PART))
+  if (parts > 1) {
+    for (let k = 0; k < parts; k++) step(s, dt / parts, lapped, launched, roll)
+    return
+  }
+  const { gain, lap, twice, spread, auto } = stats(s)
   for (let i = 0; i < s.worth.length; i++) {
     if (!running(s, i)) continue
     const hold = Math.min(dt, Math.max(0, GATHER - s.warm[i]))
@@ -111,6 +125,9 @@ export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twic
       const both = roll() < twice, hue = Math.min(s.worth[i], both ? gain * 2 : gain)
       s.worth[i] -= hue
       lapped(i, hue, both)
+      if (!spread || roll() >= spread) continue
+      const to = next(s, i, k => s.worth[k] > 0, k => !running(s, k), roll)
+      if (to >= 0) start(s, to, i)
     }
   }
 }

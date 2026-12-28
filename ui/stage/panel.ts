@@ -1,6 +1,5 @@
 import './panel.css'
-import { upgrades } from '../../data/upgrades'
-import { buy, costOf, topped, type Stage } from '../../core/rules/stage'
+import { buy, costOf, offered, topped, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
 
@@ -9,7 +8,7 @@ const STEPS = 60
 export function panel(stage: Stage, bought: () => void) {
   const el = document.createElement('div'), box = tip(stage)
   el.className = 'rows'
-  const updates = upgrades.map((u, k) => {
+  const updates = offered(stage).map((u, k) => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'
     row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`

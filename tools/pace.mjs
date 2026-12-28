@@ -1,8 +1,7 @@
-import { upgrades } from '../data/upgrades.ts'
-import { buy, costOf, firstStage, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
+import { buy, costOf, firstStage, offered, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
 
 const DT = 1 / 30, FLY = 0.78, slack = +(process.argv[2] ?? 1.5), CLICKS = +(process.argv[3] ?? 4)
-const s = firstStage(), total = s.worth[0]
+const s = firstStage(), upgrades = offered(s), total = s.worth[0]
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 const say = (t, text) => console.log(clock(t).padStart(6), text.padEnd(20), `${Math.round(income())} a second`.padEnd(18), `${(100 - s.worth[0] / total * 100).toFixed(1)}% drained`)
 const value = u => {
