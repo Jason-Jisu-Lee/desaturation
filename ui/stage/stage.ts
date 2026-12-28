@@ -67,14 +67,14 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     if (hover >= 0) hit(hover)
   }
   const frame = () => {
-    const now = clock(), dt = now - was, away = dt > AWAY, { rate, beams, lap } = stats(stage)
+    const now = clock(), dt = now - was, away = dt > AWAY, { lap } = stats(stage)
     let paid = 0
     was = now
     step(stage, dt, (i, hue, twice) => {
       if (away) return paid += hue
-      air.blink(i, now, '#fff', Math.min(1, 5 * lap / beams))
+      air.blink(i, now, '#fff', Math.min(1, 5 * lap))
       if (twice) tiles.whiten(i, now)
-      air.add(i, hue, now, face(stage, i, rate), box.cell)
+      air.add(i, hue, now, face(stage, i), box.cell)
     }, i => air.blink(i, now))
     if (hover >= 0 && !stage.worth[hover]) {
       hover = -1
@@ -83,7 +83,7 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     sky.draw(now)
     tiles.draw(now)
     paid += air.draw(now, box, hover)
-    read.draw(over, rate, box)
+    read.draw(over, box)
     if (paid) {
       stage.hue += paid
       show()

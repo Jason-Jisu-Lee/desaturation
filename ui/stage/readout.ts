@@ -5,7 +5,7 @@ import type { Stage } from '../../core/rules/stage'
 import type { Box } from '../board/board'
 import { shown } from '../board/face'
 
-const GAP = 20, EDGE = 8, titles = ['Hue', 'Saturation', 'Lightness', 'RGB', 'Hex', 'Color']
+const GAP = 20, EDGE = 8, titles = ['Hue', 'Saturation', 'Lightness', 'RGB', 'Color']
 const slots = (text: string | number) => String(text).replace(/./g, '<i>$&</i>')
 
 export function readout(stage: Stage) {
@@ -16,15 +16,15 @@ export function readout(stage: Stage) {
   const cells = [...el.querySelectorAll('dd')]
   return {
     el,
-    draw(i: number, rate: number, { x, y, w, cell }: Box) {
+    draw(i: number, { x, y, w, cell }: Box) {
       if (i < 0) {
         if (!el.hidden) el.style.minWidth = ''
         el.hidden = true
         return
       }
       el.hidden = false
-      const look = shown(stage, i, rate), rgb = toRgb(look), across = w / cell, left = x + i % across * cell, middle = y + (Math.floor(i / across) + 0.5) * cell
-      const rows = [...colorOf(stage.worth[i]).map(slots), rgb.map(v => `<b>${slots(v)}</b>`).join(''), '#' + slots(rgb.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()), nameOf(look)]
+      const look = shown(stage, i), rgb = toRgb(look), across = w / cell, left = x + i % across * cell, middle = y + (Math.floor(i / across) + 0.5) * cell
+      const rows = [...colorOf(stage.worth[i]).map(slots), rgb.map(v => `<b>${slots(v)}</b>`).join(''), nameOf(look)]
       rows.forEach((text, n) => {
         if (was[n] !== text) cells[n].innerHTML = was[n] = text
       })

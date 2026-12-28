@@ -30,15 +30,14 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   moves: 1,
   hue: 0,
   seen: 1,
-  levels: { hue: 0, speed: 0, beams: 0, auto: 0, twice: 0 },
+  levels: { hue: 0, speed: 0, auto: 0, twice: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [fromRgb(240, 79, 120)])
 
 const effects: Record<Id, (level: number) => number> = {
-  hue: n => 1 + n * (n + 1) / 2,
+  hue: n => 1 + n,
   speed: n => 1.2 ** n,
-  beams: n => 1 + n,
   auto: n => n,
   twice: n => n * 5,
 }
@@ -46,8 +45,8 @@ const effects: Record<Id, (level: number) => number> = {
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
 
 export function stats(s: Stage) {
-  const gain = effectOf(s, 'hue'), lap = LAP / effectOf(s, 'speed'), beams = effectOf(s, 'beams'), twice = effectOf(s, 'twice') / 100
-  return { gain, lap, beams, twice, auto: s.levels.auto > 0, rate: gain * beams / lap * (1 + twice) }
+  const gain = effectOf(s, 'hue'), lap = LAP / effectOf(s, 'speed'), twice = effectOf(s, 'twice') / 100
+  return { gain, lap, twice, auto: s.levels.auto > 0, rate: gain / lap * (1 + twice) }
 }
 
 export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
@@ -84,7 +83,7 @@ export function press(s: Stage, i: number) {
 }
 
 export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twice: boolean) => void, launched: (i: number) => void = () => {}, roll = Math.random) {
-  const { gain, lap, beams, twice, auto } = stats(s)
+  const { gain, lap, twice, auto } = stats(s)
   for (let i = 0; i < s.worth.length; i++) {
     if (!running(s, i)) continue
     const hold = Math.min(dt, Math.max(0, GATHER - s.warm[i]))
@@ -93,11 +92,11 @@ export function step(s: Stage, dt: number, lapped: (i: number, hue: number, twic
       if (s.warm[i] < GATHER) continue
       launched(i)
     }
-    const t = auto ? dt - hold : Math.min(dt - hold, s.left[i]), was = Math.floor(s.laps[i] * beams)
+    const t = auto ? dt - hold : Math.min(dt - hold, s.left[i]), was = Math.floor(s.laps[i])
     if (!auto) s.left[i] -= t
     s.warm[i] = Math.min(GATHER + GROW, s.warm[i] + t)
     s.laps[i] += t / lap
-    for (let n = Math.floor(s.laps[i] * beams) - was; n > 0 && s.worth[i]; n--) {
+    for (let n = Math.floor(s.laps[i]) - was; n > 0 && s.worth[i]; n--) {
       const both = roll() < twice, hue = Math.min(s.worth[i], both ? gain * 2 : gain)
       s.worth[i] -= hue
       lapped(i, hue, both)

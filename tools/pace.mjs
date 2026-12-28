@@ -32,7 +32,7 @@ while (s.worth[0] && t < 3600) {
     if (want.id === 'auto') auto = t
     gap = Math.max(gap, t - (bought.at(-2) ?? 0))
     wait = slack
-    if (s.levels[want.id] === 1 || s.levels[want.id] === want.top || want.id === 'beams' || want.id === 'hue' && s.levels.hue % 5 === 0) say(t, `${want.name} ${s.levels[want.id]}`)
+    if (s.levels[want.id] === 1 || s.levels[want.id] === want.top || want.id === 'hue' && s.levels.hue % 50 === 0) say(t, `${want.name} ${s.levels[want.id]}`)
   }
 }
 say(t, 'Black')
