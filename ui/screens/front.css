@@ -31,13 +31,6 @@
   color: var(--bg);
 }
 
-.front p {
-  margin: 0;
-  font-size: 27px;
-  line-height: 24px;
-  color: var(--dim);
-}
-
 .front nav {
   display: flex;
   gap: 14px;
