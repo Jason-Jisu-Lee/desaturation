@@ -1,7 +1,7 @@
 const DEMO = {
   themes: [],
   stage: { 1: 0, 3: 2, 10: 1, 30: 3 },
-  state: { hue: 3, board: '10', run: 'some', back: 1, color: 'stage', bar: true },
+  state: { board: '1', back: 1 },
   scale: 1,
   fit() {
     const view = document.getElementById('view'), el = document.getElementById('screen'), d = devicePixelRatio, r = view.getBoundingClientRect()
@@ -23,7 +23,7 @@ const DEMO = {
     this.frame = { x, y: y + 88, w, h }
   },
   look() {
-    const t = this.theme = this.themes[this.state.color === 'stage' ? this.stage[this.state.board] : 0], el = document.getElementById('screen')
+    const t = this.theme = this.themes[this.stage[this.state.board]], el = document.getElementById('screen')
     for (const k of ['bg', 'text', 'dim', 'off', 'line', 'accent']) el.style.setProperty('--' + k, t[k])
     el.style.setProperty('--panel', t.bg + 'e0')
     this.back.use(t)
@@ -32,7 +32,6 @@ const DEMO = {
   show() {
     const el = document.getElementById('screen'), bmp = this.bitmaps[this.state.board]
     this.root = this.frame = null
-    this.running(this.state.board, this.state.run)
     el.innerHTML = `<div class="s">
 <div class="top"><p data-hue></p>
 <div class="zoom${bmp.w > 1 ? '' : ' none'}"><p data-zoom-text></p><button class="btn" data-zoom="out">-</button><button class="btn" data-zoom="in">+</button><button class="btn" data-zoom="fit">Fit</button></div></div>

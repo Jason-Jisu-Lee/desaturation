@@ -8,14 +8,10 @@ DEMO.bitmap = (key, w, h, draw) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const m = Math.abs(x - cx) + Math.abs(y - cy), i = (y * w + x) * 4
     if (m <= r) g.fillRect(x, y, 1, 1)
-    cells[i] = m <= r ? 3 : 0
+    cells[i] = m <= r ? 3 : m === r + 1 ? 1 : 0
     cells[i + 1] = w > 1 ? Math.imul(Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263), 1274126177) >>> 24 : 0
   }
   DEMO.bitmaps[key] = { canvas, w, h, cells, rgba: g.getImageData(0, 0, w, h).data }
-}
-DEMO.running = (key, run) => {
-  const { w, h, cells } = DEMO.bitmaps[key], [cx, cy, r] = DEMO.spots[key] ?? [0, 0, -1], far = run === 'all' ? w + h : r + Math.ceil(w / 40)
-  for (let i = 0; i < w * h; i++) if (cells[i * 4] !== 3) cells[i * 4] = Math.abs(i % w - cx) + Math.abs((i / w | 0) - cy) <= far ? 1 : 0
 }
 DEMO.load = () => {
   DEMO.bitmap('1', 1, 1, g => {
