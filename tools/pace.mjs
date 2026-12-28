@@ -1,11 +1,10 @@
 import { upgrades } from '../data/upgrades.ts'
-import { buy, costOf, newStage, press, running, stats, step, topped } from '../core/rules/stage.ts'
-import { fromRgb } from '../core/rules/worth.ts'
+import { buy, costOf, firstStage, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
 
 const DT = 1 / 30, FLY = 0.78, slack = +(process.argv[2] ?? 1.5)
-const s = newStage(1, 1, [fromRgb(240, 79, 120)]), total = s.worth[0]
+const s = firstStage(), total = s.worth[0]
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
-const say = (t, text) => console.log(clock(t).padStart(6), text.padEnd(18), `${Math.round(stats(s).rate)} a second`.padEnd(18), `${(100 - s.worth[0] / total * 100).toFixed(1)}% drained`)
+const say = (t, text) => console.log(clock(t).padStart(6), text.padEnd(20), `${Math.round(stats(s).rate)} a second`.padEnd(18), `${(100 - s.worth[0] / total * 100).toFixed(1)}% drained`)
 const value = u => {
   const now = stats(s).rate
   s.levels[u.id]++
@@ -25,8 +24,9 @@ while (s.worth[0] && t < 3600) {
   }
   step(s, DT, (_, hue) => fly.push([t + FLY, hue]))
   while (fly[0]?.[0] <= t) s.hue += fly.shift()[1]
+  if (reveal(s)) say(t, `sees ${upgrades[s.seen - 1].name}`)
   if ((wait -= DT) > 0) continue
-  const want = upgrades.filter(u => !topped(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
+  const want = upgrades.slice(0, s.seen).filter(u => !topped(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
   if (want && buy(s, want.id)) {
     bought.push(t)
     if (want.id === 'auto') auto = t

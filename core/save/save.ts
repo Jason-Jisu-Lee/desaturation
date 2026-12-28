@@ -1,10 +1,11 @@
-import type { Stage } from '../rules/stage'
+import { newStage, type Stage } from '../rules/stage'
 
-const KEY = 'desaturation'
+const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'left', 'warm', 'started'] as const
 
 export const saved = (): Stage | null => {
   try {
-    return JSON.parse(localStorage.getItem(KEY)!)
+    const old = JSON.parse(localStorage.getItem(KEY)!), fresh = newStage(old.w, old.h, old.first), s = { ...fresh, ...old, levels: { ...fresh.levels, ...old.levels } }
+    return lists.every(k => s[k].length === s.w * s.h) && s.hue >= 0 ? s : null
   } catch {
     return null
   }

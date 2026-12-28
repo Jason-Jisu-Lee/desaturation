@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { upgrades } from '../data/upgrades.ts'
-import { BURST, GATHER, RUN, buy, costOf, newStage, press, running, stats, step, topped } from '../core/rules/stage.ts'
+import { GATHER, RUN, buy, costOf, newStage, press, reveal, running, stats, step, topped } from '../core/rules/stage.ts'
 import { nameOf } from '../core/rules/name.ts'
+import { short } from '../core/rules/short.ts'
 import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
 
 const one = color => newStage(1, 1, [color]), rich = s => Object.assign(s, { hue: 1e15 })
@@ -20,6 +21,8 @@ for (const w of [0, 1, 255, 256, 25855, 25856, 1650677]) assert.equal(worthOf(co
 assert.deepEqual(toRgb([0, 0, 0]), [0, 0, 0])
 for (const c of [[240, 79, 120], [24, 23, 47], [255, 255, 255], [48, 225, 185]]) toRgb(fromRgb(...c)).forEach((v, i) => assert.ok(Math.abs(v - c[i]) < 5, `${c} came back as ${toRgb(fromRgb(...c))}`))
 
+for (const [n, text] of [[0, '0'], [9999, '9999'], [10000, '10k'], [10190, '10.1k'], [100600, '100k'], [999999, '999k'], [1e6, '1M'], [1500000, '1.5M'], [1e9, '1B'], [5e17, '500Q']]) assert.equal(short(n), text)
+
 const names = new Set()
 for (let h = 0; h < 256; h++) for (let s = 0; s <= 100; s++) for (let l = 0; l <= 100; l++) names.add(nameOf([h, s, l]))
 assert.ok(![...names].some(n => /undefined|  /.test(n)))
@@ -32,7 +35,7 @@ assert.ok(press(slow, 0))
 assert.equal(slow.moves, 0)
 assert.equal(run(slow, RUN + 5).length, 4)
 assert.ok(!running(slow, 0))
-assert.ok(Math.abs(slow.laps[0] - (RUN + BURST) / 1.5) < 1e-6)
+assert.ok(Math.abs(slow.laps[0] - RUN / 1.5) < 1e-6)
 press(slow, 0)
 const held = slow.laps[0]
 run(slow, GATHER - 0.05)
@@ -40,6 +43,7 @@ assert.equal(slow.laps[0], held)
 const early = run(slow, 0.1).length
 assert.ok(slow.laps[0] > held)
 assert.equal(early + run(slow, RUN + 5).length, 5)
+assert.ok(Math.abs(slow.laps[0] - RUN * 2 / 1.5) < 1e-6)
 
 for (const u of upgrades) {
   const s = rich(one([245, 84, 63])), cost = costOf(s, u), was = stats(s)
@@ -56,12 +60,22 @@ const count = (levels, seconds = 6, roll) => {
   const s = one([245, 84, 63])
   Object.assign(s.levels, { auto: 1, ...levels })
   press(s, 0)
-  return run(s, seconds + GATHER - BURST + 0.01, roll)
+  return run(s, seconds + GATHER + 0.01, roll)
 }
 assert.equal(count({}, 30).length, 20)
 assert.equal(count({ beams: 1 }).length, 8)
 assert.equal(count({ beams: 5 }).length, 24)
-assert.equal(count({ speed: 5 }).length, 8)
+assert.equal(count({ speed: 5 }).length, Math.floor(4 * 1.2 ** 5 + 0.03))
+
+const fresh = one([245, 84, 63])
+assert.ok(!reveal(rich(fresh)))
+upgrades.forEach((u, i) => {
+  assert.equal(fresh.seen, i + 1)
+  assert.ok(rich(fresh) && buy(fresh, u.id))
+  const next = upgrades[i + 1]
+  assert.ok(!reveal(Object.assign(fresh, { hue: next ? next.cost / 2 - 1 : 1e15 })))
+  if (next) assert.ok(reveal(Object.assign(fresh, { hue: next.cost / 2 })))
+})
 assert.equal(count({ hue: 3 })[0][0], 7)
 assert.deepEqual(count({ hue: 3, twice: 1 }, 6, () => 0)[0], [14, true])
 

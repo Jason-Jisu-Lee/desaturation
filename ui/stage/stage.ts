@@ -1,7 +1,7 @@
 import './stage.css'
 import type { Look } from '../../data/colors'
 import { save } from '../../core/save/save'
-import { press, running, stats, step, type Stage } from '../../core/rules/stage'
+import { press, reveal, running, stats, step, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { back } from '../back/back'
 import { board, type Box } from '../board/board'
@@ -36,11 +36,13 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
 
   const show = () => {
     hue.innerHTML = short(stage.hue).replace(/\d/g, '<i>$&</i>')
+    reveal(stage)
     side.update()
   }
   const size = () => {
     const { w, h, scale: k } = fit(el)
     scale = k
+    over = hover = -1
     box = { ...tiles.size(w - SIDE, h - TOP) }
     box.y += TOP
     air.el.width = w
@@ -58,7 +60,9 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
   }
   field.onpointermove = point
   field.onpointerleave = () => over = hover = -1
+  field.oncontextmenu = e => e.preventDefault()
   field.onpointerdown = e => {
+    if (e.button) return
     point(e)
     if (hover >= 0) hit(hover)
   }
@@ -72,7 +76,10 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
       if (twice) tiles.whiten(i, now)
       air.add(i, hue, now, face(stage, i, rate), box.cell)
     }, i => air.blink(i, now))
-    if (hover >= 0 && !stage.worth[hover]) hover = -1
+    if (hover >= 0 && !stage.worth[hover]) {
+      hover = -1
+      field.style.cursor = ''
+    }
     sky.draw(now)
     tiles.draw(now)
     paid += air.draw(now, box, hover)
@@ -87,17 +94,32 @@ export function stageScreen(stage: Stage, look: Look, leave: () => void) {
     }
     raf = requestAnimationFrame(frame)
   }
-  const keep = () => save(stage, air.flying())
-  corner.querySelector('button')!.onclick = () => {
+  const keep = () => {
+    const now = clock()
+    step(stage, now - was, (_, hue) => stage.hue += hue)
+    was = now
+    save(stage, air.flying())
+  }
+  const close = () => {
     keep()
+    stage.hue += air.flying()
     cancelAnimationFrame(raf)
     removeEventListener('resize', size)
     removeEventListener('pagehide', keep)
     sky.drop()
     tiles.drop()
     el.remove()
+  }
+  corner.querySelector('button')!.onclick = () => {
+    close()
     leave()
   }
+  el.addEventListener('webglcontextlost', e => e.preventDefault(), true)
+  el.addEventListener('webglcontextrestored', () => {
+    if (!el.isConnected) return
+    close()
+    stageScreen(stage, look, leave)
+  }, true)
   addEventListener('pagehide', keep)
   size()
   addEventListener('resize', size)

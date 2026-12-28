@@ -6,14 +6,15 @@ import { levelOf } from './panel'
 
 export function tip(stage: Stage) {
   const el = document.createElement('div')
-  let on: Upgrade | null = null
+  let on: Upgrade | null = null, was = ''
   el.className = 'tip'
   el.hidden = true
   const update = () => {
     if (!on) return
-    const { id, tip, top, unit = '' } = on, own = topped(stage, on), now = effectOf(stage, id), cost = costOf(stage, on)
-    const value = top === 1 ? '' : `<dt>Now:</dt><dd>${short(now)}${unit}${own ? '' : `<b>+${short(effectOf(stage, id, 1) - now)}${unit}</b>`}</dd>`
-    el.innerHTML = `<p>${tip}<span>${levelOf(stage.levels[id], top)}</span></p><dl>${value}<dt>Cost:</dt><dd class="${!own && stage.hue >= cost ? '' : 'far'}">${own ? 'Max' : short(cost)}</dd></dl>`
+    const { id, tip, top, unit = '', step } = on, own = topped(stage, on), now = effectOf(stage, id), cost = costOf(stage, on)
+    const add = step ?? short(effectOf(stage, id, 1) - now) + unit, value = top === 1 ? '' : `<p>${step ? +now.toFixed(2) : short(now)}${unit}${own ? '' : `<b>+${add}</b>`}</p>`
+    const text = `<p>${tip}<span>${levelOf(stage.levels[id], top)}</span></p>${value}<p class="${!own && stage.hue >= cost ? '' : 'far'}">${own ? 'Max' : short(cost)}</p>`
+    if (text !== was) el.innerHTML = was = text
   }
   return {
     el,

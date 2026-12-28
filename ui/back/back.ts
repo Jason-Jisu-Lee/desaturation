@@ -21,7 +21,7 @@ export function back(look: Look) {
       last = -1
     },
     draw(now: number) {
-      const step = Math.floor((calm.matches ? 20 : now % 3600 + 20) * STEPS)
+      const step = Math.floor((calm.matches ? 20 : now + 20) * STEPS)
       if (step === last) return
       last = step
       gl.uniform1f(at('uTime'), step / STEPS)

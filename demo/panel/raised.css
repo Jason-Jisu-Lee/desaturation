@@ -24,7 +24,7 @@
 
 .s3 .bar {
   height: 8px;
-  background: linear-gradient(var(--off) 0 0) 0 / calc(var(--p) * 100%) no-repeat var(--bg);
+  background: var(--bg);
 }
 
 .s3 .stage .row.can {

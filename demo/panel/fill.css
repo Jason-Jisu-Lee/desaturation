@@ -31,6 +31,10 @@
   box-shadow: inset -4px 0 var(--off);
 }
 
+.s2 .bar::after {
+  content: none;
+}
+
 .s2 .stage .row.can {
   color: var(--bg);
 }

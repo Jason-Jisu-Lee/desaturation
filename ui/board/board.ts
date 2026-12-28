@@ -1,18 +1,18 @@
 import type { Look } from '../../data/colors'
-import { GATHER, gathering, running, stats, type Stage } from '../../core/rules/stage'
+import { GATHER, GROW, gathering, running, stats, type Stage } from '../../core/rules/stage'
 import { program, rgb } from '../gl/program'
 import { face } from './face'
 import { shader } from './shader'
 import { inks, socket, type Stamp } from './socket'
 
-const GROW = 0.3
+const SHUT = 0.25
 
 export type Box = { x: number, y: number, w: number, h: number, cell: number }
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n)
-  let box: Box, stamp: Stamp
+  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
+  let box: Box, stamp: Stamp, pace = -1
   const put = (i: number, w: number, h: number, data: Uint8Array) => {
     gl.activeTexture(gl.TEXTURE0 + i)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
@@ -25,6 +25,7 @@ export function board(stage: Stage, look: Look) {
     gl.uniform1i(at(name), i)
   }
   gl.uniform3fv(at('uInk'), inks.flatMap(hex => rgb(hex).map((v, i) => v * look.tint[i])))
+  gl.uniform3fv(at('uGold'), rgb(look.accent))
   gl.uniform2i(at('uSize'), stage.w, stage.h)
   return {
     el,
@@ -50,14 +51,22 @@ export function board(stage: Stage, look: Look) {
     draw(now: number) {
       const { beams, rate } = stats(stage)
       for (let i = 0; i < n; i++) {
-        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536), held = gathering(stage, i), warm = stage.warm[i], grown = (warm - GATHER) / GROW
-        pic.set(face(stage, i, rate), i * 4)
-        state.set([!stage.worth[i] ? 3 : held && !stage.laps[i] ? 4 : running(stage, i) ? 1 : stage.started[i] ? 2 : 0, turn >> 8, turn & 255, now < white[i] ? 255 : held ? 1 + warm / GATHER * 99 : running(stage, i) && grown < 1 ? 101 + grown * 99 : 0], i * 4)
+        const turn = calm.matches ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], held = gathering(stage, i), runs = !held && running(stage, i)
+        if (runs) ran[i] = now
+        const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : stage.started[i] ? 2 : 0
+        const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)
+        if (stage.worth[i] !== drawn[i] || rate !== pace) pic.set(face(stage, i, rate), i * 4)
+        drawn[i] = stage.worth[i]
+        state[i * 4] = kind
+        state[i * 4 + 1] = turn >> 8
+        state[i * 4 + 2] = turn
+        state[i * 4 + 3] = runs && now < white[i] ? 255 : Math.min(1, part) * 200
       }
+      pace = rate
       put(0, stage.w, stage.h, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform1i(at('uBeams'), beams)
-      gl.uniform1f(at('uTime'), calm.matches ? 0 : now % 3600)
+      gl.uniform1i(at('uBeam'), look.beam)
       draw()
     },
   }

@@ -17,6 +17,7 @@ export function spark(i: number, hue: number, at: number, face: number[], cell: 
   return {
     i, hue, at, big,
     lane: 0,
+    read: false,
     size: big ? 10 : 6,
     bend: 40 + Math.random() * 60,
     bits: Array.from({ length: many }, (_, k) => {

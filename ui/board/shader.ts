@@ -3,14 +3,9 @@ precision highp float;
 precision highp int;
 uniform sampler2D uPic, uState, uStamp;
 uniform ivec2 uOrigin, uSize;
-uniform int uCell, uH, uRing, uBlock, uBlocks, uCap, uBeams;
-uniform float uTime;
-uniform vec3 uInk[5];
+uniform int uCell, uH, uRing, uBlock, uBlocks, uCap, uBeams, uBeam;
+uniform vec3 uInk[5], uGold;
 out vec4 o;
-vec3 wheel(float h, float l) {
-  vec3 k = mod(vec3(0., 8., 4.) + h / 30., 12.);
-  return l - min(l, 1. - l) * clamp(min(k - 3., 9. - k), -1., 1.);
-}
 void main() {
   ivec2 f = ivec2(int(gl_FragCoord.x), uH - 1 - int(gl_FragCoord.y)) - uOrigin;
   ivec2 cell = ivec2(floor(vec2(f) / float(uCell)));
@@ -29,13 +24,14 @@ void main() {
   if (s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
   float span = float(uRing) / float(uBeams), at = float(st.g * 256 + st.b) / 65536. * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), span)), size = max(1, min(uBlock, int(span * .72 / float(uBlocks))));
-  float held = st.a > 0 && st.a <= 100 ? float(st.a) / 100. : 0., grown = st.a > 100 && st.a <= 200 ? float(st.a - 100) / 100. : 1.;
-  int live = kind == 4 ? int(held + .5) : max(1, int(ceil(float(uBlocks) * (held > 0. ? 1. - held : grown))));
+  float part = min(1., float(st.a) / 200.);
+  int full = size * uBlocks, tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));
   if (d >= int(span) - uCap) o = vec4(uInk[0], 1.);
-  if (d >= size * live) return;
-  int i = d / size * 8 / uBlocks;
-  float[8] hue = float[8](0., 345., 30., 60., 140., 190., 225., 280.);
-  float[8] part = float[8](1., 1., .85, .7, .55, .4, .26, .14);
-  vec3 b = i == 0 || st.a == 255 ? vec3(1.) : wheel(mod(hue[i] + uTime * 90., 360.), i == 1 || i > 5 ? .66 : .6);
-  o = vec4(mix(uInk[0], b, part[i] * (kind == 2 ? .4 : held > 0. ? .4 + .6 * held : 1.)), 1.);
+  if (d >= tail) return;
+  float k = floor(float(max(0, d - size)) / float(max(1, full - size)) * 24.) / 24., power = max(face.r, max(face.g, face.b));
+  vec3 own = power > .02 ? face / power : vec3(1.), grey = vec3(dot(own, vec3(.333)));
+  vec3 b = uBeam == 0 ? vec3(1.) : uBeam == 1 ? own : uBeam == 2 ? uGold : mix(own, grey, min(1., k * 1.6));
+  b = mix(vec3(1.), b, min(1., .45 + k * 2.));
+  float glow = kind == 1 ? 1. : kind == 2 ? .4 : .4 + .6 * part;
+  o = vec4(mix(uInk[0], d < size || st.a == 255 ? vec3(1.) : b, glow * (st.a == 255 ? 1. : 1. - k * (uBeam == 3 ? .75 : .92))), 1.);
 }`

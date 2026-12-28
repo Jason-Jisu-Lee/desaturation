@@ -47,7 +47,19 @@
   inset: 8px;
   width: auto;
   height: auto;
-  background: linear-gradient(#3b4150 0 0) bottom / 100% calc(var(--p) * 100%) no-repeat;
+  background: none;
+}
+
+.s5 .bar::after {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--p) * 100%);
+  background: #3b4150;
+}
+
+.s5 .row:is(.can, .own) .bar::after {
+  content: none;
 }
 
 .s5 .stage .row.can {

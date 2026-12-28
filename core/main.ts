@@ -1,6 +1,5 @@
 import { looks } from '../data/colors'
-import { newStage, type Stage } from './rules/stage'
-import { fromRgb } from './rules/worth'
+import { firstStage, type Stage } from './rules/stage'
 import { saved } from './save/save'
 import { frame } from '../ui/frame/frame'
 import { snap } from '../ui/frame/snap'
@@ -9,14 +8,16 @@ import { front } from '../ui/screens/front'
 import { stageScreen } from '../ui/stage/stage'
 
 const box = frame()
+let last: Stage | null = null
 
 const play = (stage: Stage) => {
+  last = stage
   box.replaceChildren()
   stageScreen(stage, looks.midnight, title)
 }
 
 const title = () => {
-  const old = saved(), page = front(() => play(old?.worth.some(w => w) ? old : newStage(1, 1, [fromRgb(240, 79, 120)])))
+  const old = last ?? saved(), page = front(() => play(old?.worth.some(w => w) ? old : firstStage()))
   box.replaceChildren(page)
   snap(page)
 }

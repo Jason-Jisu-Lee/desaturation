@@ -18,12 +18,16 @@ export function laps(look: Look, stage: Stage) {
     flying,
     blink: (i: number, at: number, color = '#fff', force = 1) => blinks.set(i, { at, color, force }),
     add(i: number, hue: number, at: number, face: number[], cell: number) {
-      const p = spark(i, hue, at, face, cell), last = (lane: number) => sparks.findLast(q => q.i === i && q.lane === lane)?.at ?? 0
-      if (p.big) p.lane = LANES.reduce((best, lane) => last(lane) < last(best) ? lane : best)
+      const p = spark(i, hue, at, face, cell), last = (lane: number) => sparks.findLast(q => q.i === i && q.lane === lane)
+      if (p.big) {
+        p.lane = LANES.reduce((best, lane) => (last(lane)?.at ?? 0) < (last(best)?.at ?? 0) ? lane : best)
+        const old = last(p.lane)
+        if (old) old.read = true
+      }
       sparks.push(p)
     },
     draw(now: number, box: Box, hover: number) {
-      const { x, y, w, cell } = box, paid = flying(), m = cell < 12 ? 0 : lane(cell) + 1, across = w / cell
+      const { x, y, w, cell } = box, paid = flying(), m = cell < 12 ? 0 : lane(cell), across = w / cell
       sparks = sparks.filter(p => now - p.at < LAND)
       for (const [i, b] of blinks) if (now - b.at >= BLINK) blinks.delete(i)
       const busy = sparks.length > 0 || blinks.size > 0 || hover >= 0
@@ -36,10 +40,10 @@ export function laps(look: Look, stage: Stage) {
       }
       const spot = (p: Spark) => [x + (p.i % across + 0.5) * cell, y + Math.floor(p.i / across) * cell] as const
       if (hover >= 0) cover(hover, '#fff', 0.08)
-      blank = !drawGather(g, stage, box) && !busy
+      blank = !drawGather(g, look, stage, box) && !busy
       for (const [i, b] of blinks) cover(i, b.color, (now - b.at < BLINK / 2 ? 0.4 : 0.18) * b.force)
       for (const p of sparks) drawSpark(g, p, now - p.at, ...spot(p), GOAL, look.bg)
-      for (const p of sparks) number(g, p, now - p.at, ...spot(p))
+      for (const p of sparks) if (!p.read) number(g, p, now - p.at, ...spot(p))
       return paid - flying()
     },
   }

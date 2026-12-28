@@ -5,10 +5,17 @@ import './raised.css'
 import './list.css'
 import './tiles.css'
 import '../../core/main'
+import { looks } from '../../data/colors'
+import { dev } from '../../ui/dev/dev'
+
+dev()
 
 if (parent !== window) {
   addEventListener('message', e => {
-    document.documentElement.className = 's' + e.data
+    const { classList } = document.documentElement
+    classList.remove('s1', 's2', 's3', 's4', 's5')
+    classList.add('s' + e.data.panel)
+    looks.midnight.beam = e.data.beam - 1
   })
   const wait = setInterval(() => {
     const go = [...document.querySelectorAll('button')].find(b => b.textContent === 'Start')

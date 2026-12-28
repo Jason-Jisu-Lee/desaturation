@@ -55,6 +55,6 @@
   color: var(--bg);
 }
 
-.s4 .row.own .bar {
-  background: var(--line);
+.s4 .row.own .bar::after {
+  content: none;
 }

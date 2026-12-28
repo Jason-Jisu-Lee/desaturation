@@ -1,12 +1,21 @@
 {
   const nav = document.querySelector('nav'), game = Object.assign(document.createElement('iframe'), { src: 'game.html?' + Date.now() })
-  let now = +location.hash.slice(1) || 1
-  const pick = n => {
-    history.replaceState(0, '', '#' + (now = n))
-    game.contentWindow?.postMessage(n, '*')
-    ;[...nav.children].forEach((b, i) => b.classList.toggle('on', i + 1 === n))
+  const [panel, beam] = location.hash.slice(1).split(','), now = { panel: +panel || 1, beam: +beam || 1 }
+  const send = () => {
+    history.replaceState(0, '', '#' + now.panel + ',' + now.beam)
+    game.contentWindow?.postMessage(now, '*')
+    for (const b of nav.querySelectorAll('button')) b.classList.toggle('on', now[b.dataset.key] === +b.dataset.n)
   }
-  ;['Outline', 'Fill', 'Raised', 'List', 'Tiles'].forEach((name, i) => nav.appendChild(Object.assign(document.createElement('button'), { textContent: i + 1 + ' ' + name, onclick: () => pick(i + 1) })))
-  addEventListener('message', () => pick(now))
+  const row = (key, names) => {
+    nav.append(Object.assign(document.createElement('b'), { textContent: key }))
+    names.forEach((name, i) => {
+      const b = Object.assign(document.createElement('button'), { textContent: i + 1 + ' ' + name, onclick: () => send(now[key] = i + 1) })
+      Object.assign(b.dataset, { key, n: i + 1 })
+      nav.append(b)
+    })
+  }
+  row('panel', ['Outline', 'Fill', 'Raised', 'List', 'Tiles'])
+  row('beam', ['White', 'Tile', 'Gold', 'Drain'])
+  addEventListener('message', send)
   document.body.append(game)
 }

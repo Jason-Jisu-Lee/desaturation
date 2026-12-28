@@ -17,11 +17,12 @@ export function readout(stage: Stage) {
   return {
     el,
     draw(i: number, rate: number, { x, y, w, cell }: Box) {
-      el.hidden = i < 0
       if (i < 0) {
-        el.style.minWidth = ''
+        if (!el.hidden) el.style.minWidth = ''
+        el.hidden = true
         return
       }
+      el.hidden = false
       const look = shown(stage, i, rate), rgb = toRgb(look), across = w / cell, left = x + i % across * cell, middle = y + (Math.floor(i / across) + 0.5) * cell
       const rows = [...colorOf(stage.worth[i]).map(slots), rgb.map(v => `<b>${slots(v)}</b>`).join(''), '#' + slots(rgb.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()), nameOf(look)]
       rows.forEach((text, n) => {

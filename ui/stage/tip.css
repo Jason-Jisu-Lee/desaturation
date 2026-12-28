@@ -10,21 +10,15 @@
   pointer-events: none;
 }
 
-.tip p {
+.tip p:first-child {
   display: flex;
   justify-content: space-between;
   gap: 32px;
   margin-bottom: 8px;
 }
 
-.tip span, .tip dt {
+.tip span {
   color: var(--dim);
-}
-
-.tip dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 16px;
 }
 
 .tip b {

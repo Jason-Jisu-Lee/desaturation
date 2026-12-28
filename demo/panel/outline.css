@@ -43,7 +43,7 @@
   color: var(--bg);
 }
 
-.s1 .stage .row.can:is(:hover, :focus-visible) .bar {
+.s1 .stage .row.can:is(:hover, :focus-visible) .bar::after {
   background: var(--bg);
 }
 
