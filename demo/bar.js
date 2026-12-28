@@ -23,7 +23,7 @@
     }
     nav.append(line)
   }
-  row('tiles', 'tiles', [1, 5, 25, 75, 125, 250].map(n => [n > 1 ? n + ' × ' + n : '1', n]))
+  row('tiles', 'grid', [1, 5, 25, 75, 125, 250].map(n => [n > 1 ? n + ' × ' + n : '1', n]))
   for (const p of open) row(p.key, p.title, p.options.map((name, n) => [name, n]))
   addEventListener('message', () => send(true))
   document.body.append(game)
