@@ -20,7 +20,7 @@ const TOP = 88, SIDE = 440, SAVE = 5, AWAY = 0.5
 
 export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void) {
   const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')
-  const sky = back(look), tiles = board(stage, look), air = laps(look, stage), clock = () => performance.now() / 1000
+  const sky = back(look), tiles = board(stage, look), air = laps(look, stage, tiles.eye.few), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
     show()
     save(stage, air.flying())

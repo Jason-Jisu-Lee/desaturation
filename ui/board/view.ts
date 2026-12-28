@@ -1,6 +1,6 @@
 export type Box = { x: number, y: number, w: number, h: number, cell: number }
 
-const MAX = 256, EASE = 0.07, PAD = 16, SPEED = 0.0022
+const MAX = 256, EASE = 0.07, PAD = 16, SPEED = 0.0022, CROWD = 36
 
 const snap = (c: number) => {
   const s = c < 32 ? 1 : c < 64 ? 2 : c < 128 ? 4 : 8
@@ -24,6 +24,7 @@ export function view(cols: number, rows: number) {
   return {
     box,
     hold,
+    few: () => cols * rows * Math.min(1, W / box.w) * Math.min(1, H / box.h) <= CROWD,
     zoomed: () => box.w > W || box.h > H,
     size(w: number, h: number) {
       const tight = Math.floor(Math.min((w - 16) / cols, (h - 16) / rows))

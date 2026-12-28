@@ -6,13 +6,13 @@ import { shader } from './shader'
 import { socket, tinted, type Stamp } from './socket'
 import { view } from './view'
 
-const SHUT = 0.25
+const SHUT = 0.25, FADE = 0.2
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
   const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
   const eye = view(stage.w, stage.h), { box } = eye, stamps = new Map<number, Stamp>()
-  let cell = 0, pace = -1, was = 0
+  let cell = 0, pace = -1, was = 0, beam = -1
   const put = (i: number, w: number, h: number, data: Uint8Array) => {
     gl.activeTexture(gl.TEXTURE0 + i)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
@@ -51,7 +51,9 @@ export function board(stage: Stage, look: Look) {
     },
     draw(now: number) {
       const power = stats(stage), changed = power.gain + power.rate !== pace, still = calm.matches
-      eye.step(Math.min(0.1, now - was))
+      const dt = Math.min(0.1, now - was), few = +eye.few()
+      eye.step(dt)
+      beam = beam < 0 ? few : Math.min(1, Math.max(0, beam + (few * 2 - 1) * dt / FADE))
       was = now
       if (box.cell !== cell) cut()
       for (let i = 0; i < n; i++) {
@@ -72,6 +74,7 @@ export function board(stage: Stage, look: Look) {
       put(0, stage.w, stage.h, pic)
       put(1, stage.w, stage.h, state)
       gl.uniform2i(at('uOrigin'), box.x, box.y)
+      gl.uniform1f(at('uBeam'), beam)
       draw()
     },
   }
