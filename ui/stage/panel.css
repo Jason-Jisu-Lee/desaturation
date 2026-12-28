@@ -80,7 +80,23 @@
 }
 
 .endless .level {
-  display: none;
+  left: auto;
+  right: 12px;
+  top: -20px;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  padding: 0 12px;
+  translate: 0;
+  background: var(--edge);
+  color: var(--text);
+  mask: none;
+  font-size: 37.3333px;
+  line-height: 32px;
+}
+
+.endless.can:is(:hover, :focus-visible) .level {
+  color: var(--bg);
 }
 
 .stage .row:is(:hover, :focus-visible) {

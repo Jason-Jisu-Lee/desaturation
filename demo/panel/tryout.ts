@@ -1,8 +1,6 @@
-import './count.css'
 import { load } from '../../core/boards/boards'
 import { GATHER, GROW, newStage } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
-import { rise } from '../../ui/board/rise'
 import { fonts } from '../../ui/look/font'
 import { stageScreen } from '../../ui/stage/stage'
 
@@ -23,10 +21,8 @@ export async function tryout() {
     close = stageScreen(s, look, true, start)
   }
   await fonts
-  addEventListener('message', ({ data: { tiles, lap, count, again } }) => {
+  addEventListener('message', ({ data: { tiles, again } }) => {
     side = tiles
-    rise.pick = lap
-    for (const n of [1, 2, 3, 4]) document.documentElement.classList.toggle('count' + n, n === count)
     if (again) start()
   })
   parent.postMessage('ready', '*')

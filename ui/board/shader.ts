@@ -3,13 +3,9 @@ precision highp float;
 precision highp int;
 uniform sampler2D uPic, uState, uStamp;
 uniform ivec2 uOrigin, uSize;
-uniform int uCell, uH, uRing, uBlock, uBlocks, uCap, uEdge, uRise;
+uniform int uCell, uH, uRing, uBlock, uBlocks, uCap;
 uniform vec3 uInk[5];
 out vec4 o;
-float lifted(float t) {
-  if (uRise == 1) return .5 - .5 * cos(t * 6.28318);
-  return t < .75 ? smoothstep(0., .75, t) : 1. - pow((t - .75) * 4., 2.);
-}
 void main() {
   ivec2 f = ivec2(int(gl_FragCoord.x), uH - 1 - int(gl_FragCoord.y)) - uOrigin;
   ivec2 cell = ivec2(floor(vec2(f) / float(uCell)));
@@ -18,22 +14,15 @@ void main() {
   ivec2 p = f - cell * uCell;
   ivec4 st = ivec4(texelFetch(uState, cell, 0) * 255. + .5);
   int kind = st.r;
-  float part = min(1., float(st.a) / 200.), high = uRise > 0 && (kind == 1 || kind == 2) ? lifted(float(st.g * 256 + st.b) / 65536.) * part : 0.;
-  int up = int(high * float(uEdge) + .5), low = min(p.y + up, uCell - 1);
-  ivec4 s = ivec4(texelFetch(uStamp, ivec2(p.x + (kind == 3 ? uCell : 0), p.y), 0) * 255. + .5), t = ivec4(texelFetch(uStamp, ivec2(p.x, low), 0) * 255. + .5);
+  ivec4 s = ivec4(texelFetch(uStamp, ivec2(p.x + (kind == 3 ? uCell : 0), p.y), 0) * 255. + .5);
   if (s.r == 0) return;
   vec3 face = texelFetch(uPic, cell, 0).rgb;
-  if (up > 0 && (s.r == 1 || t.r == 1)) {
-    float a = min(0., float(t.g - 128) / 127.) * (1. - high);
-    o = vec4(t.r == 1 ? mix(face, vec3(.05, .04, .12), -a) : face * .5, 1.);
-    return;
-  }
-  float glow = kind == 1 ? 1. : kind == 2 ? .4 : .4 + .6 * part, turned = float(st.g * 256 + st.b) / 65536.;
+  float part = min(1., float(st.a) / 200.), glow = kind == 1 ? 1. : kind == 2 ? .4 : .4 + .6 * part, turned = float(st.g * 256 + st.b) / 65536.;
   if (s.r == 1) {
     float a = float(s.g - 128) / 127.;
     o = vec4(a < 0. ? mix(face, vec3(.05, .04, .12), -a * (1.25 - .75 * dot(face, vec3(.299, .587, .114)))) : face, 1.);
   } else o = vec4(uInk[s.r - 2], 1.);
-  if (uRise > 0 || s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
+  if (s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
   float at = turned * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), float(uRing))), size = uBlock;
   int full = size * uBlocks, tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));
