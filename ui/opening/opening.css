@@ -3,10 +3,8 @@
   background: #000;
 }
 
-.opening p {
+.opening .hue {
   position: absolute;
+  top: 0;
   left: 0;
-  right: 0;
-  color: #ecebe6;
-  text-align: center;
 }

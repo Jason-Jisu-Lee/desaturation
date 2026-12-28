@@ -14,9 +14,10 @@ import { cross } from './icon'
 import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
+import { SIDE, TOP } from './room'
 import { total } from './total'
 
-const TOP = 88, SIDE = 440, SAVE = 5, AWAY = 0.5
+const SAVE = 5, AWAY = 0.5
 
 export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void) {
   const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')

@@ -25,7 +25,7 @@ export async function tryout() {
     side = again === 'opening' ? 1 : tiles
     if (again === 'tiles' || !lights) return start()
     close()
-    close = opening(start)
+    close = opening(look, stage => close = stageScreen(stage, look, false, start))
   })
   parent.postMessage('ready', '*')
 }
