@@ -1,78 +1,44 @@
-export const BOARD = 0, LANDED = 1, SHADOW = 2, FLYING = 3, DECK = 4
+export const BOARD = 0, LANDED = 1, SHADOW = 2, FLYING = 3
 
 export const vertex = `#version 300 es
 precision highp float;
 precision highp int;
-layout(location = 0) in vec3 aSpot;
+layout(location = 0) in vec2 aSpot;
 layout(location = 1) in vec4 aTime;
 layout(location = 2) in vec3 aInk;
 uniform vec2 uRes, uMid, uSize;
-uniform float uNow, uCell, uFace, uShift, uFar, uDeck;
-uniform vec3 uTop;
-uniform int uPass, uWay;
+uniform float uNow, uCell, uFace, uShift;
+uniform int uPass;
 out vec2 vP;
 flat out vec2 vHalf;
 flat out vec3 vInk;
 flat out vec4 vFeel;
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1., mid = uMid, size = uSize * uCell * .5;
-  float spin = 0., pad = 0.;
+  float pad = 0.;
   vInk = aInk;
   vFeel = vec4(1., 0., 0., 0.);
-  if (uPass == ${DECK}) {
-    float j = float(gl_InstanceID);
-    mid += vec2(0., -j * max(2., uDeck * .035));
-    size = vec2(uDeck * .5);
-    pad = 1.;
-    vInk = uTop * (mod(j, 2.) < 1. ? .5 : .85);
-    vFeel.y = 1.;
-  } else if (uPass != ${BOARD}) {
-    float land = aTime.x, u = clamp((uNow - land) / aTime.y + 1., 0., 1.), age = uNow - land, seed = aSpot.z, lift = 0., big = 1., seen = 1., k = 1. - u;
-    vec2 off = vec2(0.);
+  if (uPass != ${BOARD}) {
+    float u = clamp((uNow - aTime.x) / aTime.y + 1., 0., 1.), age = uNow - aTime.x, k = 1. - u, lift = sin(u * 3.14159) * .4, big = 1. + lift * .3;
     if (u <= 0. || (uPass == ${LANDED}) != (age >= 0.)) {
       gl_Position = vec4(2., 2., 2., 1.);
       return;
     }
-    if (uWay == 0) {
-      lift = k * k;
-      big = 1. + .5 * lift;
-      seen = smoothstep(0., .4, u);
-    } else if (uWay == 1) {
-      float e = u * u * (3. - 2. * u);
-      if (aTime.zw == vec2(0.)) big = 1. - k * k * k;
-      off = -aTime.zw * uCell * (1. - e);
-      lift = sin(u * 3.14159) * .4;
-      big *= 1. + lift * .3;
-    } else if (uWay == 2) {
-      float e = k * k, a = seed * 6.28319 + e * 2.6;
-      off = vec2(cos(a), sin(a)) * e * uFar;
-      spin = e * (seed - .5) * 9.;
-      lift = e;
-      big = 1. + e * 1.4;
-      seen = smoothstep(0., .25, u);
-    } else {
-      float e = 1. - k * k * k;
-      off = (uSize == vec2(1.) ? vec2(0., uFar) : uMid - (uMid + (aSpot.xy + .5 - uSize * .5) * uCell)) * (1. - e);
-      lift = sin(u * 3.14159) * .45;
-      big = mix(uSize == vec2(1.) ? 1. : uDeck / uFace, 1., e) * (1. + lift * .4);
-      spin = (1. - e) * (seed - .5) * 3.;
-    }
+    if (aTime.zw == vec2(0.)) big *= 1. - k * k * k;
     if (age >= 0.) big *= 1. - .08 * sin(min(1., age / .2) * 3.14159);
-    mid += (aSpot.xy + .5 - uSize * .5) * uCell + uShift + off;
+    mid += (aSpot + .5 - uSize * .5 - aTime.zw * (1. - u * u * (3. - 2. * u))) * uCell + uShift;
     size = vec2(uFace * .5 * big);
     pad = 1.;
-    vFeel = vec4(seen, lift, age >= 0. ? exp(-age * 8.) : 0., smoothstep(0., .1, age));
+    vFeel = vec4(1., lift, age >= 0. ? exp(-age * 8.) : 0., smoothstep(0., .1, age));
     if (uPass == ${SHADOW}) {
       mid += lift * vec2(.12, .2) * uCell;
-      vFeel.z = 1.5 + lift * (uCell * .12 + 4.);
-      vFeel.x *= .5 * (1. - .5 * min(1., lift));
-      pad = vFeel.z;
-    } else mid.y -= lift * (uCell * .3 + (uWay == 0 ? 56. : 16.));
+      pad = vFeel.z = 1.5 + lift * (uCell * .12 + 4.);
+      vFeel.x = .5 * (1. - .5 * lift);
+    } else mid.y -= lift * (uCell * .3 + 16.);
   }
   vHalf = size;
   vP = corner * (size + pad);
-  float c = cos(spin), s = sin(spin);
-  vec2 at = (mid + mat2(c, s, -s, c) * vP) / uRes * 2. - 1.;
+  vec2 at = (mid + vP) / uRes * 2. - 1.;
   gl_Position = vec4(at.x, -at.y, 0., 1.);
 }`
 

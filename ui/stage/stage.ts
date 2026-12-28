@@ -1,17 +1,20 @@
 import './stage.css'
 import type { Look } from '../../data/colors'
+import { ring } from '../../audio/lap'
 import { save } from '../../core/save/save'
 import { press, reveal, running, stats, step, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { back } from '../back/back'
-import { board, type Box } from '../board/board'
+import { board } from '../board/board'
 import { face } from '../board/face'
+import type { Box } from '../board/view'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { fadeIn, fadeOut } from '../look/fade'
 import { paint } from '../look/paint'
 import { place } from '../place/place'
 import { cross, endless } from './icon'
+import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
 
@@ -26,7 +29,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   })
   const read = readout(stage)
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
-  let box: Box, scale = 1, over = -1, hover = -1, was = clock(), kept = was, raf = 0
+  let box: Box, scale = 1, was = clock(), kept = was, raf = 0
   el.className = 'stage'
   hue.className = 'hue'
   corner.className = 'corner'
@@ -51,35 +54,20 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     stage.hue += (e as CustomEvent<number>).detail
     show()
   }
+  const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
     const { w, h, scale: k } = fit(el)
     scale = k
-    over = hover = -1
-    box = { ...tiles.size(w - SIDE, h - TOP) }
-    box.y += TOP
-    air.el.width = w
-    air.el.height = h
+    tiles.size(w - SIDE, h - TOP)
+    follow()
+    air.size(w, h, [0, TOP, w - SIDE, h - TOP])
     sky.size(w, h, [box.x, box.y, box.w, box.h])
-    empty?.size(w, h, box, w - SIDE, h - TOP)
+    empty?.size(w, h, box)
   }
-  const point = (e: PointerEvent) => {
-    if (empty) return
-    const r = field.getBoundingClientRect(), i = over = tiles.hit((e.clientX - r.x) / scale, (e.clientY - r.y) / scale)
-    hover = i >= 0 && stage.worth[i] && (stage.started[i] || stage.moves) ? i : -1
-    field.style.cursor = hover < 0 ? '' : 'pointer'
-  }
-  const hit = (i: number) => {
+  const mouse = input(field, stage, tiles, () => scale, () => !!empty, i => {
     const now = clock(), awake = running(stage, i)
     if (press(stage, i) && awake) air.blink(i, now, '#000')
-  }
-  field.onpointermove = point
-  field.onpointerleave = () => over = hover = -1
-  field.oncontextmenu = e => e.preventDefault()
-  field.onpointerdown = e => {
-    if (e.button) return
-    point(e)
-    if (hover >= 0) hit(hover)
-  }
+  })
   const filled = () => {
     empty?.drop()
     empty?.el.remove()
@@ -88,7 +76,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
   }
   const frame = () => {
     const now = clock(), dt = now - was, away = dt > AWAY, { lap } = stats(stage)
-    let paid = 0
+    let paid = 0, rung = false
     was = now
     if (empty) {
       sky.draw(now)
@@ -98,18 +86,18 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     }
     step(stage, dt, (i, hue, twice) => {
       if (away) return paid += hue
+      rung = true
       air.blink(i, now, '#fff', Math.min(1, 5 * lap))
       if (twice) tiles.whiten(i, now)
-      air.add(i, hue, now, face(stage, i), box.cell)
+      air.add(i, hue, now, face(stage, i), box)
     }, i => air.blink(i, now))
-    if (hover >= 0 && !stage.worth[hover]) {
-      hover = -1
-      field.style.cursor = ''
-    }
+    if (rung) ring(stage.started.filter(s => s).length / lap)
     sky.draw(now)
     tiles.draw(now)
-    paid += air.draw(now, box, hover)
-    read.draw(over, box)
+    follow()
+    mouse.aim()
+    paid += air.draw(now, box, mouse.hover)
+    read.draw(mouse.over, box)
     if (paid) {
       stage.hue += paid
       show()
