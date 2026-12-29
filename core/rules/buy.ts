@@ -4,7 +4,9 @@ import { found, offered, type Stage } from './stage.ts'
 
 export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
 
-export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
+export const topOf = (s: Stage, u: Upgrade) => u.top && u.top + (u.id === 'hue' ? s.perm.limit * 10 : 0)
+
+export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === topOf(s, u)
 
 export function buy(s: Stage, u: Upgrade) {
   const cost = costOf(s, u)

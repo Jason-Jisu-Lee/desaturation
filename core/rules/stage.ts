@@ -29,7 +29,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   reach: 0,
   pixels: 0,
   known: 0,
-  perm: { direct: 0, double: 0 },
+  perm: { direct: 0, double: 0, limit: 0 },
   board: 0,
   paid: false,
   w, h, first,
@@ -72,7 +72,7 @@ export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id]
 
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05
-  return { gain, lap, double, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap * (1 + double) }
+  return { gain, lap, double, beam: !s.perm.direct && !s.levels.auto, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap * (1 + double) }
 }
 
 export const black = (s: Stage) => !s.worth.some(w => w)

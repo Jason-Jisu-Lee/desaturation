@@ -1,5 +1,5 @@
 import './panel.css'
-import { buy, costOf, topped } from '../../core/rules/buy'
+import { buy, costOf, topOf, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
@@ -14,7 +14,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     row.className = u.top ? 'row' : 'row endless'
     row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`
     const level = row.querySelector<HTMLElement>('.level')!
-    level.style.setProperty('--top', String(u.top ?? 0))
+    level.style.setProperty('--top', String(topOf(stage, u) ?? 0))
     el.append(row)
     row.onclick = () => {
       if (!buy(stage, u)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })

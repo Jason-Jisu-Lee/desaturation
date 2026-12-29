@@ -6,7 +6,7 @@ import { fonts } from '../../ui/look/font'
 import { opening } from '../../ui/opening/opening'
 import { stageScreen } from '../../ui/stage/stage'
 
-const BOARDS: Record<number, number> = { 1: 0, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.ink, none: Kept = { reach: 0, pixels: 0, known: 2, perm: { direct: 0, double: 0 } }
+const BOARDS: Record<number, number> = { 1: 0, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.ink, none: Kept = { reach: 0, pixels: 0, known: 2, perm: { direct: 0, double: 0, limit: 0 } }
 
 async function pick(side: number) {
   const s = await load(BOARDS[side], none), k = s.w / side
@@ -20,7 +20,7 @@ export async function tryout() {
     close()
     if (side > 1) {
       const big = side > 5
-      Object.assign(s, { hue: 500, seen: 5, perm: { direct: +big, double: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, sync: 0 } })
+      Object.assign(s, { hue: 500, seen: 5, perm: { direct: +big, double: 0, limit: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, sync: 0 } })
       press(s, (all.length - 1) / 2 + (side % 2 ? 0 : side / 2) | 0)
     }
     close = stageScreen(s, look, true, exits)

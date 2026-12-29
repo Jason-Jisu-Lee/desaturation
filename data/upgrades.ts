@@ -10,11 +10,12 @@ export const upgrades: Upgrade[] = [
   { id: 'sync', name: 'V-Sync', tip: 'All pixels lose hue at the same moment', cost: 5000, growth: 1, from: 2, top: 1 },
 ]
 
-export type PartId = 'direct' | 'double'
+export type PartId = 'direct' | 'double' | 'limit'
 
 export type Part = { id: PartId, name: string, tip: string, cost: number, growth: number, top: number }
 
 export const parts: Part[] = [
   { id: 'direct', name: 'Hardware Acceleration', tip: 'Turns off the beam on every grid<br>Hue is removed at 500% speed', cost: 1, growth: 1, top: 1 },
-  { id: 'double', name: 'Double Lap', tip: '5% more chance that a lap removes double hue', cost: 5, growth: 1.8, top: 10 },
+  { id: 'double', name: 'Double Lap', tip: '5% more chance that a click removes double hue', cost: 5, growth: 1.8, top: 10 },
+  { id: 'limit', name: 'Higher Limit', tip: 'Raises the limit of Remove Hue from 25 to 35', cost: 25, growth: 1, top: 1 },
 ]

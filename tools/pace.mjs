@@ -35,7 +35,7 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
     bought.push(t)
     wait = slack
     const n = s.levels[want.id]
-    if (n === 1 || n === want.top || want.id === 'hue' && n % 25 === 0) tell(t, `${want.name} ${n}`)
+    if (n === 1 || topped(s, want) || want.id === 'hue' && n % 25 === 0) tell(t, `${want.name} ${n}`)
   }
   tell(t, 'Black')
   say(`${bought.length} buys, longest wait between two ${Math.round(gap)} seconds, first buy at ${clock(bought[0])}`)

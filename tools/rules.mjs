@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parts, upgrades } from '../data/upgrades.ts'
-import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
+import { buy, costOf, reveal, topOf, topped } from '../core/rules/buy.ts'
 import { press, step } from '../core/rules/run.ts'
 import { full, install, onSale, priceOf } from '../core/rules/shop.ts'
 import { GATHER, black, enter, firstStage, found, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
@@ -88,6 +88,12 @@ while (!full(first, parts[1])) {
 }
 assert.ok(!install(first, parts[1]))
 assert.equal(stats(first).double, 0.5)
+assert.equal(topOf(first, id('hue')), 25)
+assert.ok(install(first, parts[2]) && !install(first, parts[2]))
+assert.equal(topOf(first, id('hue')), 35)
+while (buy(rich(first), id('hue')));
+assert.deepEqual([first.levels.hue, stats(first).gain], [35, 360])
+assert.ok(!topOf(first, id('speed')) && topOf(first, id('auto')) === 1)
 
 const student = firstStage(), seen = []
 student.levels.auto = 1
@@ -113,7 +119,7 @@ assert.ok(Math.abs(sum({ speed: 398 }, 10, 10) / 15000 - 1) < 0.08)
 assert.ok(Math.abs(sum({ speed: 4000 }, 10, 5) / 75000 - 1) < 0.03)
 
 const grid = (board, levels = {}, direct = false) => {
-  const s = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), board, { reach: board, pixels: 0, known: 2, perm: { direct: +direct, double: 0 } })
+  const s = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), board, { reach: board, pixels: 0, known: 2, perm: { direct: +direct, double: 0, limit: 0 } })
   Object.assign(s.levels, levels)
   return s
 }
@@ -133,9 +139,14 @@ assert.equal(alone.started.filter(Boolean).length, 1)
 const sick = grid(1, { auto: 1, spread: 1 })
 press(sick, 4)
 run(sick, 2.1, () => 0)
-assert.ok(sick.on[5] && sick.from[5] === 4 && sick.worth[5] === before)
-run(sick, GATHER, () => 0)
-assert.equal(sick.worth[5], before - 10)
+assert.ok(!stats(sick).beam && sick.on[5] && sick.worth[5] === before - 10)
+const hand = grid(1, { spread: 1 })
+press(hand, 4)
+run(hand, 2.1, () => 0)
+assert.ok(stats(hand).beam && hand.on[5] && hand.from[5] === 4 && hand.worth[5] === before)
+run(hand, GATHER, () => 0)
+assert.equal(hand.worth[5], before - 10)
+assert.ok(!stats(grid(1, {}, true)).beam)
 run(sick, 60, () => 0)
 assert.equal(sick.started.filter(Boolean).length, 9)
 const wall = grid(1, { auto: 1, spread: 1 })

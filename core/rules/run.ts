@@ -37,7 +37,7 @@ function stop(s: Stage, i: number) {
 export function start(s: Stage, i: number, from: number, told?: Hit) {
   s.on[i] = s.started[i] = true
   s.from[i] = from
-  s.warm[i] = from < 0 || s.perm.direct ? GATHER : 0
+  s.warm[i] = from < 0 || !stats(s).beam ? GATHER : 0
   align(s, i)
   if (s.warm[i]) hit(s, i, told)
 }

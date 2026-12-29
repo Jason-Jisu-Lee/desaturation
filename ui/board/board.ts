@@ -55,7 +55,7 @@ export function board(stage: Stage, look: Look) {
       was = now
       if (box.cell !== cell) cut()
       for (let i = 0; i < n; i++) {
-        const turn = still ? 0 : Math.floor((power.lap < FAST ? now / FAST : stage.laps[i]) % 1 * 65536), warm = stage.warm[i], beamed = !stage.perm.direct, held = beamed && gathering(stage, i), runs = beamed && !held && stage.on[i]
+        const turn = still ? 0 : Math.floor((power.lap < FAST ? now / FAST : stage.laps[i]) % 1 * 65536), warm = stage.warm[i], beamed = power.beam, held = beamed && gathering(stage, i), runs = beamed && !held && stage.on[i]
         if (runs) ran[i] = now
         const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : now - ran[i] < SHUT ? 2 : 0
         const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)

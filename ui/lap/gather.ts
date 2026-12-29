@@ -1,5 +1,5 @@
 import { gathering } from '../../core/rules/run'
-import { GATHER, type Stage } from '../../core/rules/stage'
+import { GATHER, stats, type Stage } from '../../core/rules/stage'
 import type { Box } from '../board/view'
 import { face } from '../board/face'
 import { lane } from '../board/socket'
@@ -21,7 +21,7 @@ function headAt(turn: number, x: number, y: number, cell: number) {
 
 export function drawGather(g: CanvasRenderingContext2D, s: Stage, { x, y, cell }: Box) {
   let any = false
-  if (cell < TINY) return any
+  if (cell < TINY || !stats(s).beam) return any
   for (let i = 0; i < s.worth.length; i++) {
     if (!gathering(s, i)) continue
     any = true
