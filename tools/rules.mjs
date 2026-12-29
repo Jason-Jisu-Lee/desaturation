@@ -27,16 +27,17 @@ for (const [n, text] of [[0, '0'], [9999, '9999'], [10000, '10k'], [10190, '10.1
 
 const click = one([245, 84, 63]), before = click.worth[0]
 assert.ok(press(click, 0))
-assert.equal(click.worth[0], before - 1)
-assert.equal(click.hue, 1)
+assert.equal(click.worth[0], before)
 assert.ok(!press(click, 0))
 assert.equal(run(click, 1.95).length, 0)
+assert.equal(click.hue, 0)
 assert.ok(!press(click, 0))
 run(click, 0.1)
 click.levels.hue = 2
 assert.ok(press(click, 0))
+assert.equal(click.worth[0], before - 1)
+assert.equal(run(click, 30).length, 1)
 assert.equal(click.worth[0], before - 4)
-assert.equal(run(click, 30).length, 0)
 
 for (const u of upgrades) {
   const s = rich(one([245, 84, 63])), cost = costOf(s, u), was = stats(s)
@@ -66,7 +67,7 @@ assert.equal(run(auto, 30.01).length, 15)
 const both = one([245, 84, 63]), kinds = []
 both.levels.auto = 1
 assert.equal(run(both, 10).length, 0)
-press(both, 0, (i, hue, own) => kinds.push(own))
+press(both, 0)
 assert.ok(both.on[0] && !press(both, 0))
 for (let k = 0; k < 126; k++) step(both, 1 / 60, (i, hue, own) => kinds.push(own))
 assert.deepEqual(kinds, [false, true])
@@ -149,12 +150,14 @@ assert.equal(alone.started.filter(Boolean).length, 1)
 const sick = grid(1, { auto: 1, spread: 1 })
 press(sick, 4)
 run(sick, 2.1, () => 0)
-assert.ok(sick.started[5] && !sick.on[5] && sick.worth[5] === before - 1)
+assert.ok(sick.started[5] && !sick.on[5] && sick.worth[5] === before)
 const hand = grid(1, { spread: 1 })
 press(hand, 4)
 run(hand, 2.1, () => 0)
 assert.ok(stats(hand).beam && hand.on[5] && hand.from[5] === 4 && hand.worth[5] === before)
 run(hand, GATHER, () => 0)
+assert.equal(hand.worth[5], before)
+run(hand, 2, () => 0)
 assert.equal(hand.worth[5], before - 1)
 assert.ok(!stats(grid(1, {}, true)).beam)
 run(sick, 60, () => 0)
@@ -175,7 +178,7 @@ press(loose, 2)
 const beats = []
 for (let k = 0; k < 1200; k++) {
   const now = []
-  step(loose, 1 / 60, i => now.push(i))
+  step(loose, 1 / 60, (i, hue, own) => own && now.push(i))
   if (now.length) beats.push(now.length)
 }
 assert.ok(beats.length > 3 && beats.every(n => n === 4), beats.join())
@@ -184,6 +187,7 @@ const last = one([1, 0, 0])
 last.levels.auto = 1
 last.levels.hue = 0
 press(last, 0)
+run(last, 2.1)
 assert.equal(last.worth[0], 0)
 const lots = one([245, 84, 63])
 hit(lots, 0, undefined, { gain: 256 * 101 * 2 + 256 * 3 + 5, double: 0 })

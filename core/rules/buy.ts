@@ -1,10 +1,10 @@
-import type { Upgrade } from '../../data/upgrades.ts'
+import { GROWTH, type Upgrade } from '../../data/upgrades.ts'
 import { align } from './run.ts'
 import { found, offered, type Stage } from './stage.ts'
 
 const OPENS = 2
 
-export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** s.levels[u.id])
+export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * GROWTH ** s.levels[u.id])
 
 export const topOf = (s: Stage, u: Upgrade) => u.top && u.top + (u.id === 'hue' ? s.perm.limit * 10 : 0)
 

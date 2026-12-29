@@ -1,9 +1,9 @@
-import { parts, type Part } from '../../data/upgrades.ts'
+import { GROWTH, parts, type Part } from '../../data/upgrades.ts'
 import type { Kept } from './stage.ts'
 
 export const onSale = (s: Kept) => s.perm.direct ? parts : parts.slice(0, 1)
 
-export const priceOf = (s: Kept, p: Part) => Math.round(p.cost * p.growth ** s.perm[p.id])
+export const priceOf = (s: Kept, p: Part) => Math.round(p.cost * GROWTH ** s.perm[p.id])
 
 export const full = (s: Kept, p: Part) => s.perm[p.id] >= p.top
 

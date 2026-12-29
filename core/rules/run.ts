@@ -35,20 +35,19 @@ function stop(s: Stage, i: number) {
   s.laps[i] = Math.floor(s.laps[i])
 }
 
-export function start(s: Stage, i: number, from: number, told?: Hit, roll?: () => number) {
-  const now = stats(s)
+function start(s: Stage, i: number, from: number) {
+  const { auto, beam } = stats(s)
   if (!s.started[i]) align(s, i)
   s.started[i] = true
-  if (from >= 0 && now.auto) return hit(s, i, told, now, 1, roll, true)
+  if (from >= 0 && auto) return
   s.on[i] = true
   s.from[i] = from
-  s.warm[i] = from < 0 || !now.beam ? GATHER : 0
-  if (s.warm[i]) hit(s, i, told, now, 1, roll)
+  s.warm[i] = from < 0 || !beam ? GATHER : 0
 }
 
-export function press(s: Stage, i: number, told?: Hit) {
+export function press(s: Stage, i: number) {
   if (s.on[i] || !s.worth[i]) return false
-  start(s, i, -1, told)
+  start(s, i, -1)
   return true
 }
 
@@ -68,14 +67,12 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
   for (let i = 0; i < s.worth.length; i++) {
     if (s.on[i]) {
       const wait = GATHER - s.warm[i], t = dt - Math.max(0, wait), was = Math.floor(s.laps[i])
-      if (wait > 0) {
-        s.warm[i] = Math.min(GATHER, s.warm[i] + dt)
-        if (t >= 0) hit(s, i, told, now, 1, roll)
-      }
-      if (s.on[i] && t > 0) s.laps[i] += t / lap
+      if (wait > 0) s.warm[i] = Math.min(GATHER, s.warm[i] + dt)
+      if (t > 0) s.laps[i] += t / lap
       if (Math.floor(s.laps[i]) > was) {
         stop(s, i)
         catches(i, 1)
+        hit(s, i, told, now, 1, roll)
       }
     }
     if (!auto || !s.started[i] || !s.worth[i]) continue
@@ -86,5 +83,5 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     catches(i, n)
     hit(s, i, told, now, n, roll, true)
   }
-  for (const [to, from] of caught) if (idle(to) && s.worth[to]) start(s, to, from, told, roll)
+  for (const [to, from] of caught) if (idle(to) && s.worth[to]) start(s, to, from)
 }

@@ -70,9 +70,11 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     stage.on.fill(false)
   }
   const few = () => tiles.eye.few()
-  const flash = (i: number, hue: number, auto: boolean) => {
-    if (!auto) air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
+  const count = (i: number, hue: number, auto: boolean) => {
     if (!auto || few()) air.count(i, hue, auto)
+  }
+  const click = (i: number) => {
+    if (press(stage, i)) air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
   }
   const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
@@ -84,7 +86,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     sky.size(w, h, [box.x, box.y, box.w, box.h])
     empty?.size(w, h, box)
   }
-  const mouse = input(field, stage, tiles, () => scale, () => !!empty, i => press(stage, i, flash))
+  const mouse = input(field, stage, tiles, () => scale, () => !!empty, click)
   const filled = () => {
     empty?.drop()
     empty?.el.remove()
@@ -101,7 +103,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
       if (empty.draw(now)) filled()
       return raf = requestAnimationFrame(frame)
     }
-    step(stage, dt, dt > AWAY ? undefined : flash)
+    step(stage, dt, dt > AWAY ? undefined : count)
     speeds.update(dt)
     sky.draw(now)
     tiles.draw(now)
