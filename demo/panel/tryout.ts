@@ -3,7 +3,6 @@ import { press } from '../../core/rules/run'
 import { enter, firstStage, newStage, type Kept } from '../../core/rules/stage'
 import { looks } from '../../data/colors'
 import { fonts } from '../../ui/look/font'
-import { opening } from '../../ui/opening/opening'
 import { stageScreen } from '../../ui/stage/stage'
 
 const BOARDS: Record<number, number> = { 1: 0, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.ink, none: Kept = { reach: 0, pixels: 0, known: 2, perm: { direct: 0, double: 0, limit: 0 } }
@@ -27,11 +26,9 @@ export async function tryout() {
   }
   const exits = { shop: start, menu: start, reset: start }
   await fonts
-  addEventListener('message', ({ data: { tiles, opening: lights, again } }) => {
-    side = again === 'opening' ? 1 : tiles
-    if (again !== 'opening' || !lights) return start()
-    close()
-    close = opening(look, (stage, from) => close = stageScreen(stage, look, false, exits, from))
+  addEventListener('message', ({ data }) => {
+    side = data.tiles
+    start()
   })
   parent.postMessage('ready', '*')
 }

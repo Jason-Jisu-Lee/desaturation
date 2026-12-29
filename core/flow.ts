@@ -1,12 +1,13 @@
 import { looks } from '../data/colors'
 import { load } from './boards/boards'
-import { black, firstStage, settle, tutorial, untouched, type Stage } from './rules/stage'
+import { black, settle, tutorial, untouched, type Stage } from './rules/stage'
 import { install } from './rules/shop'
 import { save, saved, wipe } from './save/save'
 import { frame } from '../ui/frame/frame'
 import { snap } from '../ui/frame/snap'
 import { fadeIn, fadeOut } from '../ui/look/fade'
 import { fonts } from '../ui/look/font'
+import { opening } from '../ui/opening/opening'
 import { front } from '../ui/screens/front'
 import { shop } from '../ui/shop/shop'
 import { stageScreen } from '../ui/stage/stage'
@@ -21,7 +22,8 @@ export async function begin() {
   const title = () => {
     const page = front(() => fadeOut(page).then(() => {
       box.replaceChildren()
-      if (!last || tutorial(last) && !black(last)) play(last ?? firstStage())
+      if (!last) opening(look, play)
+      else if (tutorial(last) && !black(last)) play(last)
       else browse(last)
     }))
     box.replaceChildren(page)
@@ -35,9 +37,9 @@ export async function begin() {
     title()
   }
 
-  const play = (stage: Stage) => {
+  const play = (stage: Stage, from?: number[]) => {
     last = stage
-    stageScreen(stage, look, untouched(stage), { shop: () => browse(stage), menu: title, reset })
+    stageScreen(stage, look, untouched(stage), { shop: () => browse(stage), menu: title, reset }, from)
   }
 
   const browse = (stage: Stage) => {

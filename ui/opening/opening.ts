@@ -46,7 +46,8 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
     if (i >= 0) return void (lit[i] = now)
     if (!drains(now) || !aimed()) return
     air.blink(0, now)
-    hit(stage, 0)
+    stage.started[0] = true
+    hit(stage, 0, air.count)
     hue.set(stage.hue)
     hue.el.hidden = false
     clicks++

@@ -27,7 +27,7 @@ export function numbers(across: number) {
       kinds.forEach(({ tint, owed, shown }, auto) => {
         for (const [i, s] of shown) if (now - s.at >= LIFE) shown.delete(i)
         for (const [i, hue] of owed) {
-          if (shown.has(i)) continue
+          if (auto && shown.has(i)) continue
           shown.set(i, { at: now, text: '-' + short(hue) })
           owed.delete(i)
         }
