@@ -32,7 +32,7 @@
   cursor: default;
 }
 
-.row.later {
+.row:is(.later, .done) {
   display: none;
 }
 

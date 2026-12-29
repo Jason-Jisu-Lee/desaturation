@@ -51,6 +51,7 @@ export async function begin(at?: string) {
       play: async board => play(stage.board === board && !black(stage) ? stage : await load(board, stage)),
       buy(part) {
         const bought = install(stage, part)
+        if (stage.perm.base) stage.levels.auto = 1
         save(stage)
         return bought
       },

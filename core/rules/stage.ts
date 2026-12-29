@@ -4,9 +4,9 @@ import { colorOf, worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
-const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, SHORT = 2, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
+const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
 
-export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number>, seen: Id[] }
+export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number>, seen: Id[], hide: boolean }
 
 export type Stage = Kept & {
   board: number
@@ -52,17 +52,18 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   gone: [0, 0, 0],
   lead: -1,
   seen: ['speed'],
+  hide: false,
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
 export const deep = (board: number) => board > 1 ? 2 : 1
 
-const start = (board: number, [h, s, l]: Color) => worthOf([h, board ? s : SHORT, deep(board) > 1 ? l : 0])
+const start = (board: number, [h, s, l]: Color) => worthOf([h, starters[board]?.sat ?? s, deep(board) > 1 ? l : 0])
 
 export function shade(s: Stage, i: number): Color {
   if (!s.worth[i]) return [0, 0, 0]
-  const [h, sat, l] = colorOf(s.worth[i]), [, s0, l0] = s.first[i]
-  return [h, s.board ? sat : sat / SHORT * s0, deep(s.board) > 1 ? l : l0]
+  const [h, sat, l] = colorOf(s.worth[i]), [, s0, l0] = s.first[i], low = starters[s.board]?.sat
+  return [h, low ? sat / low * s0 : sat, deep(s.board) > 1 ? l : l0]
 }
 
 export function firstStage() {
@@ -72,8 +73,9 @@ export function firstStage() {
 
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
-export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen }: Kept) {
-  Object.assign(s, { board, reach, pixels, known, perm, worth: s.first.map(c => start(board, c)) })
+export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen, hide }: Kept) {
+  Object.assign(s, { board, reach, pixels, known, perm, hide, worth: s.first.map(c => start(board, c)) })
+  s.levels.auto = +!!perm.base
   s.seen = [...new Set<Id>(['speed', found(s)?.id ?? 'speed', ...seen])]
   return s
 }

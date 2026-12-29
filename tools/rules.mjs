@@ -348,6 +348,10 @@ const clear = board => {
   return [known, s.known, s.gone.map(n => n > 0), shade(s, 0)]
 }
 assert.deepEqual([0, 1, 2].map(clear), [[0, 1, [true, true, false], [0, 0, 0]], [0, 1, [true, true, false], [0, 0, 0]], [1, 2, [true, true, true], [0, 0, 0]]])
+const wired = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), 3, { ...newStage(1, 1, [[1, 1, 1]]), perm: { base: 1, spread: 1, direct: 0, double: 0 }, hide: true })
+assert.deepEqual([wired.levels.auto, wired.hide, firstStage().levels.auto, firstStage().hide], [1, true, 0, false])
+press(wired, 4)
+assert.ok(run(wired, 10).length > 3)
 assert.equal(firstStage().worth[0], 767)
 assert.deepEqual([767, 511, 255, 0].map(w => shade(Object.assign(firstStage(), { worth: [w] }), 0)), [[255, 70, 35], [255, 35, 35], [255, 0, 35], [0, 0, 0]])
 

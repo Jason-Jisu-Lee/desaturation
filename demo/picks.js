@@ -5,4 +5,5 @@ const picks = [
   { key: 'loss', title: 'saturation loss', options: ['Now', 'Sweep', 'Iris', 'Frame', 'Mosaic'], picked: 'Sweep' },
   { key: 'title', title: 'front page colors', options: ['Now', 'Smooth', 'Reel', 'Light', 'Blocks'], start: 1, front: true },
   { key: 'panel', title: 'upgrade panel', options: ['Now', 'Big'], picked: 'Now' },
+  { key: 'sat', title: 'first pixel, saturation', options: ['Now (2, stronger)', '5, true color', '5, stronger'], start: 1, tiles: 1 },
 ]

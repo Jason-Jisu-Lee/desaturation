@@ -4,12 +4,13 @@ import { buy, deal, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { amount, amounts } from './amount'
+import { hider } from './hide'
 import { tip } from './tip'
 
 const STEPS = 60, EDGE = 32
 
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
-  const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage), pick = amounts(stage, () => update())
+  const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage), pick = amounts(stage, () => update()), hide = hider(stage, () => update())
   const unseen: (() => void)[] = []
   let info = box.hide
   const ends = () => {
@@ -18,14 +19,17 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
   }
   el.className = 'rows'
   el.innerHTML = '<h2>Software</h2>'
-  el.append(list, pick.el)
+  el.append(hide.el, list, pick.el)
   new ResizeObserver(ends).observe(list)
   list.className = 'list'
   list.onscroll = () => {
     info()
     ends()
   }
-  list.onmouseleave = () => unseen.splice(0).forEach(enter => enter())
+  list.onmouseleave = () => {
+    unseen.splice(0).forEach(enter => enter())
+    update()
+  }
   const updates = offered(stage).map(u => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'
@@ -74,6 +78,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
       if (glow && !later) row.classList.toggle('new', !n && u === found(stage))
       row.setAttribute('aria-disabled', String(part < 1 || own))
       row.classList.toggle('own', own)
+      if (!stage.hide || !list.matches(':hover')) row.classList.toggle('done', own && stage.hide)
       row.classList.toggle('can', !own && part === 1)
       if (!u.top) level.textContent = short(n)
       level.style.setProperty('--n', String(n))
@@ -82,6 +87,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
   })
   const update = () => {
     pick.update()
+    hide.update()
     updates.forEach(update => update())
     ends()
     box.update()

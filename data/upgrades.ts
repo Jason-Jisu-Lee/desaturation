@@ -24,7 +24,7 @@ export type PartId = 'base' | 'spread' | 'direct' | 'double'
 export type Part = { id: PartId, name: string, tip: string, cost: number, growth?: number, top?: number }
 
 export const parts: Part[] = [
-  { id: 'base', name: 'Base Hue', tip: 'Every render removes more hue, on every grid', cost: 1, growth: 2.2 },
+  { id: 'base', name: 'Base Hue', tip: 'Every render removes more hue, on every grid<br>Level 1 turns Auto Render on for every grid', cost: 1, growth: 2.2 },
   { id: 'spread', name: 'Spread', tip: 'A pixel that loses hue can start one next to it<br>Adds Spread upgrades to the grids', cost: 1, top: 1 },
   { id: 'direct', name: 'Hardware Acceleration', tip: 'Turns off the beam on every grid<br>Hue is removed at 500% speed', cost: 1, top: 1 },
   { id: 'double', name: 'Double Render', tip: '5% more chance to remove double hue', cost: 5, top: 10 },
