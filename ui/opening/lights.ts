@@ -1,6 +1,6 @@
-export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
+const GLOW = 0.42, RING = [1, 0.8, 1.9], POP = 0.34
 
-const GLOW = 0.42, TONES = 7, RING = [1, 0.8, 1.9]
+const spring = (k: number) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2
 
 export type Light = { x: number, y: number, level: number, lit: boolean, pop: number, near: boolean }
 
@@ -17,24 +17,24 @@ export function lights() {
       ink = g.createImageData(w, h)
       core = new Uint8Array(w * h)
     },
-    draw(list: Light[], { r, square, glow }: Shape, pulse: number) {
+    draw(list: Light[], { r, square, glow }: Shape, idle: number) {
       const { width, height } = el, { data } = ink
       data.fill(0)
       core.fill(0)
       for (const inner of [true, false]) list.forEach((light, i) => {
-        const size = r * (light.pop < 0.04 ? 0.4 : light.pop < 0.08 ? 0.75 : light.pop < 0.14 ? 1.1 : 1), white = light.pop < 0.07, far = Math.ceil(size + glow + 1)
+        const size = r * (light.lit ? 0.3 + 0.7 * spring(Math.min(1, light.pop / POP)) : 1), white = light.lit ? 255 * Math.max(0, 1 - light.pop / POP) ** 2 : 0, far = Math.ceil(size + glow + 1)
         const left = Math.max(0, Math.floor(light.x - far)), right = Math.min(width, Math.ceil(light.x + far)), top = Math.max(0, Math.floor(light.y - far)), bottom = Math.min(height, Math.ceil(light.y + far))
         for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
           const a = Math.abs(x + 0.5 - light.x), b = Math.abs(y + 0.5 - light.y), d = Math.hypot(a, b) * (1 - square) + Math.max(a, b) * square, at = (y * width + x) * 4
           let v = 0
           if (light.lit && d <= size) v = inner ? core[at / 4] = 1 : 0
           else if (inner) continue
-          else if (!light.lit) v = d <= r && d > r - 1 ? Math.min(1, (light.near ? 0.75 : pulse) * RING[i]) : 0
-          else if (d < size + glow && !core[at / 4]) v = Math.max(0, Math.floor((1 - (d - size) / glow) ** 2 * GLOW * TONES - 0.1 + BAYER[y % 4 * 4 + x % 4])) / TONES
+          else if (!light.lit) v = d <= r && d > r - 2 ? Math.min(1, (light.near ? 0.75 : idle) * RING[i]) : 0
+          else if (d < size + glow && !core[at / 4]) v = (1 - (d - size) / glow) ** 2 * GLOW
           if (!v) continue
           data[at + i] = Math.max(data[at + i], v * light.level)
           data[at + 3] = 255
-          if (white && light.lit && d <= size) data.fill(255, at, at + 3)
+          if (white && d <= size) for (let k = at; k < at + 3; k++) data[k] = Math.max(data[k], white)
         }
       })
       g.putImageData(ink, 0, 0)

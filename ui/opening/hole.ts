@@ -1,6 +1,4 @@
-import { BAYER } from './lights'
-
-const BAND = 18
+const BAND = 60
 
 export function hole() {
   const el = document.createElement('canvas'), g = el.getContext('2d')!
@@ -17,9 +15,10 @@ export function hole() {
       data.fill(0)
       for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) {
         const k = (Math.hypot(i + 0.5 - x, j + 0.5 - y) - r) / BAND + 1, at = (j * width + i) * 4
-        if (k < BAYER[j % 4 * 4 + i % 4]) continue
-        if (k < 1) data.set(rim.map(v => v * (1 - k) * 0.7), at)
-        data[at + 3] = 255
+        if (k <= 0) continue
+        const soft = k < 1 ? k * k * (3 - 2 * k) : 1
+        for (let n = 0; n < 3; n++) data[at + n] = rim[n] * (1 - soft) * 0.5
+        data[at + 3] = 255 * soft
       }
       g.putImageData(ink, 0, 0)
     },

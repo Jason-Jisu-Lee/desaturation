@@ -18,13 +18,12 @@ import { input } from './input'
 import { panel } from './panel'
 import { rates } from './rates'
 import { readout } from './readout'
-import { arrive } from './arrive'
 import { SIDE, TOP } from './room'
 import { total } from './total'
 
 const SAVE = 5, AWAY = 0.5, REST = 1.2
 
-export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exits, from?: number[]) {
+export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exits, arriving = false) {
   const el = document.createElement('main'), hue = total(), field = document.createElement('div')
   const sky = back(look), tiles = board(stage, look), air = laps(stage), clock = () => performance.now() / 1000
   const news = fresh && stage.board === stage.reach ? found(stage) : undefined
@@ -45,6 +44,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   let box: Box, scale = 1, was = clock(), kept = was, told = -1, known = stage.known, done = Infinity, raf = 0
   el.className = 'stage'
   el.classList.toggle('first', first)
+  el.classList.toggle('arriving', el.inert = arriving)
   field.className = 'field'
   paint(el, look)
   field.append(tiles.el)
@@ -54,7 +54,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     el.classList.add('placing')
   }
   document.body.append(el)
-  if (!from) fadeIn(el)
+  if (!arriving) fadeIn(el)
 
   const show = () => {
     hue.set(told = stage.hue)
@@ -97,6 +97,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   const frame = () => {
     const now = clock(), dt = now - was
     was = now
+    if (el.classList.contains('arriving')) kept = now
     if (empty) {
       sky.draw(now)
       if (empty.over(now)) tiles.draw(now)
@@ -125,7 +126,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     const now = clock()
     if (!empty) step(stage, now - was)
     was = now
-    save(stage)
+    if (!el.classList.contains('arriving')) save(stage)
   }
   const close = () => {
     keep()
@@ -151,7 +152,6 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   addEventListener('finish', finish)
   size()
   if (news && !empty) discovered(el, news.name)
-  if (from) arrive(el, from, scale)
   addEventListener('resize', size)
   show()
   frame()

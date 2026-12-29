@@ -22,7 +22,7 @@ export async function begin() {
   const title = () => {
     const page = front(() => fadeOut(page).then(() => {
       box.replaceChildren()
-      if (!last) opening(look, play)
+      if (!last) opening(look, stage => play(stage, true))
       else if (tutorial(last) && !black(last)) play(last)
       else browse(last)
     }))
@@ -37,9 +37,9 @@ export async function begin() {
     title()
   }
 
-  const play = (stage: Stage, from?: number[]) => {
+  const play = (stage: Stage, arriving = false) => {
     last = stage
-    stageScreen(stage, look, untouched(stage), { shop: () => browse(stage), menu: title, reset }, from)
+    stageScreen(stage, look, untouched(stage), { shop: () => browse(stage), menu: title, reset }, arriving)
   }
 
   const browse = (stage: Stage) => {
