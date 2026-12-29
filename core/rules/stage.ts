@@ -3,7 +3,7 @@ import { worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
-const LAP = 2, WAIT = 3, BASE = 1, DIRECT = 5
+const LAP = 2, BASE = 1, DIRECT = 5
 
 export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
 
@@ -46,7 +46,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   hue: 0,
   gone: [0, 0, 0],
   seen: 1,
-  levels: { hue: 0, speed: 0, auto: 0, autoSpeed: 0, autoHue: 0, spread: 0, sync: 0 },
+  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
@@ -64,13 +64,9 @@ export function offered(s: Stage) {
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 
-const more = (n: number) => BASE * (1 + n), faster = (by: number) => (n: number) => Math.round(100 * by ** n)
-
 const effects: Record<Id, (level: number) => number> = {
-  hue: more,
-  speed: faster(1.2),
-  autoHue: more,
-  autoSpeed: faster(1.25),
+  hue: n => BASE * (1 + n),
+  speed: n => Math.round(100 * 1.2 ** n),
   auto: n => n,
   spread: n => Math.min(100, n),
   sync: n => n,
@@ -79,9 +75,8 @@ const effects: Record<Id, (level: number) => number> = {
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
 
 export function stats(s: Stage) {
-  const every = (wait: number, id: Id) => wait * 100 / effectOf(s, id) / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
-  const gain = effectOf(s, 'hue'), lap = every(LAP, 'speed'), autoGain = effectOf(s, 'autoHue'), wait = every(WAIT, 'autoSpeed')
-  return { gain, lap, autoGain, wait, double, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? autoGain / wait * (1 + double) : 0 }
+  const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
+  return { gain, lap, double, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? gain / lap * (1 + double) : 0 }
 }
 
 export const black = (s: Stage) => !s.worth.some(w => w)

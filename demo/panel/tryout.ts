@@ -19,7 +19,7 @@ export async function tryout() {
     close()
     if (side > 1) {
       const big = side > 5
-      Object.assign(s, { hue: 500, seen: 7, perm: { direct: +big, double: 0, limit: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, autoSpeed: 4, autoHue: 10, sync: 0 } })
+      Object.assign(s, { hue: 500, seen: 5, perm: { direct: +big, double: 0, limit: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, sync: 0 } })
       press(s, (all.length - 1) / 2 + (side % 2 ? 0 : side / 2) | 0)
     }
     close = stageScreen(s, look, true, exits)

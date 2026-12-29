@@ -58,7 +58,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
 
   const show = () => {
     hue.set(told = stage.hue)
-    while (reveal(stage));
+    reveal(stage)
     side.update()
   }
   const give = (e: Event) => {

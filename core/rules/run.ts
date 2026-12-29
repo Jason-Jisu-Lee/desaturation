@@ -18,10 +18,10 @@ function learn(s: Stage, i: number, hue: number) {
   return left || hue
 }
 
-export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, autoGain, double } = stats(s), n = 1, roll = Math.random, auto = false) {
+export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double } = stats(s), n = 1, roll = Math.random, auto = false) {
   let times = n > FEW ? n + Math.round(n * double) : n
   if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
-  let hue = Math.min(s.worth[i], (auto ? autoGain : gain) * times)
+  let hue = Math.min(s.worth[i], gain * times)
   if (s.known < 2) hue = learn(s, i, hue)
   const was = s.worth[i], now = s.worth[i] -= hue
   s.hue += hue
@@ -58,8 +58,8 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     for (let k = 0; k < parts; k++) step(s, dt / parts, told, roll)
     return
   }
-  const now = stats(s), { lap, wait: every, spread, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
-  if (sync) s.beat = (s.beat + dt / every) % 1
+  const now = stats(s), { lap, spread, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
+  if (sync) s.beat = (s.beat + dt / lap) % 1
   const catches = (i: number, n: number) => {
     if (!spread || roll() >= 1 - (1 - spread) ** n) return
     const to = next(s, i, k => s.worth[k] > 0, idle, roll)
@@ -79,7 +79,7 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
       }
     }
     if (!auto || !s.started[i] || !s.worth[i]) continue
-    s.ticks[i] += dt / every
+    s.ticks[i] += dt / lap
     const n = Math.floor(s.ticks[i])
     if (!n) continue
     s.ticks[i] %= 1
