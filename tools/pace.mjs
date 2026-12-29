@@ -8,8 +8,8 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} } = {}) {
   const total = s.worth.reduce((a, b) => a + b), bought = [], idle = s.worth.map(() => 0)
   const income = () => {
-    const { gain, lap, rate, spread, count, boost } = stats(s)
-    return (gain * boost * Math.min(clicks, s.worth.length / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * count * 3)
+    const { per, lap, rate, spread, count, bonus } = stats(s)
+    return (1 + bonus / 256) * (per * Math.min(clicks, s.worth.length / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * count * 3)
   }
   const value = u => {
     const now = income()

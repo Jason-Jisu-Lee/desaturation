@@ -26,7 +26,7 @@ export function tip(stage: Stage) {
       on = u
       update()
       el.hidden = false
-      const middle = row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2
+      const middle = row.closest<HTMLElement>('.rows')!.offsetTop + row.offsetTop - row.parentElement!.scrollTop + (row.offsetHeight - el.offsetHeight) / 2
       el.style.top = 2 * Math.round(Math.min(middle, el.parentElement!.offsetHeight - el.offsetHeight - 8) / 2) + 'px'
     },
     hide() {

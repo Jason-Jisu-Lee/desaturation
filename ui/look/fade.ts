@@ -1,3 +1,5 @@
+export const SOFT = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+
 const turn = (el: HTMLElement, from: number, to: number, duration: number) => el.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-in-out', fill: 'backwards' }).finished
 
 export const fadeIn = (el: HTMLElement) => turn(el, 0, 1, 500)

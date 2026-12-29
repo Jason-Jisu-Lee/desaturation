@@ -1,6 +1,7 @@
 import '../stage/tip.css'
 import { arrow } from '../stage/icon'
 import { short } from '../../core/rules/short'
+import { SOFT } from '../look/fade'
 import { parts, type Part } from '../../data/upgrades'
 import { full, onSale, priceOf } from '../../core/rules/shop'
 import type { Stage } from '../../core/rules/stage'
@@ -27,10 +28,10 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
     b.onmouseleave = b.onblur = () => tip.hidden = true
     b.onclick = () => {
       if (full(stage, p) || !onSale(stage).includes(p)) return
-      if (!buy(p)) return void b.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
+      if (!buy(p)) return void b.animate({ translate: ['0', '-6px', '6px', '-3px', '0'] }, { duration: 260, easing: 'ease-in-out' })
       draw()
       show()
-      b.animate([{ filter: 'brightness(4)' }, { filter: 'none' }], { duration: 400, easing: 'steps(6)' })
+      b.animate({ filter: ['brightness(4)', 'brightness(1)'] }, { duration: 500, easing: SOFT })
       bought()
     }
     return () => {
@@ -42,13 +43,13 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
   })
   const draw = () => slots.map(slot => slot())
   el.className = 'shelf'
-  el.innerHTML = '<div class="slot">?</div>'.repeat(SLOTS - parts.length)
-  el.prepend(...draw())
+  el.innerHTML = '<h2>Hardware</h2>' + '<div class="slot">?</div>'.repeat(SLOTS - parts.length)
+  el.firstElementChild!.after(...draw())
   tip.className = 'tip'
   tip.hidden = true
   return {
     el,
     tip,
-    nudge: () => el.querySelectorAll('.can').forEach(b => b.animate([{ filter: 'brightness(2.5)', translate: '0 -8px' }, { filter: 'none', translate: '0' }], { duration: 320, easing: 'steps(5)' })),
+    nudge: () => el.querySelectorAll('.can').forEach(b => b.animate({ filter: ['brightness(1)', 'brightness(2.2)', 'brightness(1)'], translate: ['0 0', '0 -8px', '0 0'] }, { duration: 420, easing: 'ease-in-out' })),
   }
 }

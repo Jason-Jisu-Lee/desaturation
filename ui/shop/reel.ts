@@ -1,4 +1,5 @@
 import { boards } from '../../core/boards/boards'
+import { SOFT } from '../look/fade'
 import { left, right } from '../stage/icon'
 
 export function reel(reach: number, at: number, pick: (board: number) => void, shut: () => boolean) {
@@ -9,16 +10,25 @@ export function reel(reach: number, at: number, pick: (board: number) => void, s
     b.setAttribute('aria-label', name)
     return b
   }
+  const spots = () => new Map([...row.children].filter(b => !(b as HTMLButtonElement).disabled).map(node => {
+    const b = node as HTMLElement
+    return [b.dataset.n, { b, x: b.offsetLeft + b.offsetWidth / 2, wide: b.offsetWidth, seen: +getComputedStyle(b).opacity }]
+  }))
   const move = (by: number) => {
     const to = at + by
     if (to < 0 || to > end()) return
+    const was = spots()
     at = to
     draw()
-    row.animate([{ translate: by * 96 + 'px' }, { translate: '0' }], { duration: 200, easing: 'steps(8)' })
+    for (const [n, { b, x, wide, seen }] of spots()) {
+      const old = was.get(n) ?? { x: x + by * 128, wide: wide / 2, seen: 0 }
+      b.animate({ translate: [`${old.x - x}px`, '0'], scale: [old.wide / wide, 1], opacity: [old.seen, seen] }, { duration: 420, easing: SOFT })
+    }
   }
   const card = (n: number) => {
     const b = document.createElement('button')
     b.className = n === at ? 'grid' : 'grid side'
+    b.dataset.n = String(n)
     if (n < 0 || n > end()) return Object.assign(b, { disabled: true })
     const { w, h, src } = boards[n], long = Math.max(w, h)
     b.innerHTML = `<img src="${src}" alt="${w} × ${h}" draggable="false" style="width:${w / long * 100}%;height:${h / long * 100}%">`

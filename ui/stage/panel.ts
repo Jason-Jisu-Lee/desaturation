@@ -4,20 +4,28 @@ import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
 
-const STEPS = 60
+const STEPS = 60, ROOM = 100
 
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
-  const el = document.createElement('div'), box = tip(stage)
+  const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage)
+  const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 8)
   el.className = 'rows'
+  el.innerHTML = '<h2>Software</h2>'
+  el.append(list)
   el.style.setProperty('--rows', String(offered(stage).length))
-  el.classList.toggle('many', offered(stage).length > 7)
+  new ResizeObserver(() => el.classList.toggle('tight', el.clientHeight / offered(stage).length < ROOM)).observe(el)
+  list.className = 'list'
+  list.onscroll = () => {
+    box.hide()
+    more()
+  }
   const updates = offered(stage).map(u => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'
     row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`
     const level = row.querySelector<HTMLElement>('.level')!
     level.style.setProperty('--top', String(u.top ?? 0))
-    el.append(row)
+    list.append(row)
     row.onclick = () => {
       if (!buy(stage, u)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
       row.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 240, easing: 'steps(4)' })
@@ -41,6 +49,8 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
       if (later && place() >= 0) {
         later = false
         row.style.order = String(place())
+        row.classList.remove('later')
+        list.scrollTop = list.scrollHeight
         row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
       }
       row.classList.toggle('later', later)
@@ -59,6 +69,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     tip: box.el,
     update() {
       updates.forEach(update => update())
+      more()
       box.update()
     },
   }

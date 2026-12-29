@@ -40,7 +40,9 @@ assert.equal(run(click, 30).length, 1)
 assert.equal(click.worth[0], before - 4)
 
 for (const u of upgrades) {
-  const s = rich(one([245, 84, 63])), cost = costOf(s, u), look = () => [stats(s), kept(s, 0)]
+  const s = rich(one([245, 84, 63])), cost = costOf(s, u)
+  s.levels.buffer = u.id === 'bleach' ? 1 : 0
+  const look = () => [stats(s), kept(s, 0)]
   s.perm.spread = s.far[0] = 1
   const was = look()
   assert.ok(buy(s, u))
@@ -58,14 +60,31 @@ const lapAt = level => {
 }
 assert.deepEqual([0, 1, 2, 10].map(lapAt), [2, 200 / 120, 200 / 144, 200 / 619])
 const growth = name => costOf(Object.assign(one([1, 1, 1]), { levels: { [name]: 1 } }), { ...id(name), cost: 1000 }) / 1000
-assert.deepEqual(['speed', 'hue', 'buffer', 'size'].map(growth), [1.8, 2.1, 2.25, 2.35])
+assert.deepEqual(['speed', 'buffer', 'size'].map(growth), [1.8, 2.25, 2.35])
+assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map(n => costOf({ levels: { hue: n } }, id('hue'))), [5, 12, 30, 75, 175, 408, 858, 1801])
+assert.deepEqual(['auto', 'buffer', 'size'].map(n => id(n).cost), [20, 180, 200])
+const faded = (levels, color = [245, 50, 63], roll = () => 1) => {
+  const s = one(color), told = []
+  Object.assign(s.levels, { hue: 9, ...levels })
+  hit(s, 0, (i, hue, own, kind) => told.push([hue, kind]), stats(s), 1, roll)
+  return [told, s.hue, colorOf(s.worth[0])]
+}
+assert.deepEqual(faded({ fade: 2 }), [[[15, 0]], 15, [230, 50, 63]])
+assert.deepEqual(faded({ loss: 1 }, undefined, () => 0), [[[10, 0], [256, 2]], 266, [235, 49, 63]])
+assert.deepEqual(faded({ loss: 1 }), [[[10, 0]], 10, [235, 50, 63]])
+assert.deepEqual(faded({ loss: 1, bonus: 2 }, undefined, () => 0), [[[10, 0], [256, 2]], 316, [235, 49, 63]])
+const bleached = one([245, 50, 63]), kinds2 = []
+Object.assign(bleached.levels, { hue: 9, buffer: 1, bleach: 3 })
+bleached.runs[0] = 19
+hit(bleached, 0, (i, hue, own, kind) => kinds2.push([hue, kind]))
+assert.deepEqual([kinds2, colorOf(bleached.worth[0])], [[[20, 1], [768, 2]], [225, 47, 63]])
 assert.ok(!id('hue').top && !id('speed').top)
 const buffered = (buffer, size, direct = 0) => {
   const s = one([245, 84, 63]), hues = []
   Object.assign(s.levels, { auto: 1, hue: 9, buffer, size })
   s.perm.direct = direct
   s.started[0] = true
-  for (let k = 0; k < 90 * 60; k++) step(s, 1 / 60, (i, hue, own, full) => hues.push(hue) && assert.equal(full, hue > 10), () => 1)
+  for (let k = 0; k < 90 * 60; k++) step(s, 1 / 60, (i, hue, own, full) => hues.push(hue) && assert.equal(full, +(hue > 10)), () => 1)
   return hues
 }
 for (const [buffer, size, every, hue] of [[1, 0, 20, 20], [2, 0, 19, 20], [16, 0, 5, 20], [16, 8, 5, 100]]) buffered(buffer, size).forEach((n, k) => assert.equal(n, (k + 1) % every ? 10 : hue))
@@ -95,12 +114,18 @@ assert.ok(!both.on[0] && press(both, 0))
 
 const first = firstStage()
 assert.ok(tutorial(first))
-assert.deepEqual(offered(first).map(u => u.id), ['speed', 'hue', 'auto', 'buffer', 'size'])
+assert.deepEqual(offered(first).map(u => u.id), ['speed', 'hue', 'auto', 'buffer', 'size', 'loss', 'fade', 'bonus', 'bleach'])
 for (const [name, seen] of [['speed', 1], ['speed', 2], ['hue', 2], ['hue', 3], ['auto', 3], ['hue', 3], ['hue', 3], ['hue', 4], ['buffer', 5]]) {
   assert.ok(buy(rich(first), id(name)))
   reveal(first)
   assert.ok(!reveal(first).length)
   assert.equal(first.seen.length, seen, name)
+}
+first.gone[1] = 1
+assert.deepEqual(reveal(first).map(u => u.id), ['loss'])
+for (const [name, more] of [['loss', []], ['loss', ['fade']], ['fade', []], ['fade', ['bonus']], ['buffer', []], ['buffer', ['bleach']]]) {
+  assert.ok(buy(rich(first), id(name)))
+  assert.deepEqual(reveal(first).map(u => u.id), more, name)
 }
 settle(first)
 assert.equal(first.pixels, 0)
@@ -153,8 +178,8 @@ const grid = (board, levels = {}, direct = false) => {
   Object.assign(s.levels, levels)
   return s
 }
-assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto', 'buffer', 'size', 'reach', 'count'])
-assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'buffer', 'size', 'spread', 'reach', 'count'])
+assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto', 'buffer', 'size', 'loss', 'fade', 'bonus', 'bleach', 'reach', 'count'])
+assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'buffer', 'size', 'loss', 'fade', 'bonus', 'bleach', 'spread', 'reach', 'count'])
 assert.deepEqual([1, 2, 3].map(n => found(grid(n))?.id), ['spread', 'sync', undefined])
 assert.deepEqual([1, 2, 3].map(n => grid(n).seen.length), [2, 2, 1])
 assert.equal(Math.round(stats(grid(1)).lap / stats(grid(1, {}, true)).lap), 5)

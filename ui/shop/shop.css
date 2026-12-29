@@ -60,7 +60,7 @@
 .grid img {
   image-rendering: pixelated;
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--edge);
-  transition: translate 0.12s steps(3);
+  transition: translate 0.2s ease-out;
 }
 
 .shop .grid:is(:hover, :focus-visible) {
@@ -106,15 +106,23 @@
 
 .shelf {
   display: grid;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  grid-template: auto repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
   gap: 32px;
-  padding: 48px max(64px, 50% - 800px) 64px;
+  padding: 32px max(64px, 50% - 800px) 64px;
   background: var(--panel);
+}
+
+.shelf h2 {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font: inherit;
+  line-height: 32px;
+  text-align: center;
 }
 
 .low .shelf {
   gap: 20px;
-  padding-block: 28px 32px;
+  padding-block: 16px 32px;
 }
 
 .slot {
@@ -140,6 +148,12 @@
   font-size: 37.3333px;
   line-height: 32px;
   outline: 0;
+}
+
+.stage.low .part {
+  gap: 4px;
+  font-size: 28px;
+  line-height: 24px;
 }
 
 .part small {

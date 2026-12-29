@@ -32,7 +32,7 @@ export function shop(look: Look, stage: Stage, { menu, reset, play, buy }: Doors
     const was = grids.el.classList.contains('shut')
     count()
     grids.draw()
-    if (was && !shut()) grids.el.animate([{ filter: 'brightness(3)' }, { filter: 'none' }], { duration: 400, easing: 'steps(6)' })
+    if (was && !shut()) grids.el.animate({ filter: ['brightness(0.4)', 'brightness(1.6)', 'brightness(1)'] }, { duration: 700, easing: 'ease-in-out' })
   })
   const grids = reel(stage.reach, stage.board, board => shut() ? shelf.nudge() : void close(() => play(board)), shut)
   const count = () => purse.textContent = pixels(stage.pixels)

@@ -1,4 +1,4 @@
-const SOFT = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+import { SOFT } from '../look/fade'
 
 export function notice(host: HTMLElement, confirmed: () => void) {
   const el = document.createElement('div'), button = Object.assign(document.createElement('button'), { textContent: 'Confirm' })

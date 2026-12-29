@@ -1,15 +1,19 @@
 export const GROWTH = 1.8
 
-export type Id = 'speed' | 'spread' | 'auto' | 'hue' | 'sync' | 'buffer' | 'size' | 'reach' | 'count'
+export type Id = 'speed' | 'spread' | 'auto' | 'hue' | 'sync' | 'buffer' | 'size' | 'reach' | 'count' | 'loss' | 'fade' | 'bonus' | 'bleach'
 
-export type Upgrade = { id: Id, name: string, tip: string, cost: number, growth?: number, from: number, after?: [Id, number], top?: number, unit?: string, word?: string }
+export type Upgrade = { id: Id, name: string, tip: string, cost: number, growth?: number, first?: number[], from: number, after?: [Id, number], sat?: true, top?: number, unit?: string, word?: string }
 
 export const upgrades: Upgrade[] = [
   { id: 'speed', name: 'Faster Render', tip: 'Pixels render 20% faster', cost: 3, from: 0, unit: '%', word: 'speed' },
-  { id: 'hue', name: 'Hue Amount', tip: 'Removes 100% more hue each time', cost: 10, growth: 2.1, from: 0, after: ['speed', 2], word: 'hue' },
-  { id: 'auto', name: 'Auto Render', tip: 'Once started, a pixel<br>keeps rendering by itself<br>{gain} hue every {lap}', cost: 50, from: 0, after: ['hue', 2], top: 1 },
-  { id: 'buffer', name: 'Buffer', tip: 'Every {every}th render of a pixel<br>removes {times} times the hue', cost: 200, growth: 2.25, from: 0, after: ['hue', 5], top: 16, word: 'renders' },
-  { id: 'size', name: 'Buffer Size', tip: 'Each buffered render<br>removes more hue', cost: 300, growth: 2.35, from: 0, after: ['buffer', 1], top: 8, unit: 'x', word: 'hue' },
+  { id: 'hue', name: 'Hue Amount', tip: 'Removes 100% more hue each time', cost: 10, growth: 2.1, first: [5, 12, 30, 75, 175], from: 0, after: ['speed', 2], word: 'hue' },
+  { id: 'auto', name: 'Auto Render', tip: 'Once started, a pixel<br>keeps rendering by itself<br>{gain} hue every {lap}', cost: 20, from: 0, after: ['hue', 2], top: 1 },
+  { id: 'buffer', name: 'Buffer', tip: 'Every {every}th render of a pixel<br>removes {times} times the hue', cost: 180, growth: 2.25, from: 0, after: ['hue', 5], top: 16, word: 'renders' },
+  { id: 'size', name: 'Buffer Size', tip: 'Each buffered render<br>removes more hue', cost: 200, growth: 2.35, from: 0, after: ['buffer', 1], top: 8, unit: 'x', word: 'hue' },
+  { id: 'loss', name: 'Saturation Loss', tip: 'Each render has a chance<br>to remove 1 whole saturation', cost: 150, from: 0, sat: true, top: 20, unit: '%', word: 'chance' },
+  { id: 'fade', name: 'Fade', tip: 'The less saturation is left,<br>the more hue each render removes', cost: 300, from: 0, after: ['loss', 2], sat: true, top: 10, unit: '%', word: 'more at 0 saturation' },
+  { id: 'bonus', name: 'Color Bonus', tip: 'Each saturation removed<br>gives extra hue', cost: 400, from: 0, after: ['fade', 2], sat: true, top: 10, word: 'hue' },
+  { id: 'bleach', name: 'Bleach', tip: 'Each buffered render<br>also removes saturation', cost: 600, growth: 2.25, from: 0, after: ['buffer', 3], sat: true, top: 5, word: 'saturation' },
   { id: 'spread', name: 'Spread Chance', tip: 'Each time a pixel loses hue,<br>it can start one next to it<br>Hue and speed drop {loss}% per pixel traveled', cost: 10, from: 1, after: ['auto', 1], unit: '%', word: 'chance' },
   { id: 'reach', name: 'Spread Reach', tip: 'Hue and speed drop less<br>for every pixel traveled', cost: 100, from: 1, after: ['spread', 3], top: 10, unit: '%', word: 'per pixel' },
   { id: 'count', name: 'Spread Count', tip: 'Starts more pixels at the same time', cost: 500, from: 1, after: ['spread', 5], top: 3, word: 'pixels' },

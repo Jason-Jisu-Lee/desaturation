@@ -3,7 +3,7 @@ import { GATHER, kept, stats, type Stage } from './stage.ts'
 
 const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
 
-export type Hit = (i: number, hue: number, auto: boolean, full: boolean) => void
+export type Hit = (i: number, hue: number, auto: boolean, kind: number) => void
 
 export const gathering = (s: Stage, i: number) => s.on[i] && s.warm[i] < GATHER
 
@@ -18,21 +18,28 @@ function learn(s: Stage, i: number, hue: number) {
   return left || hue
 }
 
-export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size } = stats(s), n = 1, roll = Math.random, auto = false) {
-  let times = n > FEW ? n + Math.round(n * double) : n
-  if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
-  const full = Math.floor((s.runs[i] + n) / every)
-  if (every < Infinity) {
-    times *= 1 + full * (size - 1) / n
-    s.runs[i] = (s.runs[i] + n) % every
-  }
-  let hue = Math.min(s.worth[i], Math.round(Math.max(1, Math.round(gain * kept(s, i))) * times))
+function take(s: Stage, i: number, most: number, bonus: number, told: Hit, auto: boolean, kind: number) {
+  let hue = Math.min(s.worth[i], most)
   if (s.known < 2) hue = learn(s, i, hue)
-  const was = s.worth[i], now = s.worth[i] -= hue
-  s.hue += hue
+  const was = s.worth[i], now = s.worth[i] -= hue, sats = s.gone[1]
   for (const [k, size] of SIZES.entries()) s.gone[k] += Math.floor(was / size) - Math.floor(now / size)
+  s.hue += hue + (s.gone[1] - sats) * bonus
   if (!s.worth[i]) stop(s, i)
-  told(i, hue, auto, full > 0)
+  told(i, hue, auto, kind)
+}
+
+export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size, loss, fade, bonus, bleach } = stats(s), n = 1, roll = Math.random, auto = false) {
+  const lucky = (chance: number) => {
+    if (!chance || n > FEW) return Math.round(n * chance)
+    let hits = 0
+    for (let k = 0; k < n; k++) if (roll() < chance) hits++
+    return hits
+  }
+  const full = Math.floor((s.runs[i] + n) / every), left = Math.floor(s.worth[i] / HUES) % SATS / 100
+  const times = (n + lucky(double)) * (1 + full * (size - 1) / n), sats = lucky(loss) + full * bleach
+  if (every < Infinity) s.runs[i] = (s.runs[i] + n) % every
+  take(s, i, Math.round(Math.max(1, Math.round(gain * kept(s, i) * (1 + fade * (1 - left)))) * times), bonus, told, auto, full ? 1 : 0)
+  if (sats && s.worth[i]) take(s, i, sats * HUES, bonus, told, auto, 2)
 }
 
 function stop(s: Stage, i: number) {
