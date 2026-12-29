@@ -1,6 +1,5 @@
 import './total.css'
 import { short } from '../../core/rules/short'
-import { endless } from './icon'
 
 const CATCH = 200, BEAT = 15
 
@@ -15,7 +14,7 @@ export function total() {
   sum.onmouseleave = () => label.hidden = true
   el.append(sum)
   const write = (hue: number) => {
-    const text = hue === Infinity ? endless : short(shown = hue).replace(/\d/g, '<i>$&</i>')
+    const text = short(shown = hue).replace(/\d/g, '<i>$&</i>')
     if (text !== was) sum.innerHTML = was = text
   }
   const count = () => {
@@ -31,7 +30,7 @@ export function total() {
     el,
     label,
     set(hue: number) {
-      const up = hue > real && hue < Infinity && !calm.matches
+      const up = hue > real && !calm.matches
       real = hue
       cancelAnimationFrame(raf)
       if (!up) return write(hue)

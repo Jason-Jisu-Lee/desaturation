@@ -1,4 +1,3 @@
-import '../buttons/big.css'
 import { load } from '../../core/boards/boards'
 import { press } from '../../core/rules/run'
 import { enter, newStage, type Kept } from '../../core/rules/stage'
@@ -6,7 +5,6 @@ import { looks } from '../../data/colors'
 import { upgrades } from '../../data/upgrades'
 import { fonts } from '../../ui/look/font'
 import { stageScreen } from '../../ui/stage/stage'
-import { choose } from '../loss/choice'
 
 const BOARDS: Record<number, number> = { 1: 0, 3: 1, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.ink
 const none: Kept = { reach: 1, pixels: 0, known: 2, seen: upgrades.map(u => u.id), perm: { direct: 0, double: 0, base: 0, spread: 1 } }
@@ -32,8 +30,6 @@ export async function tryout() {
   const exits = { shop: start, menu: start, reset: start }
   await fonts
   addEventListener('message', ({ data }) => {
-    choose(data.loss)
-    document.documentElement.classList.toggle('big', data.panel === 1)
     if (close && data.key !== 'tiles') return
     side = data.tiles
     start()

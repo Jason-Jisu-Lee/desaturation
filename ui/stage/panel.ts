@@ -1,14 +1,15 @@
 import './panel.css'
 import './list.css'
-import { buy, costOf, topped } from '../../core/rules/buy'
+import { buy, deal, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
+import { amount, amounts } from './amount'
 import { tip } from './tip'
 
 const STEPS = 60, EDGE = 32
 
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
-  const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage)
+  const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage), pick = amounts(stage, () => update())
   const unseen: (() => void)[] = []
   let info = box.hide
   const ends = () => {
@@ -17,7 +18,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
   }
   el.className = 'rows'
   el.innerHTML = '<h2>Software</h2>'
-  el.append(list)
+  el.append(list, pick.el)
   new ResizeObserver(ends).observe(list)
   list.className = 'list'
   list.onscroll = () => {
@@ -33,7 +34,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     level.style.setProperty('--top', String(u.top ?? 0))
     list.append(row)
     row.onclick = () => {
-      if (!buy(stage, u)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
+      if (!buy(stage, u, amount())) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
       row.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 240, easing: 'steps(4)' })
       bought()
     }
@@ -60,7 +61,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     let later = place() < 0
     row.style.order = String(place())
     return () => {
-      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
+      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / deal(stage, u, amount()).cost)
       if (later && place() >= 0) {
         later = false
         row.style.order = String(place())
@@ -79,13 +80,11 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
       row.style.setProperty('--p', String(Math.floor(part * STEPS) / STEPS))
     }
   })
-  return {
-    el,
-    tip: box.el,
-    update() {
-      updates.forEach(update => update())
-      ends()
-      box.update()
-    },
+  const update = () => {
+    pick.update()
+    updates.forEach(update => update())
+    ends()
+    box.update()
   }
+  return { el, tip: box.el, update }
 }

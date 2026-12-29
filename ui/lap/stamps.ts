@@ -1,4 +1,4 @@
-const CHARS = '-0123456789.kMBTQ'
+const CHARS = '-0123456789.kMBTQe'
 
 export const SIZES = [1, 1.5, 2, 3], W = 60, H = 80, PAD = 9
 

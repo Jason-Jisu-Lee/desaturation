@@ -2,7 +2,6 @@ const icon = (...rows: string[]) => `<svg viewBox="0 0 ${rows[0].length} ${rows.
 export const arrow = icon('...#..', '...##.', '######', '...##.', '...#..')
 export const left = icon('....#', '...##', '..##.', '.##..', '##...', '.##..', '..##.', '...##', '....#')
 export const right = icon('#....', '##...', '.##..', '..##.', '...##', '..##.', '.##..', '##...', '#....')
-export const endless = icon('.##...##.', '#..#.#..#', '#...#...#', '#..#.#..#', '.##...##.')
 
 const N = 26, SUB = [-0.375, -0.125, 0.125, 0.375], { abs, hypot } = Math
 

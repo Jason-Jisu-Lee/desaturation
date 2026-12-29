@@ -14,7 +14,7 @@ export function dev(on = false) {
     dispatchEvent(new Event('dev'))
   }
   const modes = ['Player', 'Dev'].map((name, i) => button(name, () => set(!!i)))
-  for (const [name, detail] of [['+100 hue', 100], ['+500 hue', 500], ['Infinite hue', Infinity]] as const) button(name, () => dispatchEvent(new CustomEvent('hue', { detail })))
+  for (const [name, detail] of [['+100 hue', 100], ['+500 hue', 500], ['+1B hue', 1e9]] as const) button(name, () => dispatchEvent(new CustomEvent('hue', { detail })))
   button('Finish grid', () => dispatchEvent(new Event('finish')))
   set(on)
   document.body.append(el)

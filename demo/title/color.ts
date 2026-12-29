@@ -1,4 +1,4 @@
-const TURN = Math.PI * 2, FULL = [0.76, 0.16], DARK = [11, 11, 14], LIGHT = [236, 235, 230], FLIP = 0.56, STEPS = 1024
+const TURN = Math.PI * 2, FULL = [0.76, 0.16], SAME = [236, 235, 230], TURNS = [0.8, 0.93], STEPS = 1024
 
 const linear = (v: number) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, curve = (v: number) => v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055
 
@@ -29,13 +29,10 @@ function kept(f: (u: number) => number[]) {
   }
 }
 
-export function journey(face: number[], ink: number[], most: number, start: number, soft: number) {
+export function journey(face: number[], ink: number[], most: number, start: number) {
   const [L, C, h] = toLch(face), turns = most - ((h / TURN + most - start) % 1 + 1) % 1, light = (u: number) => FULL[0] + (L - FULL[0]) * smooth(part(u, 0.76, 1))
   return {
     face: kept(u => u >= 1 ? face : fromLch(light(u), FULL[1] + (C - FULL[1]) * smooth(part(u, 0.5, 0.78)), h + (1 - u) * turns * TURN)),
-    ink: kept(u => {
-      const now = light(u)
-      return mix(DARK, mix(LIGHT, ink, part(now, FLIP, L)), L > FLIP ? 0 : part(FLIP - now, -soft, soft))
-    }),
+    ink: kept(u => mix(SAME, ink, smooth(part(u, TURNS[0], TURNS[1])))),
   }
 }

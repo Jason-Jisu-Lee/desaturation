@@ -3,14 +3,20 @@ import type { Box } from '../board/view'
 import { blinks, tile } from './blink'
 import { drawGather } from './gather'
 import { numbers } from './numbers'
+import { sweeps } from './sweep'
+
+const LOSS = 2
 
 export function laps(stage: Stage) {
-  const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, flash = blinks(stage.w, stage.h), count = numbers(stage.w)
+  const el = Object.assign(document.createElement('canvas'), { className: 'laps' }), g = el.getContext('2d')!, flash = blinks(stage.w, stage.h), count = numbers(stage.w), grey = sweeps(stage)
   let blank = true, field = [0, 0, 0, 0]
   return {
     el,
     blink: (i: number, at: number, force = 1) => flash.add(i, at, force),
-    count: count.add,
+    count(i: number, hue: number, auto: boolean, kind: number) {
+      if (kind === LOSS) grey.add(i, performance.now() / 1000)
+      count.add(i, hue, auto, kind)
+    },
     drop: count.drop,
     size(w: number, h: number, room: number[]) {
       el.width = w
@@ -18,7 +24,7 @@ export function laps(stage: Stage) {
       field = room
     },
     draw(now: number, box: Box, hover: number, few: boolean) {
-      const busy = flash.any() || count.any() || hover >= 0
+      const busy = flash.any() || count.any() || grey.any() || hover >= 0
       if (busy || !blank) g.clearRect(0, 0, el.width, el.height)
       g.save()
       g.beginPath()
@@ -29,6 +35,7 @@ export function laps(stage: Stage) {
         g.fillRect(...tile(hover, box))
       }
       blank = !drawGather(g, stage, box) && !busy
+      grey.draw(g, now, box, few)
       flash.draw(g, now, box)
       count.draw(g, now, box, few)
       g.restore()

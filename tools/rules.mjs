@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parts, upgrades } from '../data/upgrades.ts'
-import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
+import { buy, costOf, deal, reveal, topped } from '../core/rules/buy.ts'
 import { align, hit, nearest, press, ready, step } from '../core/rules/run.ts'
 import { full, install, must, onSale, priceOf } from '../core/rules/shop.ts'
 import { GATHER, black, effectOf, enter, firstStage, found, kept, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
@@ -23,7 +23,7 @@ for (const w of [0, 1, 255, 256, 25855, 25856, 1650677]) assert.equal(worthOf(co
 assert.deepEqual(toRgb([0, 0, 0]), [0, 0, 0])
 for (const c of [[240, 79, 120], [24, 23, 47], [255, 255, 255], [48, 225, 185]]) toRgb(fromRgb(...c)).forEach((v, i) => assert.ok(Math.abs(v - c[i]) < 5, `${c} came back as ${toRgb(fromRgb(...c))}`))
 
-for (const [n, text] of [[0, '0'], [9999, '9999'], [10000, '10k'], [10190, '10.1k'], [100600, '100k'], [999999, '999k'], [1e6, '1M'], [1500000, '1.5M'], [1e9, '1B'], [5e17, '500Q']]) assert.equal(short(n), text)
+for (const [n, text] of [[0, '0'], [9999, '9999'], [10000, '10k'], [10190, '10.1k'], [100600, '100k'], [999999, '999k'], [1e6, '1M'], [1500000, '1.5M'], [1e9, '1B'], [5e17, '500Q'], [1.957e25, '1.9e25']]) assert.equal(short(n), text)
 
 const click = one([245, 84, 63]), before = click.worth[0]
 assert.ok(press(click, 0))
@@ -52,6 +52,26 @@ for (const u of upgrades) {
   while (u.top && !topped(s, u)) assert.ok(rich(s) && buy(s, u))
   if (u.top) assert.ok(!buy(s, u))
   assert.ok(!buy(Object.assign(one([1, 1, 1]), { hue: cost - 1 }), u))
+}
+const bulk = (hue, name, amount, level = 0) => {
+  const s = Object.assign(one([1, 1, 1]), { hue })
+  s.levels[name] = level
+  const { n, cost } = deal(s, id(name), amount), done = buy(s, id(name), amount)
+  return [done, n, cost, s.levels[name], s.hue]
+}
+assert.deepEqual(bulk(100, 'speed', 5), [true, 5, 46, 5, 54])
+assert.deepEqual(bulk(45, 'speed', 5), [false, 5, 46, 0, 45])
+assert.deepEqual(bulk(45, 'speed', Infinity), [true, 4, 25, 4, 20])
+assert.deepEqual(bulk(1, 'speed', Infinity), [false, 1, 2, 0, 1])
+assert.deepEqual(bulk(1e15, 'size', 100, 5).slice(0, 2), [true, 3])
+assert.equal(bulk(1e15, 'size', Infinity)[3], 8)
+assert.deepEqual(bulk(1e15, 'size', 10, 8).slice(0, 1), [false])
+for (const u of upgrades) for (const amount of [5, 10, 100, Infinity]) {
+  const s = Object.assign(one([1, 1, 1]), { hue: 1e9 }), step = Object.assign(one([1, 1, 1]), { hue: 1e9 }), { n } = deal(s, u, amount)
+  if (!buy(s, u, amount)) continue
+  for (let k = 0; k < n; k++) assert.ok(buy(step, u))
+  assert.deepEqual([s.hue, s.levels[u.id]], [step.hue, step.levels[u.id]])
+  if (amount === Infinity) assert.ok(!buy(step, u))
 }
 const lapAt = level => {
   const s = one([1, 1, 1])
