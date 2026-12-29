@@ -15,6 +15,7 @@ export type Stage = Kept & {
   first: Color[]
   worth: number[]
   laps: number[]
+  ticks: number[]
   warm: number[]
   on: boolean[]
   started: boolean[]
@@ -35,6 +36,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   w, h, first,
   worth: first.map(worthOf),
   laps: first.map(() => 0),
+  ticks: first.map(() => 0),
   warm: first.map(() => 0),
   on: first.map(() => false),
   started: first.map(() => false),
@@ -72,7 +74,7 @@ export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id]
 
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05
-  return { gain, lap, double, beam: !s.perm.direct && !s.levels.auto, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap * (1 + double) }
+  return { gain, lap, double, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap * (1 + double) }
 }
 
 export const black = (s: Stage) => !s.worth.some(w => w)

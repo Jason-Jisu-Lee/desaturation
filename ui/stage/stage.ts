@@ -68,7 +68,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     stage.worth.fill(0)
     stage.on.fill(false)
   }
-  const flash = (i: number) => air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
+  const flash = (i: number, _: number, auto: boolean) => auto || air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
   const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
     const { w, h, scale: k } = fit(el)

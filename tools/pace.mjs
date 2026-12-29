@@ -7,13 +7,13 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 
 export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} } = {}) {
   const total = s.worth.reduce((a, b) => a + b), bought = [], idle = s.worth.map(() => 0)
-  const income = () => stats(s).rate * (s.levels.auto ? 1 : 0.85) * (1 + stats(s).spread * 3)
+  const income = () => stats(s).rate * (s.levels.auto ? 1.5 : 0.85) * (1 + stats(s).spread * 3)
   const value = u => {
     const now = income()
     s.levels[u.id]++
     const then = income()
     s.levels[u.id]--
-    return u.id === 'auto' ? 0.4 : u.id === 'sync' ? 0.05 : then / now - 1
+    return u.id === 'sync' ? 0.05 : then / now - 1
   }
   const tell = (t, text) => say(clock(t).padStart(6), text.padEnd(20), `${Math.round(stats(s).rate)} a second`.padEnd(18), `${(100 - s.worth.reduce((a, b) => a + b) / total * 100).toFixed(1)}% removed`)
   let t = 0, wait = 0, gap = 0, hand = 0
