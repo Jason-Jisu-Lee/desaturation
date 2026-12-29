@@ -85,7 +85,7 @@ assert.deepEqual(['buffer', 'size'].map(growth), [2.25, 2.35])
 assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => costOf({ levels: { speed: n } }, id('speed'))), [2, 4, 7, 12, 21, 37, 66, 117, 209, 356])
 assert.deepEqual([0, 1, 2, 3, 20].map(n => effectOf({ levels: { loss: n }, perm: { base: 0 } }, 'loss')), [0, 1, 1.2, 1.4, 4.8])
 assert.equal(id('loss').top, 20)
-for (const [name, from, to] of [['fade', 20, 100], ['bleach', 5, 25]]) assert.deepEqual([0, 1, id(name).top].map(n => effectOf({ levels: { [name]: n }, perm: { base: 0 } }, name)), [0, from, to])
+for (const [name, from, to] of [['fade', 20, 100], ['bleach', 10, 100]]) assert.deepEqual([0, 1, id(name).top].map(n => effectOf({ levels: { [name]: n }, perm: { base: 0 } }, name)), [0, from, to])
 assert.equal(growth('fade'), 2.5)
 assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map(n => costOf({ levels: { hue: n } }, id('hue'))), [5, 11, 26, 64, 155, 385, 858, 1801])
 assert.deepEqual(['auto', 'buffer', 'size'].map(n => id(n).cost), [20, 150, 175])
@@ -105,7 +105,7 @@ const bleached = (runs, roll) => {
   hit(s, 0, (i, hue, own, kind) => told.push([hue, kind]), stats(s), 1, () => roll)
   return told
 }
-assert.deepEqual([[19, 0.04], [19, 0.05], [18, 0]].map(([runs, roll]) => bleached(runs, roll)), [[[20, 1], [256, 2]], [[20, 1]], [[10, 0]]])
+assert.deepEqual([[19, 0.09], [19, 0.1], [18, 0]].map(([runs, roll]) => bleached(runs, roll)), [[[20, 1], [256, 2]], [[20, 1]], [[10, 0]]])
 assert.ok(!id('hue').top && !id('speed').top)
 const buffered = (buffer, size, direct = 0) => {
   const s = one([245, 84, 63]), hues = []
@@ -153,7 +153,7 @@ for (const [name, seen] of [['speed', 1], ['speed', 2], ['hue', 2], ['hue', 3], 
 }
 first.gone[1] = 1
 assert.deepEqual(reveal(first).map(u => u.id), ['loss'])
-for (const [name, more] of [['loss', []], ['loss', ['fade']], ['fade', []], ['fade', []], ['buffer', []], ['buffer', []], ['buffer', []], ['buffer', []], ['buffer', ['bleach']]]) {
+for (const [name, more] of [['loss', []], ['loss', ['fade']], ['fade', []], ['fade', []], ['buffer', []], ['buffer', []], ['buffer', []], ['buffer', ['bleach']]]) {
   assert.ok(buy(rich(first), id(name)))
   assert.deepEqual(reveal(first).map(u => u.id), more, name)
 }
@@ -347,8 +347,9 @@ const clear = board => {
   settle(s)
   return [known, s.known, s.gone.map(n => n > 0), shade(s, 0)]
 }
-assert.deepEqual([0, 1, 2].map(clear), [[0, 0, [true, false, false], [0, 0, 0]], [0, 1, [true, true, false], [0, 0, 0]], [1, 2, [true, true, true], [0, 0, 0]]])
-assert.equal(firstStage().worth[0], 255)
+assert.deepEqual([0, 1, 2].map(clear), [[0, 1, [true, true, false], [0, 0, 0]], [0, 1, [true, true, false], [0, 0, 0]], [1, 2, [true, true, true], [0, 0, 0]]])
+assert.equal(firstStage().worth[0], 767)
+assert.deepEqual([767, 511, 255, 0].map(w => shade(Object.assign(firstStage(), { worth: [w] }), 0)), [[255, 70, 35], [255, 35, 35], [255, 0, 35], [0, 0, 0]])
 
 assert.equal(JSON.parse(readFileSync('assets/art/desaturation_grid_stages.json', 'utf8')).stages.length, 45)
 console.log('rules ok')

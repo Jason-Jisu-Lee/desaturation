@@ -4,7 +4,7 @@ import { colorOf, worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
-const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
+const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, SHORT = 2, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
 
 export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number>, seen: Id[] }
 
@@ -55,9 +55,15 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
-const held = (board: number, [, s, l]: Color) => board > 1 ? 0 : worthOf([0, board ? 0 : s, l])
+export const deep = (board: number) => board > 1 ? 2 : 1
 
-export const shade = (s: Stage, i: number): Color => s.worth[i] ? colorOf(s.worth[i] + held(s.board, s.first[i])) : [0, 0, 0]
+const start = (board: number, [h, s, l]: Color) => worthOf([h, board ? s : SHORT, deep(board) > 1 ? l : 0])
+
+export function shade(s: Stage, i: number): Color {
+  if (!s.worth[i]) return [0, 0, 0]
+  const [h, sat, l] = colorOf(s.worth[i]), [, s0, l0] = s.first[i]
+  return [h, s.board ? sat : sat / SHORT * s0, deep(s.board) > 1 ? l : l0]
+}
 
 export function firstStage() {
   const { w, h, colors } = starters[0], s = newStage(w, h, colors)
@@ -67,7 +73,7 @@ export function firstStage() {
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
 export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen }: Kept) {
-  Object.assign(s, { board, reach, pixels, known, perm, worth: s.first.map(c => worthOf(c) - held(board, c)) })
+  Object.assign(s, { board, reach, pixels, known, perm, worth: s.first.map(c => start(board, c)) })
   s.seen = [...new Set<Id>(['speed', found(s)?.id ?? 'speed', ...seen])]
   return s
 }
@@ -89,7 +95,7 @@ const effects: Record<Id, (level: number) => number> = {
   count: n => 1 + n,
   loss: n => n && (4 + n) / 5,
   fade: n => n && 10 + 10 * n,
-  bleach: n => n && 2.5 + 2.5 * n,
+  bleach: n => n && 7 + 3 * n,
 }
 
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more) * (id === 'hue' ? 1 + s.perm.base : 1)
@@ -114,5 +120,5 @@ export function settle(s: Stage) {
   s.paid = true
   s.pixels += s.worth.length * PAY
   s.reach = Math.max(s.reach, s.board + 1)
-  s.known = Math.max(s.known, Math.min(s.board, 2))
+  s.known = Math.max(s.known, deep(s.board))
 }
