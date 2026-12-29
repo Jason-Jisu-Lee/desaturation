@@ -131,7 +131,7 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
   }
   addEventListener('resize', size)
   size()
-  notice(el, () => scale, () => begun = clock())
+  notice(el, () => begun = clock())
   frame()
   return close
 }

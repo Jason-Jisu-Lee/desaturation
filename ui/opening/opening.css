@@ -17,33 +17,19 @@
   z-index: 1;
   top: 50%;
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 20px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 40px;
+  padding: 48px 64px 40px;
   background: #0c0d12;
   box-shadow: 0 -4px #3a3e4b, 0 4px #3a3e4b, -4px 0 #3a3e4b, 4px 0 #3a3e4b;
   translate: -50% -50%;
   white-space: nowrap;
 }
 
-.notice i,
-.opening .me {
-  width: 24px;
-  height: 24px;
-  background: #fff;
-}
-
-.opening .me {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-
 .stage .notice button {
-  margin-left: 24px;
-  padding: 10px 24px 14px;
+  width: 240px;
+  height: 64px;
   background: #ecebe6;
   color: #0c0d12;
   outline: 0;
