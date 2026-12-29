@@ -3,11 +3,11 @@ export type Id = 'speed' | 'spread' | 'auto' | 'hue' | 'sync'
 export type Upgrade = { id: Id, name: string, tip: string, cost: number, growth: number, from: number, top?: number, unit?: string, word?: string }
 
 export const upgrades: Upgrade[] = [
-  { id: 'speed', name: 'Faster Lap', tip: 'A lap is 50% faster', cost: 30, growth: 1.12, from: 0, unit: '%', word: 'speed' },
-  { id: 'spread', name: 'Spread', tip: 'Each time a pixel loses hue, it can start one next to it', cost: 100, growth: 1.25, from: 1, unit: '%', word: 'chance' },
-  { id: 'auto', name: 'Auto Click', tip: 'Auto-clicks every {lap}', cost: 200, growth: 1, from: 0, top: 1 },
-  { id: 'hue', name: 'Remove Hue', tip: 'A click removes 100% more hue', cost: 400, growth: 1.25, from: 0, top: 25, word: 'hue per click' },
-  { id: 'sync', name: 'V-Sync', tip: 'All pixels lose hue at the same moment', cost: 5000, growth: 1, from: 2, top: 1 },
+  { id: 'speed', name: 'Faster Lap', tip: 'A lap is 25% faster', cost: 3, growth: 1.5, from: 0, unit: '%', word: 'speed' },
+  { id: 'spread', name: 'Spread', tip: 'Each time a pixel loses hue, it can start one next to it', cost: 10, growth: 1.25, from: 1, unit: '%', word: 'chance' },
+  { id: 'auto', name: 'Auto Click', tip: 'Auto-clicks every {lap}', cost: 20, growth: 1, from: 0, top: 1 },
+  { id: 'hue', name: 'Remove Hue', tip: 'A click removes 100% more hue', cost: 40, growth: 1.25, from: 0, top: 25, word: 'hue per click' },
+  { id: 'sync', name: 'V-Sync', tip: 'All pixels lose hue at the same moment', cost: 500, growth: 1, from: 2, top: 1 },
 ]
 
 export type PartId = 'direct' | 'double' | 'limit'

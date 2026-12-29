@@ -26,7 +26,7 @@ void main() {
   if (uBeam == 0. || s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
   float at = turned * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), float(uRing))), size = uBlock;
-  int full = max(size * uBlocks, int(float(uRing) * uTail)), tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));
+  int full = max(size * uBlocks, int(float(uRing) * uTail)), tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(kind == 1 ? 0 : size, int(float(full) * part));
   if (d >= uRing - uCap) o.rgb = mix(o.rgb, uInk[0], uBeam);
   if (d >= tail) return;
   float k = floor(float(max(0, d - size)) / float(max(1, full - size)) * 24.) / 24., power = max(face.r, max(face.g, face.b));

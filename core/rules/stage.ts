@@ -1,9 +1,9 @@
 import { upgrades, type Id, type PartId } from '../../data/upgrades.ts'
 import { worthOf, type Color } from './worth.ts'
 
-export const GATHER = 0.6, GROW = 0.3
+export const GATHER = 0.6
 
-const LAP = 2, BASE = 10, DIRECT = 5
+const LAP = 2, BASE = 1, DIRECT = 5
 
 export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
 
@@ -62,7 +62,7 @@ export function offered(s: Stage) {
 
 const effects: Record<Id, (level: number) => number> = {
   hue: n => BASE * (1 + n),
-  speed: n => 100 + n * 50,
+  speed: n => Math.round(100 * 1.25 ** n),
   auto: n => n,
   spread: n => Math.min(100, n),
   sync: n => n,

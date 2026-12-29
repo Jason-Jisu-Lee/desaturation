@@ -1,5 +1,5 @@
 import { next } from './next.ts'
-import { GATHER, GROW, stats, type Stage } from './stage.ts'
+import { GATHER, stats, type Stage } from './stage.ts'
 
 const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8
 
@@ -69,7 +69,6 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
       if (!s.on[i]) continue
     }
     const was = Math.floor(s.laps[i])
-    s.warm[i] = Math.min(GATHER + GROW, s.warm[i] + t)
     s.laps[i] += t / lap
     const n = Math.floor(s.laps[i]) - was
     if (!n) continue
