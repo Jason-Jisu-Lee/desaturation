@@ -3,7 +3,7 @@ export type Id = 'speed' | 'spread' | 'auto' | 'autoSpeed' | 'autoHue' | 'hue' |
 export type Upgrade = { id: Id, name: string, tip: string, cost: number, growth: number, from: number, after?: Id, top?: number, unit?: string, word?: string }
 
 export const upgrades: Upgrade[] = [
-  { id: 'speed', name: 'Faster Lap', tip: 'A lap is 25% faster', cost: 3, growth: 1.5, from: 0, unit: '%', word: 'speed' },
+  { id: 'speed', name: 'Faster Lap', tip: 'A lap is 20% faster', cost: 3, growth: 1.7, from: 0, unit: '%', word: 'speed' },
   { id: 'hue', name: 'Remove Hue', tip: 'A click removes 100% more hue', cost: 10, growth: 1.3, from: 0, top: 25, word: 'hue per click' },
   { id: 'auto', name: 'Auto Shader', tip: 'Works by itself on clicked pixels<br>{gain} hue every {lap}', cost: 50, growth: 1, from: 0, top: 1 },
   { id: 'autoSpeed', name: 'Shader Speed', tip: 'Auto Shader is 25% faster', cost: 10, growth: 1.4, from: 0, after: 'auto', unit: '%', word: 'speed' },

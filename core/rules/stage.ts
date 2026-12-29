@@ -64,13 +64,13 @@ export function offered(s: Stage) {
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 
-const more = (n: number) => BASE * (1 + n), faster = (n: number) => Math.round(100 * 1.25 ** n)
+const more = (n: number) => BASE * (1 + n), faster = (by: number) => (n: number) => Math.round(100 * by ** n)
 
 const effects: Record<Id, (level: number) => number> = {
   hue: more,
-  speed: faster,
+  speed: faster(1.2),
   autoHue: more,
-  autoSpeed: faster,
+  autoSpeed: faster(1.25),
   auto: n => n,
   spread: n => Math.min(100, n),
   sync: n => n,

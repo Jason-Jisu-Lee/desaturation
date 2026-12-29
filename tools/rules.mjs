@@ -54,7 +54,7 @@ const at = level => {
   return stats(s)
 }
 const lapAt = level => at(level).lap, waitAt = level => at(level).wait
-assert.deepEqual([0, 1, 2, 24].map(lapAt), [2, 200 / 125, 200 / 156, 200 / 21176])
+assert.deepEqual([0, 1, 2, 10].map(lapAt), [2, 200 / 120, 200 / 144, 200 / 619])
 assert.deepEqual([0, 1, 24].map(waitAt), [3, 300 / 125, 300 / 21176])
 assert.deepEqual([0, 1, 25].map(n => at(n).autoGain), [1, 2, 26])
 assert.equal(at(5).gain, 1)
