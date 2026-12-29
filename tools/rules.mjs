@@ -214,6 +214,7 @@ run(wall, 60, () => 0)
 assert.equal(wall.started.filter(Boolean).length, 1)
 
 const loose = grid(2, { auto: 1 })
+loose.perm.spread = 0
 for (const i of [0, 4, 8]) {
   press(loose, i)
   run(loose, 0.4)
