@@ -1,5 +1,5 @@
 import './panel.css'
-import { buy, costOf, topOf, topped } from '../../core/rules/buy'
+import { buy, costOf, locked, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
@@ -9,12 +9,12 @@ const STEPS = 60
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
   const el = document.createElement('div'), box = tip(stage)
   el.className = 'rows'
-  const updates = offered(stage).map((u, k) => {
+  const updates = offered(stage).map(u => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'
     row.innerHTML = `<span class="name">${u.name}</span><span class="bar"></span><span class="level"></span>`
     const level = row.querySelector<HTMLElement>('.level')!
-    level.style.setProperty('--top', String(topOf(stage, u) ?? 0))
+    level.style.setProperty('--top', String(u.top ?? 0))
     el.append(row)
     row.onclick = () => {
       if (!buy(stage, u)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
@@ -31,14 +31,18 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
       box.show(u, row)
     }
     row.onmouseleave = row.onblur = box.hide
-    let later = k >= stage.seen
+    const place = () => stage.seen.indexOf(u.id)
+    let later = place() < 0
+    row.style.order = String(place())
     return () => {
-      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
-      if (later && k < stage.seen) {
+      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : locked(stage, u) ? 0 : Math.min(1, stage.hue / costOf(stage, u))
+      if (later && place() >= 0) {
         later = false
+        row.style.order = String(place())
         row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
       }
       row.classList.toggle('later', later)
+      if (later) row.style.order = '99'
       if (glow && !later) row.classList.toggle('new', !n && u === found(stage))
       row.setAttribute('aria-disabled', String(part < 1 || own))
       row.classList.toggle('own', own)

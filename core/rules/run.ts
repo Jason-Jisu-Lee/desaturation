@@ -18,10 +18,14 @@ function learn(s: Stage, i: number, hue: number) {
   return left || hue
 }
 
-export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double } = stats(s), n = 1, roll = Math.random, auto = false) {
+export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size } = stats(s), n = 1, roll = Math.random, auto = false) {
   let times = n > FEW ? n + Math.round(n * double) : n
   if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
-  let hue = Math.min(s.worth[i], Math.max(1, Math.round(gain * kept(s, i))) * times)
+  if (every < Infinity) {
+    times *= 1 + Math.floor((s.runs[i] + n) / every) * (size - 1) / n
+    s.runs[i] = (s.runs[i] + n) % every
+  }
+  let hue = Math.min(s.worth[i], Math.round(Math.max(1, Math.round(gain * kept(s, i))) * times))
   if (s.known < 2) hue = learn(s, i, hue)
   const was = s.worth[i], now = s.worth[i] -= hue
   s.hue += hue
@@ -84,7 +88,8 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     if (!n) continue
     s.ticks[i] %= 1
     catches(i, n)
-    hit(s, i, told, now, n, roll, true)
+    if (told) for (let k = 0; k < n && s.worth[i]; k++) hit(s, i, told, now, 1, roll, true)
+    else hit(s, i, told, now, n, roll, true)
   }
   for (const [to, from] of caught) if (idle(to) && s.worth[to]) start(s, to, from)
 }

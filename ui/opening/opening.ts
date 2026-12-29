@@ -121,6 +121,7 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
   const close = () => {
     cancelAnimationFrame(raf)
     removeEventListener('resize', size)
+    air.drop()
     el.remove()
   }
   el.onpointermove = e => mouse = [e.clientX / scale, e.clientY / scale]

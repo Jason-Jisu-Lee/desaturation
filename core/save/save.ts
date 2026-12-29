@@ -1,11 +1,11 @@
 import { newStage, type Stage } from '../rules/stage'
 
-const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started', 'far'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
+const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started', 'far', 'runs'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
 
 export const saved = (): Stage | null => {
   try {
     const old = JSON.parse(localStorage.getItem(KEY)!), fresh = newStage(old.w, old.h, old.first), s = { ...fresh, ...old, levels: { ...fresh.levels, ...old.levels }, perm: { ...fresh.perm, ...old.perm } }
-    return lists.every(k => s[k].length === s.w * s.h) && s.hue >= 0 ? s : null
+    return lists.every(k => s[k].length === s.w * s.h) && s.hue >= 0 && Array.isArray(s.seen) ? s : null
   } catch {
     return null
   }

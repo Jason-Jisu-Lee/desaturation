@@ -137,6 +137,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     empty?.drop()
     sky.drop()
     tiles.drop()
+    air.drop()
     el.remove()
   }
   el.addEventListener('webglcontextlost', e => e.preventDefault(), true)

@@ -11,6 +11,7 @@ export function laps(stage: Stage) {
     el,
     blink: (i: number, at: number, force = 1) => flash.add(i, at, force),
     count: count.add,
+    drop: count.drop,
     size(w: number, h: number, room: number[]) {
       el.width = w
       el.height = h

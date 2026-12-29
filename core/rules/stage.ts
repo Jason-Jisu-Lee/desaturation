@@ -21,10 +21,11 @@ export type Stage = Kept & {
   started: boolean[]
   from: number[]
   far: number[]
+  runs: number[]
   beat: number
   hue: number
   gone: number[]
-  seen: number
+  seen: Id[]
   levels: Record<Id, number>
 }
 
@@ -32,7 +33,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   reach: 0,
   pixels: 0,
   known: 0,
-  perm: { direct: 0, double: 0, limit: 0 },
+  perm: { direct: 0, double: 0 },
   board: 0,
   paid: false,
   w, h, first,
@@ -44,11 +45,12 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   started: first.map(() => false),
   from: first.map(() => -1),
   far: first.map(() => 0),
+  runs: first.map(() => 0),
   beat: 0,
   hue: 0,
   gone: [0, 0, 0],
-  seen: 1,
-  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0 },
+  seen: ['speed'],
+  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
@@ -57,7 +59,7 @@ export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.boa
 
 export function enter(s: Stage, board: number, { reach, pixels, known, perm }: Kept) {
   Object.assign(s, { board, reach, pixels, known, perm })
-  if (found(s)) s.seen = 2
+  if (found(s)) s.seen = ['speed', found(s)!.id]
   return s
 }
 
@@ -72,13 +74,16 @@ const effects: Record<Id, (level: number) => number> = {
   auto: n => n,
   spread: n => Math.min(100, n),
   sync: n => n,
+  buffer: n => n ? 21 - n : Infinity,
+  size: n => 2 + n,
 }
 
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
 
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
-  return { gain, lap, double, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? gain / lap * (1 + double) : 0 }
+  const every = effectOf(s, 'buffer'), size = effectOf(s, 'size'), boost = (1 + double) * (1 + (size - 1) / every)
+  return { gain, lap, double, every, size, boost, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? gain / lap * boost : 0 }
 }
 
 export const kept = (s: Stage, i: number) => KEPT[Math.min(s.far[i], KEPT.length - 1)]
