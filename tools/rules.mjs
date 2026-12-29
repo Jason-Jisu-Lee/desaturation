@@ -4,7 +4,7 @@ import { parts, upgrades } from '../data/upgrades.ts'
 import { buy, costOf, reveal, topOf, topped } from '../core/rules/buy.ts'
 import { hit, press, step } from '../core/rules/run.ts'
 import { full, install, onSale, priceOf } from '../core/rules/shop.ts'
-import { GATHER, black, enter, firstStage, found, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
+import { GATHER, black, enter, firstStage, found, kept, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
 import { short } from '../core/rules/short.ts'
 import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
 
@@ -158,7 +158,27 @@ assert.ok(stats(hand).beam && hand.on[5] && hand.from[5] === 4 && hand.worth[5] 
 run(hand, GATHER, () => 0)
 assert.equal(hand.worth[5], before)
 run(hand, 2, () => 0)
+assert.equal(hand.worth[5], before)
+run(hand, 0.55, () => 0)
 assert.equal(hand.worth[5], before - 1)
+const line = (levels, seconds) => {
+  const s = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0, limit: 0 } }), lost = [0, 0, 0, 0, 0], beats = []
+  Object.assign(s.levels, { auto: 1, hue: 9, ...levels })
+  s.started.fill(true)
+  s.far = [0, 1, 2, 3, 4]
+  for (let k = 0; k < seconds * 60; k++) step(s, 1 / 60, (i, hue) => (lost[i] += hue, beats.push([i, s.beat])), () => 1)
+  return { lost, beats }
+}
+for (const sync of [0, 1]) line({ sync }, 2000).lost.forEach((n, i) => assert.ok(Math.abs(n / (Math.round(10 * 0.8 ** i) * 1000 * 0.8 ** i) - 1) < 0.01, `${sync} ${i} ${n}`))
+assert.ok(line({ sync: 1 }, 100).beats.every(([, beat]) => beat < 0.01))
+const jump = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0, limit: 0 } })
+Object.assign(jump.levels, { auto: 1, spread: 1 })
+jump.worth[1] = 0
+press(jump, 0)
+run(jump, 2.1, () => 0)
+assert.deepEqual([jump.far[2], kept(jump, 2)], [2, 0.8 ** 2])
+press(jump, 2)
+assert.equal(jump.far[2], 0)
 assert.ok(!stats(grid(1, {}, true)).beam)
 run(sick, 60, () => 0)
 assert.equal(sick.started.filter(Boolean).length, 9)

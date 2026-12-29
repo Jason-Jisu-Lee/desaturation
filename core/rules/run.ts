@@ -1,5 +1,5 @@
 import { next } from './next.ts'
-import { GATHER, stats, type Stage } from './stage.ts'
+import { GATHER, kept, stats, type Stage } from './stage.ts'
 
 const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
 
@@ -21,7 +21,7 @@ function learn(s: Stage, i: number, hue: number) {
 export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double } = stats(s), n = 1, roll = Math.random, auto = false) {
   let times = n > FEW ? n + Math.round(n * double) : n
   if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
-  let hue = Math.min(s.worth[i], gain * times)
+  let hue = Math.min(s.worth[i], Math.max(1, Math.round(gain * kept(s, i))) * times)
   if (s.known < 2) hue = learn(s, i, hue)
   const was = s.worth[i], now = s.worth[i] -= hue
   s.hue += hue
@@ -39,6 +39,7 @@ function start(s: Stage, i: number, from: number) {
   const { auto, beam } = stats(s)
   if (!s.started[i]) align(s, i)
   s.started[i] = true
+  s.far[i] = from < 0 ? 0 : s.far[from] + Math.abs(i % s.w - from % s.w) + Math.abs(Math.floor(i / s.w) - Math.floor(from / s.w))
   if (from >= 0 && auto) return
   s.on[i] = true
   s.from[i] = from
@@ -58,7 +59,8 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     return
   }
   const now = stats(s), { lap, spread, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
-  if (sync) s.beat = (s.beat + dt / lap) % 1
+  const beat = s.beat + dt / lap
+  if (sync) s.beat = beat % 1
   const catches = (i: number, n: number) => {
     if (!spread || roll() >= 1 - (1 - spread) ** n) return
     const to = next(s, i, k => s.worth[k] > 0, idle, roll)
@@ -68,7 +70,7 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     if (s.on[i]) {
       const wait = GATHER - s.warm[i], t = dt - Math.max(0, wait), was = Math.floor(s.laps[i])
       if (wait > 0) s.warm[i] = Math.min(GATHER, s.warm[i] + dt)
-      if (t > 0) s.laps[i] += t / lap
+      if (t > 0) s.laps[i] += t / lap * kept(s, i)
       if (Math.floor(s.laps[i]) > was) {
         stop(s, i)
         catches(i, 1)
@@ -76,7 +78,8 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
       }
     }
     if (!auto || !s.started[i] || !s.worth[i]) continue
-    s.ticks[i] += dt / lap
+    s.ticks[i] += dt / lap * kept(s, i)
+    if (sync && beat < 1) continue
     const n = Math.floor(s.ticks[i])
     if (!n) continue
     s.ticks[i] %= 1

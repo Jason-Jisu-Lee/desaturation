@@ -4,6 +4,8 @@ import type { Box } from '../board/view'
 
 const LIFE = 0.7, STEPS = 8, INK = '#08090d', TINTS = ['#7cc8ff', '#fff']
 
+const middling = () => (Math.random() + Math.random() + Math.random()) / 3
+
 export function numbers(across: number) {
   const kinds = TINTS.map(tint => ({ tint, owed: new Map<number, number>(), shown: new Map<number, { at: number, text: string, u: number, v: number }>() }))
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,7 +31,7 @@ export function numbers(across: number) {
         for (const [i, s] of shown) if (now - s.at >= LIFE) shown.delete(i)
         for (const [i, hue] of owed) {
           if (auto && shown.has(i)) continue
-          shown.set(i, { at: now, text: '-' + short(hue), u: Math.random(), v: Math.random() })
+          shown.set(i, { at: now, text: '-' + short(hue), u: middling(), v: middling() })
           owed.delete(i)
         }
         g.fillStyle = tint

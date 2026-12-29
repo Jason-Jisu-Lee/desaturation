@@ -1,6 +1,6 @@
 import { newStage, type Stage } from '../rules/stage'
 
-const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
+const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started', 'far'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
 
 export const saved = (): Stage | null => {
   try {

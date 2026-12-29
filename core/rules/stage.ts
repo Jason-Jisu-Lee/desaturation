@@ -3,7 +3,7 @@ import { worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
-const LAP = 2, BASE = 1, DIRECT = 5
+const LAP = 2, BASE = 1, DIRECT = 5, KEPT = Array.from({ length: 500 }, (_, n) => 0.8 ** n)
 
 export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
 
@@ -20,6 +20,7 @@ export type Stage = Kept & {
   on: boolean[]
   started: boolean[]
   from: number[]
+  far: number[]
   beat: number
   hue: number
   gone: number[]
@@ -42,6 +43,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   on: first.map(() => false),
   started: first.map(() => false),
   from: first.map(() => -1),
+  far: first.map(() => 0),
   beat: 0,
   hue: 0,
   gone: [0, 0, 0],
@@ -78,6 +80,8 @@ export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
   return { gain, lap, double, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? gain / lap * (1 + double) : 0 }
 }
+
+export const kept = (s: Stage, i: number) => KEPT[Math.min(s.far[i], KEPT.length - 1)]
 
 export const black = (s: Stage) => !s.worth.some(w => w)
 
