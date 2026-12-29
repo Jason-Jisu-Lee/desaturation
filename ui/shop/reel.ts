@@ -1,7 +1,7 @@
 import { boards } from '../../core/boards/boards'
 import { left, right } from '../stage/icon'
 
-export function reel(reach: number, at: number, pick: (board: number) => void) {
+export function reel(reach: number, at: number, pick: (board: number) => void, shut: () => boolean) {
   const el = document.createElement('section'), row = document.createElement('div'), size = document.createElement('p')
   const end = () => document.documentElement.classList.contains('dev') ? boards.length - 1 : Math.min(reach, boards.length - 1)
   const arrow = (icon: string, name: string, by: number) => {
@@ -30,6 +30,7 @@ export function reel(reach: number, at: number, pick: (board: number) => void) {
     at = Math.min(at, end())
     row.replaceChildren(card(at - 1), card(at), card(at + 1))
     size.textContent = `${boards[at].w} × ${boards[at].h}`
+    el.classList.toggle('shut', shut())
     before.classList.toggle('none', at === 0)
     after.classList.toggle('none', at === end())
   }

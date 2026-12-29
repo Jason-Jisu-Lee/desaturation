@@ -15,7 +15,7 @@ export function tip(stage: Stage) {
     const { id, tip, unit = '', word } = on, { top } = on, own = topped(stage, on), level = stage.levels[id], cost = costOf(stage, on)
     const at = (more: number) => short(+effectOf(stage, id, more).toFixed(2)) + unit
     const value = word && Number.isFinite(effectOf(stage, id)) ? `<p class="value">${at(0)}${own ? '' : `${arrow}<b>${at(1)}</b>`} ${word}</p>` : ''
-    const now = stats(stage), lap = +now.lap.toPrecision(2), about = tip.replace('{gain}', short(now.gain)).replace('{lap}', `${lap} second${lap === 1 ? '' : 's'}`).replace('{every}', String(effectOf(stage, 'buffer', level ? 0 : 1))).replace('{times}', String(now.size))
+    const now = stats(stage), lap = +now.lap.toPrecision(2), about = tip.replace('{gain}', short(now.gain)).replace('{lap}', `${lap} second${lap === 1 ? '' : 's'}`).replace('{every}', String(effectOf(stage, 'buffer', level ? 0 : 1))).replace('{times}', String(now.size)).replace('{loss}', String(effectOf(stage, 'reach')))
     const text = `<p>${about}</p>${value}<p class="price"><span class="${!own && stage.hue >= cost ? 'can' : ''}">${own ? 'Max level' : `Cost: ${short(cost)} hue`}</span><span>Level ${level}${top ? '/' + top : ''}</span></p>`
     if (text !== was) el.innerHTML = was = text
   }
@@ -26,7 +26,8 @@ export function tip(stage: Stage) {
       on = u
       update()
       el.hidden = false
-      el.style.top = 2 * Math.round((row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2) / 2) + 'px'
+      const middle = row.parentElement!.offsetTop + row.offsetTop + (row.offsetHeight - el.offsetHeight) / 2
+      el.style.top = 2 * Math.round(Math.min(middle, el.parentElement!.offsetHeight - el.offsetHeight - 8) / 2) + 'px'
     },
     hide() {
       on = null

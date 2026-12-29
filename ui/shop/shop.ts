@@ -1,5 +1,6 @@
 import '../stage/stage.css'
 import './shop.css'
+import { must } from '../../core/rules/shop'
 import type { Stage } from '../../core/rules/stage'
 import type { Part } from '../../data/upgrades'
 import type { Look } from '../../data/colors'
@@ -8,7 +9,7 @@ import { fit } from '../frame/fit'
 import { fadeIn, fadeOut } from '../look/fade'
 import { paint } from '../look/paint'
 import { nav } from '../nav/nav'
-import { rack } from './part'
+import { pixels, rack } from './part'
 import { reel } from './reel'
 
 export type Doors = { menu: () => void, reset: () => void, play: (board: number) => void, buy: (part: Part) => boolean }
@@ -26,8 +27,15 @@ export function shop(look: Look, stage: Stage, { menu, reset, play, buy }: Doors
     el.remove()
     then()
   }
-  const grids = reel(stage.reach, stage.board, board => close(() => play(board))), shelf = rack(stage, buy, () => count())
-  const count = () => purse.textContent = `${stage.pixels} pixel${stage.pixels === 1 ? '' : 's'}`
+  const shut = () => must(stage) && !document.documentElement.classList.contains('dev')
+  const shelf = rack(stage, buy, () => {
+    const was = grids.el.classList.contains('shut')
+    count()
+    grids.draw()
+    if (was && !shut()) grids.el.animate([{ filter: 'brightness(3)' }, { filter: 'none' }], { duration: 400, easing: 'steps(6)' })
+  })
+  const grids = reel(stage.reach, stage.board, board => shut() ? shelf.nudge() : void close(() => play(board)), shut)
+  const count = () => purse.textContent = pixels(stage.pixels)
   const size = () => {
     const { w, h } = fit(el)
     sky.size(w, h, [w / 2, h / 2, 0, 0])

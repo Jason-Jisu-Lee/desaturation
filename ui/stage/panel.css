@@ -141,6 +141,28 @@
   height: 6px;
 }
 
+.many.rows {
+  container-type: size;
+  --gap: 24px;
+  --pad: 48px;
+}
+
+.low .many.rows {
+  --gap: 14px;
+  --pad: 26px;
+  gap: var(--gap);
+  padding-top: var(--pad);
+}
+
+.stage .many .row {
+  height: min(76px, round(down, (100cqh - var(--pad)) / var(--rows) - var(--gap), 2px));
+}
+
+.stage.low .many .row {
+  font-size: 28px;
+  height: min(50px, round(down, (100cqh - var(--pad)) / var(--rows) - var(--gap), 2px));
+}
+
 .low .endless .level {
   top: -14px;
   line-height: 24px;

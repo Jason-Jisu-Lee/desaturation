@@ -9,6 +9,8 @@ const STEPS = 60
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
   const el = document.createElement('div'), box = tip(stage)
   el.className = 'rows'
+  el.style.setProperty('--rows', String(offered(stage).length))
+  el.classList.toggle('many', offered(stage).length > 7)
   const updates = offered(stage).map(u => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'

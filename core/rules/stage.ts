@@ -3,7 +3,7 @@ import { worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
-const LAP = 2, BASE = 1, DIRECT = 5, KEPT = Array.from({ length: 500 }, (_, n) => 0.8 ** n)
+const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
 
 export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
 
@@ -33,7 +33,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   reach: 0,
   pixels: 0,
   known: 0,
-  perm: { direct: 0, double: 0 },
+  perm: { base: 0, spread: 0, direct: 0, double: 0 },
   board: 0,
   paid: false,
   w, h, first,
@@ -50,10 +50,10 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   hue: 0,
   gone: [0, 0, 0],
   seen: ['speed'],
-  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0 },
+  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0 },
 })
 
-export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
+export const firstStage = () => newStage(1, 1, [[255, 70, 40]])
 
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
@@ -69,24 +69,26 @@ export function offered(s: Stage) {
 }
 
 const effects: Record<Id, (level: number) => number> = {
-  hue: n => BASE * (1 + n),
+  hue: n => 1 + n,
   speed: n => Math.round(100 * 1.2 ** n),
   auto: n => n,
-  spread: n => Math.min(100, n),
+  spread: n => Math.min(100, 1 + n),
   sync: n => n,
   buffer: n => n ? 21 - n : Infinity,
   size: n => 2 + n,
+  reach: n => LOSS - n,
+  count: n => 1 + n,
 }
 
-export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
+export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more) * (id === 'hue' ? 1 + s.perm.base : 1)
 
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
   const every = effectOf(s, 'buffer'), size = effectOf(s, 'size'), boost = (1 + double) * (1 + (size - 1) / every)
-  return { gain, lap, double, every, size, boost, auto, beam: !s.perm.direct, spread: effectOf(s, 'spread') / 100, sync: s.levels.sync > 0, rate: auto ? gain / lap * boost : 0 }
+  return { gain, lap, double, every, size, boost, auto, beam: !s.perm.direct, spread: s.perm.spread ? effectOf(s, 'spread') / 100 : 0, count: effectOf(s, 'count'), sync: s.levels.sync > 0, rate: auto ? gain / lap * boost : 0 }
 }
 
-export const kept = (s: Stage, i: number) => KEPT[Math.min(s.far[i], KEPT.length - 1)]
+export const kept = (s: Stage, i: number) => KEPT[s.levels.reach][Math.min(s.far[i], 499)]
 
 export const black = (s: Stage) => !s.worth.some(w => w)
 
@@ -97,7 +99,7 @@ export const untouched = (s: Stage) => !s.hue && !s.started.some(Boolean)
 export function settle(s: Stage) {
   if (s.paid || !black(s)) return
   s.paid = true
-  s.pixels += s.worth.length
+  s.pixels += s.worth.length * PAY
   s.reach = Math.max(s.reach, s.board + 1)
   s.known = 2
 }

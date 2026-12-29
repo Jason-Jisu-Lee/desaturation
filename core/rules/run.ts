@@ -63,13 +63,17 @@ export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
     for (let k = 0; k < parts; k++) step(s, dt / parts, told, roll)
     return
   }
-  const now = stats(s), { lap, spread, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
+  const now = stats(s), { lap, spread, count, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
   const beat = s.beat + dt / lap
   if (sync) s.beat = beat % 1
   const catches = (i: number, n: number) => {
     if (!spread || roll() >= 1 - (1 - spread) ** n) return
-    const to = next(s, i, k => s.worth[k] > 0, idle, roll)
-    if (to >= 0) caught.push([to, i])
+    for (let k = 0, took: number[] = []; k < count; k++) {
+      const to = next(s, i, j => s.worth[j] > 0, j => idle(j) && !took.includes(j), roll)
+      if (to < 0) return
+      took.push(to)
+      caught.push([to, i])
+    }
   }
   for (let i = 0; i < s.worth.length; i++) {
     if (s.on[i]) {

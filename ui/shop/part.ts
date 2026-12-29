@@ -1,11 +1,13 @@
 import '../stage/tip.css'
+import { arrow } from '../stage/icon'
+import { short } from '../../core/rules/short'
 import { parts, type Part } from '../../data/upgrades'
 import { full, onSale, priceOf } from '../../core/rules/shop'
 import type { Stage } from '../../core/rules/stage'
 
 const SLOTS = 15
 
-const pixels = (n: number) => `${n} pixel${n === 1 ? '' : 's'}`
+export const pixels = (n: number) => `${short(n)} pixel${n === 1 ? '' : 's'}`
 
 export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => void) {
   const el = document.createElement('section'), tip = document.createElement('div')
@@ -13,8 +15,9 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
     const b = document.createElement('button')
     const show = () => {
       if (!onSale(stage).includes(p)) return
-      const own = full(stage, p), can = !own && stage.pixels >= priceOf(stage, p), level = p.top > 1 ? `<span>Level ${stage.perm[p.id]}/${p.top}</span>` : ''
-      tip.innerHTML = `<p>${p.tip}</p><p class="price"><span class="${can ? 'can' : ''}">${own ? 'Installed' : `Cost: ${pixels(priceOf(stage, p))}`}</span>${level}</p>`
+      const own = full(stage, p), can = !own && stage.pixels >= priceOf(stage, p), n = stage.perm[p.id], level = p.top === 1 ? '' : `<span>Level ${n}${p.top ? '/' + p.top : ''}</span>`
+      const value = p.id === 'base' ? `<p class="value">${n + 1}${arrow}<b>${n + 2}</b> hue</p>` : ''
+      tip.innerHTML = `<p>${p.tip}</p>${value}<p class="price"><span class="${can ? 'can' : ''}">${own ? 'Installed' : `Cost: ${pixels(priceOf(stage, p))}`}</span>${level}</p>`
       tip.hidden = false
       tip.style.right = 'auto'
       tip.style.left = b.offsetLeft + b.offsetWidth + 20 + 'px'
@@ -43,5 +46,9 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
   el.prepend(...draw())
   tip.className = 'tip'
   tip.hidden = true
-  return { el, tip }
+  return {
+    el,
+    tip,
+    nudge: () => el.querySelectorAll('.can').forEach(b => b.animate([{ filter: 'brightness(2.5)', translate: '0 -8px' }, { filter: 'none', translate: '0' }], { duration: 320, easing: 'steps(5)' })),
+  }
 }

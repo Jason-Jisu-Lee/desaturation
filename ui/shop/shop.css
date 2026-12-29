@@ -53,6 +53,10 @@
   visibility: hidden;
 }
 
+.shop .shut .grid {
+  opacity: 0.3;
+}
+
 .grid img {
   image-rendering: pixelated;
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--edge);

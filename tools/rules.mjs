@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { parts, upgrades } from '../data/upgrades.ts'
 import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
 import { hit, press, step } from '../core/rules/run.ts'
-import { full, install, onSale, priceOf } from '../core/rules/shop.ts'
+import { full, install, must, onSale, priceOf } from '../core/rules/shop.ts'
 import { GATHER, black, enter, firstStage, found, kept, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
 import { short } from '../core/rules/short.ts'
 import { colorOf, fromRgb, toRgb, worthOf } from '../core/rules/worth.ts'
@@ -40,11 +40,12 @@ assert.equal(run(click, 30).length, 1)
 assert.equal(click.worth[0], before - 4)
 
 for (const u of upgrades) {
-  const s = rich(one([245, 84, 63])), cost = costOf(s, u)
-  const was = stats(s)
+  const s = rich(one([245, 84, 63])), cost = costOf(s, u), look = () => [stats(s), kept(s, 0)]
+  s.perm.spread = s.far[0] = 1
+  const was = look()
   assert.ok(buy(s, u))
   assert.equal(s.hue, 1e15 - cost)
-  assert.notDeepEqual(stats(s), was, u.name + ' does nothing')
+  assert.notDeepEqual(look(), was, u.name + ' does nothing')
   assert.ok(u.top === 1 || costOf(s, u) > cost)
   while (u.top && !topped(s, u)) assert.ok(rich(s) && buy(s, u))
   if (u.top) assert.ok(!buy(s, u))
@@ -57,7 +58,7 @@ const lapAt = level => {
 }
 assert.deepEqual([0, 1, 2, 10].map(lapAt), [2, 200 / 120, 200 / 144, 200 / 619])
 const growth = name => costOf(Object.assign(one([1, 1, 1]), { levels: { [name]: 1 } }), { ...id(name), cost: 1000 }) / 1000
-assert.deepEqual(['speed', 'hue', 'buffer', 'size'].map(growth), [1.8, 2.1, 2.25, 2.5])
+assert.deepEqual(['speed', 'hue', 'buffer', 'size'].map(growth), [1.8, 2.1, 2.25, 2.35])
 assert.ok(!id('hue').top && !id('speed').top)
 const buffered = (buffer, size, direct = 0) => {
   const s = one([245, 84, 63]), hues = []
@@ -106,17 +107,23 @@ assert.equal(first.pixels, 0)
 first.worth[0] = 0
 settle(first)
 settle(first)
-assert.ok(black(first) && first.pixels === 1 && first.reach === 1 && !tutorial(first))
-assert.deepEqual(onSale(first), [parts[0]])
-assert.ok(!install(first, parts[1]) && install(first, parts[0]) && !install(first, parts[0]))
-assert.equal(first.pixels, 0)
+assert.ok(black(first) && first.pixels === 2 && first.reach === 1 && !tutorial(first))
+const [base, spread, direct, double] = parts
+assert.deepEqual(onSale(first), [base, spread])
+assert.ok(must(first) && !install(first, direct) && install(first, base) && !install(first, base) && must(first) && install(first, spread) && !install(first, spread))
+assert.ok(!must(first) && first.pixels === 0 && stats(first).gain === 2 * (1 + first.levels.hue))
+assert.deepEqual(onSale(first), [base, spread, direct])
+first.pixels = 1
+assert.ok(!install(first, double) && install(first, direct) && !install(first, direct))
+assert.deepEqual(onSale(first), parts)
+assert.deepEqual([0, 1, 2, 3, 4].map(n => priceOf({ perm: { base: n } }, base)), [1, 2, 5, 11, 23])
 first.pixels = 1e9
-while (!full(first, parts[1])) {
-  const cost = priceOf(first, parts[1]), had = first.pixels
-  assert.ok(install(first, parts[1]))
+while (!full(first, double)) {
+  const cost = priceOf(first, double), had = first.pixels
+  assert.ok(install(first, double))
   assert.equal(first.pixels, had - cost)
 }
-assert.ok(!install(first, parts[1]))
+assert.ok(!install(first, double))
 assert.equal(stats(first).double, 0.5)
 const student = firstStage(), seen = []
 student.levels.auto = 1
@@ -127,7 +134,7 @@ for (let k = 0; k < 4e4 && student.known < 2; k++) {
   step(student, 1 / 60)
   if (student.known > was) seen.push(colorOf(student.worth[0]))
 }
-assert.deepEqual(seen, [[0, 84, 63], [0, 0, 63]])
+assert.deepEqual(seen, [[0, 70, 40], [0, 0, 40]])
 
 const sum = (levels, double, seconds) => {
   const s = one([245, 84, 63])
@@ -142,12 +149,12 @@ assert.ok(Math.abs(sum({ speed: 30 }, 10, 10) / 15 * lapAt(30) - 1) < 0.08)
 assert.ok(Math.abs(sum({ speed: 45 }, 10, 5) / 7.5 * lapAt(45) - 1) < 0.03)
 
 const grid = (board, levels = {}, direct = false) => {
-  const s = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), board, { reach: board, pixels: 0, known: 2, perm: { direct: +direct, double: 0 } })
+  const s = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), board, { reach: board, pixels: 0, known: 2, perm: { direct: +direct, double: 0, base: 0, spread: 1 } })
   Object.assign(s.levels, levels)
   return s
 }
-assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto', 'buffer', 'size'])
-assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'buffer', 'size', 'spread'])
+assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto', 'buffer', 'size', 'reach', 'count'])
+assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'buffer', 'size', 'spread', 'reach', 'count'])
 assert.deepEqual([1, 2, 3].map(n => found(grid(n))?.id), ['spread', 'sync', undefined])
 assert.deepEqual([1, 2, 3].map(n => grid(n).seen.length), [2, 2, 1])
 assert.equal(Math.round(stats(grid(1)).lap / stats(grid(1, {}, true)).lap), 5)
@@ -156,6 +163,7 @@ const third = grid(2, { speed: 2 }, true)
 assert.ok(reveal(rich(third)).length === 1 && third.seen.length === 3 && !reveal(third).length)
 
 const alone = grid(1, { auto: 1 })
+alone.perm.spread = 0
 press(alone, 4)
 run(alone, 30, () => 0)
 assert.equal(alone.started.filter(Boolean).length, 1)
@@ -174,7 +182,7 @@ assert.equal(hand.worth[5], before)
 run(hand, 0.55, () => 0)
 assert.equal(hand.worth[5], before - 1)
 const line = (levels, seconds) => {
-  const s = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0 } }), lost = [0, 0, 0, 0, 0], beats = []
+  const s = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0, base: 0, spread: 1 } }), lost = [0, 0, 0, 0, 0], beats = []
   Object.assign(s.levels, { auto: 1, hue: 9, ...levels })
   s.started.fill(true)
   s.far = [0, 1, 2, 3, 4]
@@ -183,7 +191,7 @@ const line = (levels, seconds) => {
 }
 for (const sync of [0, 1]) line({ sync }, 2000).lost.forEach((n, i) => assert.ok(Math.abs(n / (Math.round(10 * 0.8 ** i) * 1000 * 0.8 ** i) - 1) < 0.01, `${sync} ${i} ${n}`))
 assert.ok(line({ sync: 1 }, 100).beats.every(([, beat]) => beat < 0.01))
-const jump = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0 } })
+const jump = enter(newStage(5, 1, Array(5).fill([245, 84, 63])), 1, { reach: 1, pixels: 0, known: 2, perm: { direct: 0, double: 0, base: 0, spread: 1 } })
 Object.assign(jump.levels, { auto: 1, spread: 1 })
 jump.worth[1] = 0
 press(jump, 0)
@@ -194,6 +202,11 @@ assert.equal(jump.far[2], 0)
 assert.ok(!stats(grid(1, {}, true)).beam)
 run(sick, 60, () => 0)
 assert.equal(sick.started.filter(Boolean).length, 9)
+const wide = grid(1, { auto: 1, spread: 1, count: 2, reach: 10 })
+press(wide, 4)
+run(wide, 2.1, () => 0)
+assert.deepEqual([1, 3, 5, 7].map(i => wide.started[i]), [false, true, true, true])
+assert.ok(Math.abs(kept(wide, 5) - 0.9) < 1e-9)
 const wall = grid(1, { auto: 1, spread: 1 })
 for (const i of [1, 3, 5, 7]) wall.worth[i] = 0
 press(wall, 4)

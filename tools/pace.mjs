@@ -8,15 +8,15 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} } = {}) {
   const total = s.worth.reduce((a, b) => a + b), bought = [], idle = s.worth.map(() => 0)
   const income = () => {
-    const { gain, lap, rate, spread, boost } = stats(s)
-    return (gain * boost * Math.min(clicks, s.worth.length / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * 3)
+    const { gain, lap, rate, spread, count, boost } = stats(s)
+    return (gain * boost * Math.min(clicks, s.worth.length / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * count * 3)
   }
   const value = u => {
     const now = income()
     s.levels[u.id]++
     const then = income()
     s.levels[u.id]--
-    return u.id === 'sync' ? 0.05 : u.id === 'auto' ? 9 : then / now - 1 + (offered(s).some(o => o.after?.[0] === u.id && s.levels[u.id] < o.after[1] && !s.seen.includes(o.id)) ? 1 : 0)
+    return u.id === 'sync' ? 0.05 : u.id === 'reach' ? 0.1 : u.id === 'auto' ? 9 : then / now - 1 + (offered(s).some(o => o.after?.[0] === u.id && s.levels[u.id] < o.after[1] && !s.seen.includes(o.id)) ? 1 : 0)
   }
   const tell = (t, text) => say(clock(t).padStart(6), text.padEnd(20), `${Math.round(income())} a second`.padEnd(18), `${(100 - s.worth.reduce((a, b) => a + b) / total * 100).toFixed(1)}% removed`)
   let t = 0, wait = 0, gap = 0, hand = 0, reach = 1
