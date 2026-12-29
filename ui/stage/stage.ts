@@ -1,7 +1,7 @@
 import './stage.css'
 import type { Look } from '../../data/colors'
 import { save } from '../../core/save/save'
-import { press, reveal, stats, step, type Stage } from '../../core/rules/stage'
+import { black, press, reveal, stats, step, tutorial, type Stage } from '../../core/rules/stage'
 import { back } from '../back/back'
 import { board } from '../board/board'
 import type { Box } from '../board/view'
@@ -9,8 +9,8 @@ import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { fadeIn, fadeOut } from '../look/fade'
 import { paint } from '../look/paint'
+import { nav, type Exits } from '../nav/nav'
 import { place } from '../place/place'
-import { cross } from './icon'
 import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
@@ -18,22 +18,29 @@ import { arrive } from './arrive'
 import { GOAL, SIDE, TOP } from './room'
 import { total } from './total'
 
-const SAVE = 5, AWAY = 0.5
+const SAVE = 5, AWAY = 0.5, REST = 1.2
 
-export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () => void, from?: number[]) {
-  const el = document.createElement('main'), hue = total(), corner = document.createElement('div'), field = document.createElement('div')
+export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exits, from?: number[]) {
+  const el = document.createElement('main'), hue = total(), field = document.createElement('div')
   const sky = back(look), tiles = board(stage, look), air = laps(look, stage, tiles.eye.few), clock = () => performance.now() / 1000
   const side = panel(stage, () => {
     show()
     save(stage, air.flying())
   })
-  const read = readout(stage)
+  const read = readout(stage), first = tutorial(stage)
+  const go = (then: () => void) => {
+    if (el.inert) return
+    fadeOut(el).then(() => {
+      close()
+      then()
+    })
+  }
+  const corner = nav(() => go(exits.menu), () => go(exits.reset), () => go(exits.shop))
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
-  let box: Box, scale = 1, was = clock(), kept = was, raf = 0
+  let box: Box, scale = 1, was = clock(), kept = was, done = Infinity, raf = 0
   el.className = 'stage'
-  corner.className = 'corner'
+  el.classList.toggle('first', first)
   field.className = 'field'
-  corner.innerHTML = `<button class="leave" aria-label="Back">${cross}</button>`
   paint(el, look)
   field.append(tiles.el)
   el.append(sky.el, hue.el, corner, field, side.el, air.el, side.tip, read.el, hue.label)
@@ -100,6 +107,8 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
       stage.hue += paid
       show()
     }
+    if (first && done === Infinity && black(stage) && !air.flying()) done = now + REST
+    if (now > done) go(exits.shop)
     if (now - kept > SAVE) {
       kept = now
       save(stage, air.flying())
@@ -124,15 +133,11 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, leave: () 
     tiles.drop()
     el.remove()
   }
-  corner.querySelector('button')!.onclick = () => fadeOut(el).then(() => {
-    close()
-    leave()
-  })
   el.addEventListener('webglcontextlost', e => e.preventDefault(), true)
   el.addEventListener('webglcontextrestored', () => {
     if (!el.isConnected) return
     close()
-    stageScreen(stage, look, false, leave)
+    stageScreen(stage, look, false, exits)
   }, true)
   addEventListener('pagehide', keep)
   addEventListener('hue', give)

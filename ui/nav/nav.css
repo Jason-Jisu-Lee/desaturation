@@ -1,0 +1,81 @@
+.corner {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  grid-area: 1 / 2;
+  place-self: center end;
+  padding-right: 16px;
+}
+
+.corner button,
+.options .leave {
+  width: 48px;
+  height: 48px;
+  color: var(--dim);
+}
+
+.corner svg,
+.options .leave svg {
+  display: block;
+  width: 30px;
+  margin: auto;
+  fill: currentColor;
+  fill-rule: nonzero;
+}
+
+.corner .leave svg,
+.options .leave svg {
+  width: 28px;
+}
+
+.corner button:is(:hover, :focus-visible),
+.options .leave:is(:hover, :focus-visible) {
+  outline: 0;
+  color: var(--accent);
+}
+
+:root:not(.dev) .stage.first .corner .leave {
+  display: none;
+}
+
+.options {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 60%);
+}
+
+.options > div {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 16px 16px 48px;
+  background: var(--bg);
+  box-shadow: 0 0 0 4px var(--line);
+}
+
+.options .leave {
+  justify-self: end;
+}
+
+.options .choice {
+  width: 320px;
+  height: 76px;
+  margin: 0 32px;
+  box-shadow: 0 0 0 4px var(--line);
+  outline: 0;
+}
+
+.options .choice:is(:hover, :focus-visible) {
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--text);
+  color: var(--bg);
+}
+
+.options .choice.sure {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent);
+  color: var(--bg);
+}

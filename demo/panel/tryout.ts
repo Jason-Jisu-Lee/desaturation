@@ -22,14 +22,15 @@ export async function tryout() {
       Object.assign(s, { hue: 500, seen: 6, levels: { hue: 20, beam: 1, spread: big ? 20 : 4, speed: big ? 30 : 0, twice: 2, auto: 1 } })
       press(s, (all.length - 1) / 2 + (side % 2 ? 0 : side / 2) | 0)
     }
-    close = stageScreen(s, look, true, start)
+    close = stageScreen(s, look, true, exits)
   }
+  const exits = { shop: start, menu: start, reset: start }
   await fonts
   addEventListener('message', ({ data: { tiles, opening: lights, again } }) => {
     side = again === 'opening' ? 1 : tiles
     if (again !== 'opening' || !lights) return start()
     close()
-    close = opening(look, (stage, from) => close = stageScreen(stage, look, false, start, from))
+    close = opening(look, (stage, from) => close = stageScreen(stage, look, false, exits, from))
   })
   parent.postMessage('ready', '*')
 }

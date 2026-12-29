@@ -11,6 +11,12 @@ export const saved = (): Stage | null => {
   }
 }
 
+export const wipe = () => {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {}
+}
+
 export const save = (s: Stage, flying: number) => {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...s, from: undefined, laps: trim(s.laps), left: trim(s.left), warm: trim(s.warm), hue: Math.min(s.hue + flying, 1e18) }))

@@ -19,8 +19,7 @@ export function reel(reach: number, at: number, pick: (board: number) => void) {
   const card = (n: number) => {
     const b = document.createElement('button')
     b.className = n === at ? 'grid' : 'grid side'
-    if (n < 0 || n >= boards.length) return Object.assign(b, { disabled: true })
-    if (n > end()) return Object.assign(b, { disabled: true, className: 'grid side locked', innerHTML: '<span>?</span>' })
+    if (n < 0 || n > end()) return Object.assign(b, { disabled: true })
     const { w, h, src } = boards[n], long = Math.max(w, h)
     b.innerHTML = `<img src="${src}" alt="${w} × ${h}" draggable="false" style="width:${w / long * 100}%;height:${h / long * 100}%">`
     b.onclick = () => n === at ? pick(n) : move(n - at)

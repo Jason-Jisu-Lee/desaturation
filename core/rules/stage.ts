@@ -64,6 +64,8 @@ export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * u.growth ** 
 
 export const black = (s: Stage) => !s.worth.some(w => w)
 
+export const tutorial = (s: Stage) => s.worth.length === 1 && !s.reach
+
 export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
 
 export const running = (s: Stage, i: number) => s.worth[i] > 0 && s.started[i] && (s.levels.auto > 0 || s.left[i] > 0)

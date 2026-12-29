@@ -67,37 +67,7 @@
   visibility: hidden;
 }
 
-.stage.arriving .corner {
-  opacity: 0;
-}
-
-.corner {
-  z-index: 1;
-  grid-area: 1 / 2;
-  place-self: center end;
-  padding-right: 24px;
-}
-
-.leave {
-  width: 48px;
-  height: 48px;
-  color: var(--dim);
-}
-
-.leave svg {
-  display: block;
-  width: 28px;
-  margin: auto;
-  fill: currentColor;
-  fill-rule: nonzero;
-}
-
-.leave:is(:hover, :focus-visible) {
-  outline: 0;
-  color: var(--accent);
-}
-
-.field {
+.stage.arriving .field {
   position: relative;
   grid-area: 2 / 1;
   overflow: hidden;
