@@ -16,6 +16,7 @@ import { place } from '../place/place'
 import { discovered, learned } from './found'
 import { input } from './input'
 import { panel } from './panel'
+import { rates } from './rates'
 import { readout } from './readout'
 import { arrive } from './arrive'
 import { SIDE, TOP } from './room'
@@ -31,7 +32,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     show()
     save(stage)
   })
-  const read = readout(stage), first = tutorial(stage)
+  const read = readout(stage), first = tutorial(stage), speeds = rates(stage)
   const go = (then: () => void) => {
     if (el.inert) return
     fadeOut(el).then(() => {
@@ -47,7 +48,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   field.className = 'field'
   paint(el, look)
   field.append(tiles.el)
-  el.append(sky.el, hue.el, corner, field, side.el, air.el, side.tip, read.el, hue.label)
+  el.append(sky.el, hue.el, corner, field, side.el, air.el, side.tip, read.el, speeds.el, hue.label)
   if (empty) {
     field.after(empty.el)
     el.classList.add('placing')
@@ -101,6 +102,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
       return raf = requestAnimationFrame(frame)
     }
     step(stage, dt, dt > AWAY ? undefined : flash)
+    speeds.update(dt)
     sky.draw(now)
     tiles.draw(now)
     follow()

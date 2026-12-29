@@ -46,11 +46,11 @@
   pointer-events: none;
 }
 
-.stage :is(.hue, .corner, .rows) {
+.stage :is(.hue, .rates, .corner, .rows) {
   transition: opacity 0.4s;
 }
 
-.stage.placing :is(.hue, .corner, .rows) {
+.stage.placing :is(.hue, .rates, .corner, .rows) {
   opacity: 0;
   pointer-events: none;
 }

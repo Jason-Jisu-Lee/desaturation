@@ -1,7 +1,7 @@
 import { next } from './next.ts'
 import { GATHER, stats, type Stage } from './stage.ts'
 
-const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8
+const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
 
 export type Hit = (i: number, hue: number, auto: boolean) => void
 
@@ -23,8 +23,9 @@ export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, autoGain,
   if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
   let hue = Math.min(s.worth[i], (auto ? autoGain : gain) * times)
   if (s.known < 2) hue = learn(s, i, hue)
-  s.worth[i] -= hue
+  const was = s.worth[i], now = s.worth[i] -= hue
   s.hue += hue
+  for (const [k, size] of SIZES.entries()) s.gone[k] += Math.floor(was / size) - Math.floor(now / size)
   if (!s.worth[i]) stop(s, i)
   told(i, hue, auto)
 }

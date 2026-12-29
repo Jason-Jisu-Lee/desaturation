@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parts, upgrades } from '../data/upgrades.ts'
 import { buy, costOf, reveal, topOf, topped } from '../core/rules/buy.ts'
-import { press, step } from '../core/rules/run.ts'
+import { hit, press, step } from '../core/rules/run.ts'
 import { full, install, onSale, priceOf } from '../core/rules/shop.ts'
 import { GATHER, black, enter, firstStage, found, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
 import { short } from '../core/rules/short.ts'
@@ -188,6 +188,11 @@ last.levels.auto = 1
 last.levels.hue = 0
 press(last, 0)
 assert.equal(last.worth[0], 0)
+const lots = one([245, 84, 63])
+hit(lots, 0, undefined, { gain: 256 * 101 * 2 + 256 * 3 + 5, double: 0 })
+assert.deepEqual(lots.gone, [256 * 101 * 2 + 256 * 3 + 5, 205, 2])
+hit(lots, 0, undefined, { gain: 1e9, double: 0 })
+assert.deepEqual([lots.gone, lots.worth[0]], [[before, 63 * 101 + 84, 63], 0])
 assert.equal(last.hue, 1)
 assert.ok(!last.on[0] && !press(last, 0))
 

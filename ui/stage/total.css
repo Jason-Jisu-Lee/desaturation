@@ -28,6 +28,7 @@
 }
 
 .about {
+  z-index: 2;
   position: absolute;
   top: 88px;
   left: 24px;

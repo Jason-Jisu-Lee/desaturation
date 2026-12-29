@@ -22,6 +22,7 @@ export type Stage = Kept & {
   from: number[]
   beat: number
   hue: number
+  gone: number[]
   seen: number
   levels: Record<Id, number>
 }
@@ -43,6 +44,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   from: first.map(() => -1),
   beat: 0,
   hue: 0,
+  gone: [0, 0, 0],
   seen: 1,
   levels: { hue: 0, speed: 0, auto: 0, autoSpeed: 0, autoHue: 0, spread: 0, sync: 0 },
 })

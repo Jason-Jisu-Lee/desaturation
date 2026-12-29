@@ -1,0 +1,11 @@
+.rates {
+  position: absolute;
+  z-index: 1;
+  top: 84px;
+  left: 24px;
+  color: var(--dim);
+  font-size: 28px;
+  line-height: 32px;
+  text-shadow: 2px 0 var(--bg), -2px 0 var(--bg), 0 2px var(--bg), 0 -2px var(--bg);
+  pointer-events: none;
+}
