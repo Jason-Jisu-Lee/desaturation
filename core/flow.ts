@@ -1,6 +1,7 @@
 import { looks } from '../data/colors'
 import { load } from './boards/boards'
-import { accelerate, black, firstStage, settle, tutorial, untouched, type Stage } from './rules/stage'
+import { black, firstStage, settle, tutorial, untouched, type Stage } from './rules/stage'
+import { install } from './rules/shop'
 import { save, saved, wipe } from './save/save'
 import { frame } from '../ui/frame/frame'
 import { snap } from '../ui/frame/snap'
@@ -46,8 +47,8 @@ export async function begin() {
       menu: title,
       reset,
       play: async board => play(stage.board === board && !black(stage) ? stage : await load(board, stage)),
-      buy() {
-        const bought = accelerate(stage)
+      buy(part) {
+        const bought = install(stage, part)
         save(stage)
         return bought
       },

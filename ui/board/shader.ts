@@ -5,7 +5,7 @@ uniform sampler2D uPic, uState, uStamp;
 uniform ivec2 uOrigin, uSize;
 uniform int uCell, uH, uRing, uBlock, uBlocks, uCap;
 uniform vec3 uInk[5];
-uniform float uBeam;
+uniform float uBeam, uTail;
 out vec4 o;
 void main() {
   ivec2 f = ivec2(int(gl_FragCoord.x), uH - 1 - int(gl_FragCoord.y)) - uOrigin;
@@ -26,7 +26,7 @@ void main() {
   if (uBeam == 0. || s.a == 0 || uRing == 0 || kind == 0 || kind == 3) return;
   float at = turned * float(uRing);
   int d = int(mod(floor(at) - float(s.b + 256 * (s.a - 1)) + float(uRing), float(uRing))), size = uBlock;
-  int full = size * uBlocks, tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));
+  int full = max(size * uBlocks, int(float(uRing) * uTail)), tail = kind == 4 ? (part < .5 ? 0 : size) : kind == 5 ? size : max(size, int(float(full) * part));
   if (d >= uRing - uCap) o.rgb = mix(o.rgb, uInk[0], uBeam);
   if (d >= tail) return;
   float k = floor(float(max(0, d - size)) / float(max(1, full - size)) * 24.) / 24., power = max(face.r, max(face.g, face.b));

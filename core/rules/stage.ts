@@ -1,11 +1,11 @@
-import { hardware, upgrades, type Id } from '../../data/upgrades.ts'
+import { upgrades, type Id, type PartId } from '../../data/upgrades.ts'
 import { worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6, GROW = 0.3
 
-const LAP = 1.5, BASE = 10, DIRECT = 5
+const LAP = 2, BASE = 10, DIRECT = 5
 
-export type Kept = { reach: number, pixels: number, direct: boolean }
+export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
 
 export type Stage = Kept & {
   board: number
@@ -28,7 +28,8 @@ export type Stage = Kept & {
 export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   reach: 0,
   pixels: 0,
-  direct: false,
+  known: 0,
+  perm: { direct: 0, double: 0 },
   board: 0,
   paid: false,
   w, h, first,
@@ -44,24 +45,24 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0 },
 })
 
-export const firstStage = () => newStage(1, 1, [[255, 84, 20]])
+export const firstStage = () => newStage(1, 1, [[255, 84, 63]])
 
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
-export function enter(s: Stage, board: number, { reach, pixels, direct }: Kept) {
-  Object.assign(s, { board, reach, pixels, direct })
+export function enter(s: Stage, board: number, { reach, pixels, known, perm }: Kept) {
+  Object.assign(s, { board, reach, pixels, known, perm })
   if (found(s)) s.seen = 2
   return s
 }
 
 export function offered(s: Stage) {
-  const list = upgrades.filter(u => u.from <= s.board && !(s.direct && u.id === 'speed')), fresh = found(s)
+  const list = upgrades.filter(u => u.from <= s.board), fresh = found(s)
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 
 const effects: Record<Id, (level: number) => number> = {
   hue: n => BASE * (1 + n),
-  speed: n => 100 + n * 10,
+  speed: n => 100 + n * 50,
   auto: n => n,
   spread: n => Math.min(100, n),
   sync: n => n,
@@ -70,8 +71,8 @@ const effects: Record<Id, (level: number) => number> = {
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more)
 
 export function stats(s: Stage) {
-  const gain = effectOf(s, 'hue'), lap = LAP / (s.direct ? DIRECT : effectOf(s, 'speed') / 100)
-  return { gain, lap, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap }
+  const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05
+  return { gain, lap, double, spread: effectOf(s, 'spread') / 100, auto: s.levels.auto > 0, sync: s.levels.sync > 0, rate: gain / lap * (1 + double) }
 }
 
 export const black = (s: Stage) => !s.worth.some(w => w)
@@ -85,10 +86,5 @@ export function settle(s: Stage) {
   s.paid = true
   s.pixels += s.worth.length
   s.reach = Math.max(s.reach, s.board + 1)
-}
-
-export function accelerate(s: Stage) {
-  if (s.direct || s.pixels < hardware.cost) return false
-  s.pixels -= hardware.cost
-  return s.direct = true
+  s.known = 2
 }

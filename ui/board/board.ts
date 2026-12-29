@@ -7,7 +7,7 @@ import { shader } from './shader'
 import { socket, tinted, type Stamp } from './socket'
 import { view } from './view'
 
-const SHUT = 0.25, FADE = 0.2
+const SHUT = 0.25, FADE = 0.2, FAST = 0.25, BLUR = 0.12
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -55,7 +55,7 @@ export function board(stage: Stage, look: Look) {
       was = now
       if (box.cell !== cell) cut()
       for (let i = 0; i < n; i++) {
-        const turn = still ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], beamed = !stage.direct, held = beamed && gathering(stage, i), runs = beamed && !held && stage.on[i]
+        const turn = still ? 0 : Math.floor((power.lap < FAST ? now / FAST : stage.laps[i]) % 1 * 65536), warm = stage.warm[i], beamed = !stage.perm.direct, held = beamed && gathering(stage, i), runs = beamed && !held && stage.on[i]
         if (runs) ran[i] = now
         const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : now - ran[i] < SHUT ? 2 : 0
         const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)
@@ -73,6 +73,7 @@ export function board(stage: Stage, look: Look) {
       put(1, stage.w, stage.h, state)
       gl.uniform2i(at('uOrigin'), box.x, box.y)
       gl.uniform1f(at('uBeam'), beam)
+      gl.uniform1f(at('uTail'), Math.min(1, BLUR / power.lap))
       draw()
     },
   }

@@ -2,7 +2,7 @@
   position: absolute;
   z-index: 1;
   display: grid;
-  grid-template-columns: auto minmax(188px, 1fr);
+  grid-template-columns: auto minmax(48px, 1fr);
   gap: 4px 16px;
   padding: 20px 24px;
   background: color-mix(in srgb, var(--bg) 78%, transparent);
@@ -21,10 +21,4 @@
   width: 16px;
   font-style: normal;
   text-align: center;
-}
-
-.readout b {
-  display: inline-block;
-  width: 64px;
-  font-weight: normal;
 }

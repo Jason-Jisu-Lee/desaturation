@@ -13,7 +13,7 @@ import { fadeIn, fadeOut } from '../look/fade'
 import { paint } from '../look/paint'
 import { nav, type Exits } from '../nav/nav'
 import { place } from '../place/place'
-import { discovered } from './found'
+import { discovered, learned } from './found'
 import { input } from './input'
 import { panel } from './panel'
 import { readout } from './readout'
@@ -41,7 +41,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   }
   const corner = nav(() => go(exits.menu), () => go(exits.reset), () => go(exits.shop))
   let empty = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches ? place(stage, look) : null
-  let box: Box, scale = 1, was = clock(), kept = was, told = -1, done = Infinity, raf = 0
+  let box: Box, scale = 1, was = clock(), kept = was, told = -1, known = stage.known, done = Infinity, raf = 0
   el.className = 'stage'
   el.classList.toggle('first', first)
   field.className = 'field'
@@ -104,6 +104,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     air.draw(now, box, mouse.hover)
     read.draw(mouse.over, box)
     if (stage.hue !== told) show()
+    if (stage.known > known) learned(el, known = stage.known)
     if (first && done === Infinity && black(stage)) done = now + REST
     if (now > done) go(exits.shop)
     if (now - kept > SAVE) {

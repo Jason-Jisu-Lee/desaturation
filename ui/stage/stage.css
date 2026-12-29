@@ -67,7 +67,11 @@
   visibility: hidden;
 }
 
-.stage.arriving .field {
+.stage.arriving .corner {
+  opacity: 0;
+}
+
+.field {
   position: relative;
   grid-area: 2 / 1;
   overflow: hidden;

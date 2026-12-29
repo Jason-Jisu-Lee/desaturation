@@ -18,3 +18,17 @@
   color: var(--accent);
   font-weight: normal;
 }
+
+.learned {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 152px);
+  top: 32px;
+  padding: 16px 24px;
+  translate: -50% 0;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--line);
+  line-height: 32px;
+  white-space: nowrap;
+  pointer-events: none;
+}
