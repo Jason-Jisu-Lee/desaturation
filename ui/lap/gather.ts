@@ -1,11 +1,13 @@
-import { GATHER, gathering, type Stage } from '../../core/rules/stage'
+import { gathering } from '../../core/rules/run'
+import { GATHER, type Stage } from '../../core/rules/stage'
 import type { Box } from '../board/view'
 import { face } from '../board/face'
 import { lane } from '../board/socket'
 import { TINY } from './blink'
-import { even } from './spark'
 
 const BITS = 12
+
+const even = (v: number) => Math.round(v / 2) * 2
 
 function tones(face: number[]) {
   const top = Math.max(...face, 1), own = face.map(v => Math.round(v * 255 / top)), grey = Math.round(own.reduce((a, b) => a + b) / 3)

@@ -2,7 +2,8 @@ import './tip.css'
 import type { Upgrade } from '../../data/upgrades'
 import { short } from '../../core/rules/short'
 import { arrow } from './icon'
-import { costOf, effectOf, topped, type Stage } from '../../core/rules/stage'
+import { costOf, topped } from '../../core/rules/buy'
+import { effectOf, type Stage } from '../../core/rules/stage'
 
 export function tip(stage: Stage) {
   const el = document.createElement('div')

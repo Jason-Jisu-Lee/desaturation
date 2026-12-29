@@ -121,3 +121,47 @@
   color: var(--off);
   font-size: 56px;
 }
+
+.shop .hue {
+  position: absolute;
+}
+
+.stage .part {
+  --edge: var(--line);
+  align-content: center;
+  gap: 12px;
+  background: var(--bg);
+  box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge);
+  color: var(--off);
+  font-size: 37.3333px;
+  line-height: 32px;
+  outline: 0;
+}
+
+.part small {
+  font-size: inherit;
+}
+
+.stage .part.can {
+  color: var(--text);
+}
+
+.part.can small {
+  color: var(--accent);
+}
+
+.stage .part.own {
+  --edge: var(--dim);
+  color: var(--text);
+  cursor: default;
+}
+
+.stage .part.can:is(:hover, :focus-visible) {
+  --edge: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.part.can:is(:hover, :focus-visible) small {
+  color: inherit;
+}

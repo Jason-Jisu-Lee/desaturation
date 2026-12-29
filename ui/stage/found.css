@@ -1,0 +1,20 @@
+.found {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 304px;
+  top: calc(50% + 44px);
+  padding: 32px;
+  translate: 0 -50%;
+  background: var(--bg);
+  box-shadow: 0 -4px var(--line), 0 4px var(--line);
+  font-size: 74.6667px;
+  line-height: 64px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.found b {
+  color: var(--accent);
+  font-weight: normal;
+}

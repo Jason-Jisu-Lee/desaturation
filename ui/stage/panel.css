@@ -121,3 +121,7 @@
   --edge: var(--accent);
   background: var(--accent);
 }
+
+.stage .row.new {
+  --edge: var(--accent);
+}

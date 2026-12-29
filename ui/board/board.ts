@@ -1,5 +1,6 @@
 import type { Look } from '../../data/colors'
-import { GATHER, GROW, gathering, running, stats, type Stage } from '../../core/rules/stage'
+import { gathering } from '../../core/rules/run'
+import { GATHER, GROW, stats, type Stage } from '../../core/rules/stage'
 import { program } from '../gl/program'
 import { face } from './face'
 import { shader } from './shader'
@@ -10,7 +11,7 @@ const SHUT = 0.25, FADE = 0.2
 
 export function board(stage: Stage, look: Look) {
   const el = document.createElement('canvas'), { gl, at, draw, drop } = program(el, shader), n = stage.w * stage.h, calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), white = new Float64Array(n), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
+  const pic = new Uint8Array(n * 4).fill(255), state = new Uint8Array(n * 4), ran = new Float64Array(n).fill(-1), drawn = new Float64Array(n).fill(-1)
   const eye = view(stage.w, stage.h), { box } = eye, stamps = new Map<number, Stamp>()
   let cell = 0, pace = -1, was = 0, beam = -1
   const put = (i: number, w: number, h: number, data: Uint8Array) => {
@@ -46,9 +47,6 @@ export function board(stage: Stage, look: Look) {
       const i = Math.floor((x - box.x) / box.cell), j = Math.floor((y - box.y) / box.cell)
       return i < 0 || j < 0 || i >= stage.w || j >= stage.h ? -1 : j * stage.w + i
     },
-    whiten(i: number, now: number) {
-      if (now > white[i] + 0.6) white[i] = now + 0.15
-    },
     draw(now: number) {
       const power = stats(stage), changed = power.gain + power.rate !== pace, still = calm.matches
       const dt = Math.min(0.1, now - was), few = +eye.few()
@@ -57,9 +55,9 @@ export function board(stage: Stage, look: Look) {
       was = now
       if (box.cell !== cell) cut()
       for (let i = 0; i < n; i++) {
-        const turn = still ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], held = gathering(stage, i), runs = !held && running(stage, i)
+        const turn = still ? 0 : Math.floor(stage.laps[i] % 1 * 65536), warm = stage.warm[i], beamed = !stage.direct, held = beamed && gathering(stage, i), runs = beamed && !held && stage.on[i]
         if (runs) ran[i] = now
-        const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : stage.started[i] ? 2 : 0
+        const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : now - ran[i] < SHUT ? 2 : 0
         const part = held ? warm / GATHER : runs ? (warm - GATHER) / GROW : Math.max(0, 1 - (now - ran[i]) / SHUT)
         if (stage.worth[i] !== drawn[i] || changed) {
           pic.set(face(stage, i, power), i * 4)
@@ -68,7 +66,7 @@ export function board(stage: Stage, look: Look) {
         state[i * 4] = kind
         state[i * 4 + 1] = turn >> 8
         state[i * 4 + 2] = turn
-        state[i * 4 + 3] = runs && now < white[i] ? 255 : Math.min(1, part) * 200
+        state[i * 4 + 3] = Math.min(1, part) * 200
       }
       pace = power.gain + power.rate
       put(0, stage.w, stage.h, pic)

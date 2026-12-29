@@ -1,7 +1,7 @@
 import { looks } from '../data/colors'
 import { load } from './boards/boards'
-import { black, firstStage, tutorial, untouched, type Stage } from './rules/stage'
-import { saved, wipe } from './save/save'
+import { accelerate, black, firstStage, settle, tutorial, untouched, type Stage } from './rules/stage'
+import { save, saved, wipe } from './save/save'
 import { frame } from '../ui/frame/frame'
 import { snap } from '../ui/frame/snap'
 import { fadeIn, fadeOut } from '../ui/look/fade'
@@ -21,7 +21,7 @@ export async function begin() {
     const page = front(() => fadeOut(page).then(() => {
       box.replaceChildren()
       if (!last || tutorial(last) && !black(last)) play(last ?? firstStage())
-      else browse()
+      else browse(last)
     }))
     box.replaceChildren(page)
     snap(page)
@@ -36,12 +36,22 @@ export async function begin() {
 
   const play = (stage: Stage) => {
     last = stage
-    stageScreen(stage, look, untouched(stage), { shop: browse, menu: title, reset })
+    stageScreen(stage, look, untouched(stage), { shop: () => browse(stage), menu: title, reset })
   }
 
-  const browse = () => {
-    const reach = last ? Math.max(last.reach, black(last) ? last.board + 1 : 0) : 0
-    shop(look, reach, last?.board ?? 0, title, reset, async board => play(last?.board === board && !black(last) ? last : await load(board, reach)))
+  const browse = (stage: Stage) => {
+    settle(stage)
+    save(stage)
+    shop(look, stage, {
+      menu: title,
+      reset,
+      play: async board => play(stage.board === board && !black(stage) ? stage : await load(board, stage)),
+      buy() {
+        const bought = accelerate(stage)
+        save(stage)
+        return bought
+      },
+    })
   }
 
   title()

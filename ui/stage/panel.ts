@@ -1,11 +1,12 @@
 import './panel.css'
-import { buy, costOf, offered, topped, type Stage } from '../../core/rules/stage'
+import { buy, costOf, topped } from '../../core/rules/buy'
+import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
 
 const STEPS = 60
 
-export function panel(stage: Stage, bought: () => void) {
+export function panel(stage: Stage, glow: boolean, bought: () => void) {
   const el = document.createElement('div'), box = tip(stage)
   el.className = 'rows'
   const updates = offered(stage).map((u, k) => {
@@ -16,7 +17,7 @@ export function panel(stage: Stage, bought: () => void) {
     level.style.setProperty('--top', String(u.top ?? 0))
     el.append(row)
     row.onclick = () => {
-      if (!buy(stage, u.id)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
+      if (!buy(stage, u)) return void row.animate([{ translate: '-8px' }, { translate: '8px' }, { translate: '-4px' }, { translate: '0' }], { duration: 160, easing: 'step-end' })
       row.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 240, easing: 'steps(4)' })
       bought()
     }
@@ -38,6 +39,7 @@ export function panel(stage: Stage, bought: () => void) {
         row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
       }
       row.classList.toggle('later', later)
+      if (glow && !later) row.classList.toggle('new', !n && u === found(stage))
       row.setAttribute('aria-disabled', String(part < 1 || own))
       row.classList.toggle('own', own)
       row.classList.toggle('can', !own && part === 1)

@@ -13,7 +13,7 @@ export function input(field: HTMLElement, stage: Stage, tiles: ReturnType<typeof
     hover: -1,
     aim() {
       const i = on.over = mouse && !moved && !busy() ? tiles.hit(...mouse) : -1, cursor = moved ? 'grabbing' : ''
-      on.hover = i >= 0 && stage.worth[i] ? i : -1
+      on.hover = i >= 0 && stage.worth[i] && !stage.on[i] ? i : -1
       const now = on.hover < 0 ? cursor : 'pointer'
       if (field.style.cursor !== now) field.style.cursor = now
     },

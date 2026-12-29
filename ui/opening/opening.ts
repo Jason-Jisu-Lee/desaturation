@@ -1,12 +1,13 @@
 import '../stage/stage.css'
 import './opening.css'
-import { firstStage, press, type Stage } from '../../core/rules/stage'
+import { hit } from '../../core/rules/run'
+import { firstStage, type Stage } from '../../core/rules/stage'
 import { colorOf, toRgb } from '../../core/rules/worth'
 import type { Look } from '../../data/colors'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
 import { paint } from '../look/paint'
-import { GOAL, middleOf } from '../stage/room'
+import { middleOf } from '../stage/room'
 import { total } from '../stage/total'
 import { hole } from './hole'
 import { lights, type Light } from './lights'
@@ -20,7 +21,7 @@ const part = (now: number, from: number, long: number) => Math.min(1, Math.max(0
 
 export function opening(look: Look, done: (stage: Stage, from: number[]) => void) {
   const el = document.createElement('main'), canvas = document.createElement('canvas'), g = canvas.getContext('2d')!, stage = firstStage(), first = stage.first[0], hue = total()
-  const orbs = lights(), wheel = ring(), gap = hole(), air = laps(look, stage, () => true), clock = () => performance.now() / 1000, lit = [Infinity, Infinity, Infinity]
+  const orbs = lights(), wheel = ring(), gap = hole(), air = laps(stage), clock = () => performance.now() / 1000, lit = [Infinity, Infinity, Infinity]
   let c = 8, w = 0, h = 0, scale = 1, raf = 0, mouse = [-1e4, -1e4], outer = 296, begun = Infinity, clicks = 0, last = -Infinity, left = Infinity, built = Infinity
   el.className = 'stage opening'
   hue.el.hidden = true
@@ -45,8 +46,11 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
     if (i >= 0) return void (lit[i] = now)
     if (!drains(now) || !aimed()) return
     air.blink(0, now)
-    air.add(0, press(stage, 0), now, box())
+    hit(stage, 0)
+    hue.set(stage.hue)
+    hue.el.hidden = false
     clicks++
+    if (clicks === CLICKS) left = now + 0.5
     last = now
   }
   const size = () => {
@@ -59,7 +63,7 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
     orbs.size(cols, rows)
     gap.size(cols, rows)
     wheel.size(outer, h >= 900 ? 40 : 32, 4)
-    air.size(w, h, [0, 0, w, h], GOAL)
+    air.size(w, h, [0, 0, w, h])
   }
   const cover = (from: HTMLCanvasElement) => g.drawImage(from, Math.round(w / 2 - from.width / 2 * c), Math.round(h / 2 - from.height / 2 * c), from.width * c, from.height * c)
   const show = (now: number) => {
@@ -103,14 +107,8 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
       g.clearRect(x - CELL / 2, y - CELL / 2, CELL, CELL)
       if (now > built + OPEN) return close()
     }
-    const paid = air.draw(now, box(), -1)
-    if (paid) {
-      stage.hue += paid
-      hue.set(stage.hue)
-      hue.el.hidden = false
-    }
+    air.draw(now, box(), -1)
     el.style.cursor = dark().length || drains(now) && aimed() ? 'pointer' : ''
-    if (clicks === CLICKS && stage.hue === CLICKS && left === Infinity) left = now + 0.2
     if (built === Infinity && now > left + CLOSE + 0.1) {
       const [x, y] = middleOf(w, h)
       built = now
