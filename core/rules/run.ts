@@ -18,28 +18,28 @@ function learn(s: Stage, i: number, hue: number) {
   return left || hue
 }
 
-function take(s: Stage, i: number, most: number, bonus: number, told: Hit, auto: boolean, kind: number) {
+function take(s: Stage, i: number, most: number, told: Hit, auto: boolean, kind: number) {
   let hue = Math.min(s.worth[i], most)
   if (s.known < 2) hue = learn(s, i, hue)
-  const was = s.worth[i], now = s.worth[i] -= hue, sats = s.gone[1]
+  const was = s.worth[i], now = s.worth[i] -= hue
   for (const [k, size] of SIZES.entries()) s.gone[k] += Math.floor(was / size) - Math.floor(now / size)
-  s.hue += hue + (s.gone[1] - sats) * bonus
+  s.hue += hue
   if (!s.worth[i]) stop(s, i)
   told(i, hue, auto, kind)
 }
 
-export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size, loss, fade, bonus, bleach } = stats(s), n = 1, roll = Math.random, auto = false) {
-  const lucky = (chance: number) => {
-    if (!chance || n > FEW) return Math.round(n * chance)
+export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size, loss, fade, bleach } = stats(s), n = 1, roll = Math.random, auto = false) {
+  const lucky = (chance: number, tries = n) => {
+    if (!chance || tries > FEW) return Math.round(tries * chance)
     let hits = 0
-    for (let k = 0; k < n; k++) if (roll() < chance) hits++
+    for (let k = 0; k < tries; k++) if (roll() < chance) hits++
     return hits
   }
   const full = Math.floor((s.runs[i] + n) / every), left = Math.floor(s.worth[i] / HUES) % SATS / 100
-  const times = (n + lucky(double)) * (1 + full * (size - 1) / n), sats = lucky(loss) + full * bleach
+  const times = (n + lucky(double)) * (1 + full * (size - 1) / n), sats = lucky(loss) + lucky(bleach, full)
   if (every < Infinity) s.runs[i] = (s.runs[i] + n) % every
-  take(s, i, Math.round(Math.max(1, Math.round(gain * kept(s, i) * (1 + fade * (1 - left)))) * times), bonus, told, auto, full ? 1 : 0)
-  if (sats && s.worth[i]) take(s, i, sats * HUES, bonus, told, auto, 2)
+  take(s, i, Math.round(Math.max(1, Math.round(gain * kept(s, i) * (1 + fade * (1 - left)))) * times), told, auto, full ? 1 : 0)
+  if (sats && s.worth[i]) take(s, i, sats * HUES, told, auto, 2)
 }
 
 function stop(s: Stage, i: number) {

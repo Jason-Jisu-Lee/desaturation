@@ -51,7 +51,7 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   gone: [0, 0, 0],
   lead: -1,
   seen: ['speed'],
-  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bonus: 0, bleach: 0 },
+  levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
 export const firstStage = () => newStage(1, 1, [[255, 70, 35]])
@@ -80,9 +80,8 @@ const effects: Record<Id, (level: number) => number> = {
   reach: n => LOSS - n,
   count: n => 1 + n,
   loss: n => n && (4 + n) / 5,
-  fade: n => 50 * n,
-  bonus: n => 25 * n,
-  bleach: n => n,
+  fade: n => n && 10 + 10 * n,
+  bleach: n => n && 5 + 5 * n,
 }
 
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more) * (id === 'hue' ? 1 + s.perm.base : 1)
@@ -90,8 +89,8 @@ export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id]
 export function stats(s: Stage) {
   const gain = effectOf(s, 'hue'), lap = LAP * 100 / effectOf(s, 'speed') / (s.perm.direct ? DIRECT : 1), double = s.perm.double * 0.05, auto = s.levels.auto > 0
   const every = effectOf(s, 'buffer'), size = effectOf(s, 'size'), boost = (1 + double) * (1 + (size - 1) / every)
-  const loss = effectOf(s, 'loss') / 100, fade = effectOf(s, 'fade') / 100, bonus = effectOf(s, 'bonus'), bleach = effectOf(s, 'bleach'), per = gain * boost * (1 + fade / 2) + (loss + bleach / every) * 256
-  return { gain, lap, double, every, size, loss, fade, bonus, bleach, per, auto, beam: !s.perm.direct, spread: s.perm.spread ? effectOf(s, 'spread') / 100 : 0, count: effectOf(s, 'count'), sync: s.levels.sync > 0, rate: auto ? per / lap : 0 }
+  const loss = effectOf(s, 'loss') / 100, fade = effectOf(s, 'fade') / 100, bleach = effectOf(s, 'bleach') / 100, per = gain * boost * (1 + fade / 2) + (loss + bleach / every) * 256
+  return { gain, lap, double, every, size, loss, fade, bleach, per, auto, beam: !s.perm.direct, spread: s.perm.spread ? effectOf(s, 'spread') / 100 : 0, count: effectOf(s, 'count'), sync: s.levels.sync > 0, rate: auto ? per / lap : 0 }
 }
 
 export const kept = (s: Stage, i: number) => KEPT[s.levels.reach][Math.min(s.far[i], 499)]
