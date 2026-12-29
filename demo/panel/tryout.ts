@@ -6,12 +6,12 @@ import { upgrades } from '../../data/upgrades'
 import { fonts } from '../../ui/look/font'
 import { stageScreen } from '../../ui/stage/stage'
 
-const BOARDS: Record<number, number> = { 1: 0, 3: 1, 5: 3, 25: 17, 75: 26, 125: 42, 250: 41 }, look = looks.ink
+const BOARDS: Record<number, number> = { 3: 3, 5: 5, 25: 19, 75: 28, 125: 44, 250: 43 }, look = looks.ink
 const none: Kept = { reach: 1, pixels: 0, known: 2, seen: upgrades.map(u => u.id), perm: { direct: 0, double: 0, base: 0, spread: 1 } }
 const MID = { hue: 5, speed: 14, auto: 1, loss: 12, buffer: 6, size: 2, fade: 3, bleach: 1, spread: 10, reach: 3, count: 1, sync: 0 }, BIG = { ...MID, speed: 2, loss: 6, bleach: 0, spread: 40 }
 
 async function pick(side: number) {
-  if (side === 1) return enter(newStage(1, 1, [[255, 82, 45]]), 0, none)
+  if (side === 1) return enter(newStage(1, 1, [[255, 82, 45]]), 3, none)
   const s = await load(BOARDS[side], none), k = s.w / side
   return k === 1 ? s : enter(newStage(side, side, Array.from({ length: side * side }, (_, i) => s.first[Math.floor(i / side) * k * s.w + i % side * k])), BOARDS[side], none)
 }

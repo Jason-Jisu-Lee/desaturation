@@ -1,6 +1,7 @@
 import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
 import { press, ready, step } from '../core/rules/run.ts'
-import { firstStage, kept, offered, stats } from '../core/rules/stage.ts'
+import { starters } from '../data/starters.ts'
+import { enter, kept, newStage, offered, stats } from '../core/rules/stage.ts'
 
 const DT = 1 / 30
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
@@ -51,4 +52,14 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
   return { t, bought, gap }
 }
 
-if (process.argv[1].endsWith('pace.mjs')) pace(firstStage(), { say: console.log })
+const shop = [{}, { base: 1, spread: 1 }, { base: 2, spread: 1, direct: 1 }]
+
+if (process.argv[1].endsWith('pace.mjs')) {
+  let seen = []
+  for (const [board, { name, w, h, colors }] of starters.entries()) {
+    const fresh = newStage(w, h, colors), s = enter(fresh, board, { ...fresh, reach: board, seen, perm: { ...fresh.perm, ...shop[board] } })
+    console.log('\n' + name)
+    pace(s, { say: console.log })
+    seen = s.seen
+  }
+}

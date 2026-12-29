@@ -1,5 +1,6 @@
 import { upgrades, type Id, type PartId } from '../../data/upgrades.ts'
-import { worthOf, type Color } from './worth.ts'
+import { starters } from '../../data/starters.ts'
+import { colorOf, worthOf, type Color } from './worth.ts'
 
 export const GATHER = 0.6
 
@@ -54,18 +55,25 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
-export const firstStage = () => newStage(1, 1, [[255, 70, 35]])
+const held = (board: number, [, s, l]: Color) => board > 1 ? 0 : worthOf([0, board ? 0 : s, l])
+
+export const shade = (s: Stage, i: number): Color => s.worth[i] ? colorOf(s.worth[i] + held(s.board, s.first[i])) : [0, 0, 0]
+
+export function firstStage() {
+  const { w, h, colors } = starters[0], s = newStage(w, h, colors)
+  return enter(s, 0, s)
+}
 
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
 export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen }: Kept) {
-  Object.assign(s, { board, reach, pixels, known, perm })
+  Object.assign(s, { board, reach, pixels, known, perm, worth: s.first.map(c => worthOf(c) - held(board, c)) })
   s.seen = [...new Set<Id>(['speed', found(s)?.id ?? 'speed', ...seen])]
   return s
 }
 
 export function offered(s: Stage) {
-  const list = upgrades.filter(u => !u.from || s.worth.length > 1 && (u.from <= s.board || s.seen.includes(u.id))), fresh = found(s)
+  const list = upgrades.filter(u => u.sat ? s.board : !u.from || s.worth.length > 1 && (u.from <= s.board || s.seen.includes(u.id))), fresh = found(s)
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 
@@ -81,7 +89,7 @@ const effects: Record<Id, (level: number) => number> = {
   count: n => 1 + n,
   loss: n => n && (4 + n) / 5,
   fade: n => n && 10 + 10 * n,
-  bleach: n => n && 5 + 5 * n,
+  bleach: n => n && 2.5 + 2.5 * n,
 }
 
 export const effectOf = (s: Stage, id: Id, more = 0) => effects[id](s.levels[id] + more) * (id === 'hue' ? 1 + s.perm.base : 1)
@@ -106,5 +114,5 @@ export function settle(s: Stage) {
   s.paid = true
   s.pixels += s.worth.length * PAY
   s.reach = Math.max(s.reach, s.board + 1)
-  s.known = 2
+  s.known = Math.max(s.known, Math.min(s.board, 2))
 }

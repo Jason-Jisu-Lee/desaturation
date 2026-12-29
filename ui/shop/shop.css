@@ -83,6 +83,12 @@
   text-align: center;
 }
 
+.reel b {
+  display: block;
+  color: var(--text);
+  font-weight: inherit;
+}
+
 .shop .arrow {
   height: 96px;
   color: var(--dim);

@@ -13,7 +13,7 @@ export function align(s: Stage, i: number) {
 
 function learn(s: Stage, i: number, hue: number) {
   const left = s.worth[i] % (s.known ? HUES * SATS : HUES)
-  if (hue < left) return hue
+  if (hue < left || left === s.worth[i]) return hue
   s.known++
   return left || hue
 }

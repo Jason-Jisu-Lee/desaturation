@@ -1,8 +1,8 @@
 import '../stage/stage.css'
 import './opening.css'
 import { hit } from '../../core/rules/run'
-import { firstStage, type Stage } from '../../core/rules/stage'
-import { colorOf, toRgb } from '../../core/rules/worth'
+import { firstStage, shade, type Stage } from '../../core/rules/stage'
+import { toRgb } from '../../core/rules/worth'
 import type { Look } from '../../data/colors'
 import { fit } from '../frame/fit'
 import { laps } from '../lap/laps'
@@ -67,7 +67,7 @@ export function opening(look: Look, done: (stage: Stage) => void) {
   const cover = (from: HTMLCanvasElement) => g.drawImage(from, Math.round(w / 2 - from.width / 2 * c), Math.round(h / 2 - from.height / 2 * c), from.width * c, from.height * c)
   const show = (now: number) => {
     const out = ease(part(now, flown(), FLY)), spread = part(now, swept(), SWEEP), turn = part(now, spun(), SPIN), spin = 1 - (1 - turn) ** 3, tone = part(spin, 0.6, 0.4), close = ease(part(now, left, CLOSE))
-    const idle = 0.42 + Math.sin(now * 4) * 0.12, near = nearest(now), own = colorOf(stage.worth[0])[0], at = clicks ? own : spin * first[0], x = Math.floor(w / 2), y = Math.floor(h / 2)
+    const idle = 0.42 + Math.sin(now * 4) * 0.12, near = nearest(now), own = shade(stage, 0)[0], at = clicks ? own : spin * first[0], x = Math.floor(w / 2), y = Math.floor(h / 2)
     const fill = turn ? toRgb([Math.floor(at), 100 + (first[1] - 100) * tone, 50 + (first[2] - 50) * tone]) : [255, 255, 255], grow = begun === Infinity ? 0 : settle(part(now, begun, 0.4))
     const list: Light[] = !grow || spread >= 0.2 ? [] : SPREAD.slice(0, lit[0] < Infinity ? 3 : 1).map((_, i) => {
       const [u, v] = place(i, now).map(n => n * c)
@@ -99,7 +99,7 @@ export function opening(look: Look, done: (stage: Stage) => void) {
     if (under) under.style.translate = `${dx * scale}px ${dy * scale}px`
     if (built === Infinity) show(now)
     else {
-      gap.draw(gap.el.width / 2 + (x + dx - w / 2) / c, gap.el.height / 2 + (y + dy - h / 2) / c, CELL / 2 / c + ease(part(now, built, OPEN)) * (Math.hypot(w, h) / c / 2 + 100), toRgb(colorOf(stage.worth[0])))
+      gap.draw(gap.el.width / 2 + (x + dx - w / 2) / c, gap.el.height / 2 + (y + dy - h / 2) / c, CELL / 2 / c + ease(part(now, built, OPEN)) * (Math.hypot(w, h) / c / 2 + 100), toRgb(shade(stage, 0)))
       cover(gap.el)
       g.clearRect(x + dx - CELL / 2, y + dy - CELL / 2, CELL, CELL)
       if (!dx && !dy) under!.classList.remove('arriving')

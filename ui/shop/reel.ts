@@ -3,7 +3,7 @@ import { SOFT } from '../look/fade'
 import { left, right } from '../stage/icon'
 
 export function reel(reach: number, at: number, pick: (board: number) => void, shut: () => boolean) {
-  const el = document.createElement('section'), row = document.createElement('div'), size = document.createElement('p')
+  const el = document.createElement('section'), row = document.createElement('div'), label = document.createElement('p')
   const end = () => document.documentElement.classList.contains('dev') ? boards.length - 1 : Math.min(reach, boards.length - 1)
   const arrow = (icon: string, name: string, by: number) => {
     const b = Object.assign(document.createElement('button'), { className: 'arrow', innerHTML: icon, onclick: () => move(by) })
@@ -39,14 +39,14 @@ export function reel(reach: number, at: number, pick: (board: number) => void, s
   const draw = () => {
     at = Math.min(at, end())
     row.replaceChildren(card(at - 1), card(at), card(at + 1))
-    size.textContent = `${boards[at].w} × ${boards[at].h}`
+    label.innerHTML = `<b>${boards[at].name}</b>${boards[at].w} × ${boards[at].h}`
     el.classList.toggle('shut', shut())
     before.classList.toggle('none', at === 0)
     after.classList.toggle('none', at === end())
   }
   el.className = 'reel'
   row.className = 'row-of-grids'
-  el.append(before, row, after, size)
+  el.append(before, row, after, label)
   draw()
   return { el, draw }
 }

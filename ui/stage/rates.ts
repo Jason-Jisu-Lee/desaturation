@@ -20,7 +20,7 @@ export function rates(stage: Stage) {
       list.push([now, ...stage.gone])
       while (list.length > 1 && list[1][0] <= now - SPAN) list.shift()
       const [from, ...old] = list[0], text = NAMES.map((name, k) => {
-        if (!stage.gone[k] && !stage.board) return ''
+        if (!stage.gone[k] && stage.board < 3) return ''
         const rate = (stage.gone[k] - old[k]) / Math.max(LEAST, now - from) * 60
         return `<p>${rate < 10 ? +rate.toFixed(1) : short(Math.round(rate))} ${name}/min</p>`
       }).join('')

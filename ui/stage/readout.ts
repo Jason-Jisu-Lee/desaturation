@@ -23,7 +23,7 @@ export function readout(stage: Stage) {
       el.hidden = false
       const across = w / cell, left = x + i % across * cell, middle = y + (Math.floor(i / across) + 0.5) * cell
       colorOf(stage.worth[i]).map(slots).forEach((text, n) => {
-        names[n].hidden = cells[n].hidden = n > stage.known
+        names[n].hidden = cells[n].hidden = n > Math.min(stage.known, stage.board)
         if (was[n] !== text) cells[n].innerHTML = was[n] = text
       })
       const { offsetWidth: W, offsetHeight: H, parentElement } = el, { offsetWidth, offsetHeight } = parentElement!, right = left + cell + GAP
