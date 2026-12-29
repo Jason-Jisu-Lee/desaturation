@@ -2,7 +2,7 @@ import './stage.css'
 import type { Look } from '../../data/colors'
 import { save } from '../../core/save/save'
 import { reveal } from '../../core/rules/buy'
-import { press, step } from '../../core/rules/run'
+import { nearest, press, ready, step } from '../../core/rules/run'
 import { black, found, stats, tutorial, type Stage } from '../../core/rules/stage'
 import { back } from '../back/back'
 import { board } from '../board/board'
@@ -75,6 +75,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
   }
   const click = (i: number) => {
     if (press(stage, i)) air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
+    else if (!ready(stage, i)) air.blink(nearest(stage, i), was)
   }
   const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
@@ -116,7 +117,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     if (stage.known > known) learned(el, known = stage.known)
     if (first && done === Infinity && black(stage)) done = now + REST
     if (now > done) go(exits.shop)
-    if (now - kept > SAVE) {
+    if (now - kept > SAVE * Math.ceil(stage.worth.length / 1e4)) {
       kept = now
       save(stage)
     }

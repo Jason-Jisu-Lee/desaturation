@@ -5,7 +5,7 @@ export const GATHER = 0.6
 
 const LAP = 2, DIRECT = 5, PAY = 2, LOSS = 20, KEPT = Array.from({ length: 11 }, (_, level) => Array.from({ length: 500 }, (_, n) => (1 - (LOSS - level) / 100) ** n))
 
-export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number> }
+export type Kept = { reach: number, pixels: number, known: number, perm: Record<PartId, number>, seen: Id[] }
 
 export type Stage = Kept & {
   board: number
@@ -25,7 +25,7 @@ export type Stage = Kept & {
   beat: number
   hue: number
   gone: number[]
-  seen: Id[]
+  lead: number
   levels: Record<Id, number>
 }
 
@@ -49,22 +49,23 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   beat: 0,
   hue: 0,
   gone: [0, 0, 0],
+  lead: -1,
   seen: ['speed'],
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bonus: 0, bleach: 0 },
 })
 
-export const firstStage = () => newStage(1, 1, [[255, 70, 40]])
+export const firstStage = () => newStage(1, 1, [[255, 70, 35]])
 
 export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
 
-export function enter(s: Stage, board: number, { reach, pixels, known, perm }: Kept) {
+export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen }: Kept) {
   Object.assign(s, { board, reach, pixels, known, perm })
-  if (found(s)) s.seen = ['speed', found(s)!.id]
+  s.seen = [...new Set<Id>(['speed', found(s)?.id ?? 'speed', ...seen])]
   return s
 }
 
 export function offered(s: Stage) {
-  const list = upgrades.filter(u => u.from <= s.board), fresh = found(s)
+  const list = upgrades.filter(u => !u.from || s.worth.length > 1 && (u.from <= s.board || s.seen.includes(u.id))), fresh = found(s)
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 
@@ -78,7 +79,7 @@ const effects: Record<Id, (level: number) => number> = {
   size: n => 2 + n,
   reach: n => LOSS - n,
   count: n => 1 + n,
-  loss: n => n,
+  loss: n => n && (4 + n) / 5,
   fade: n => 50 * n,
   bonus: n => 25 * n,
   bleach: n => n,

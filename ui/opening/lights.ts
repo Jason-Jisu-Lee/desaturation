@@ -1,43 +1,43 @@
-const GLOW = 0.42, RING = [1, 0.8, 1.9], POP = 0.34
+import type { program } from '../gl/program'
+
+const RIM = [1, 0.8, 1.9], POP = 0.34
 
 const spring = (k: number) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2
 
-export type Light = { x: number, y: number, level: number, lit: boolean, pop: number, near: boolean }
+export type Light = { x: number, y: number, lit: boolean, pop: number, near: boolean }
 
-export type Shape = { r: number, square: number, glow: number }
+export type Shape = { r: number, glow: number, rim: number }
 
-export function lights() {
-  const el = document.createElement('canvas'), g = el.getContext('2d')!
-  let ink = g.createImageData(1, 1), core = new Uint8Array(1)
-  return {
-    el,
-    size(w: number, h: number) {
-      el.width = w
-      el.height = h
-      ink = g.createImageData(w, h)
-      core = new Uint8Array(w * h)
-    },
-    draw(list: Light[], { r, square, glow }: Shape, idle: number) {
-      const { width, height } = el, { data } = ink
-      data.fill(0)
-      core.fill(0)
-      for (const inner of [true, false]) list.forEach((light, i) => {
-        const size = r * (light.lit ? 0.3 + 0.7 * spring(Math.min(1, light.pop / POP)) : 1), white = light.lit ? 255 * Math.max(0, 1 - light.pop / POP) ** 2 : 0, far = Math.ceil(size + glow + 1)
-        const left = Math.max(0, Math.floor(light.x - far)), right = Math.min(width, Math.ceil(light.x + far)), top = Math.max(0, Math.floor(light.y - far)), bottom = Math.min(height, Math.ceil(light.y + far))
-        for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
-          const a = Math.abs(x + 0.5 - light.x), b = Math.abs(y + 0.5 - light.y), d = Math.hypot(a, b) * (1 - square) + Math.max(a, b) * square, at = (y * width + x) * 4
-          let v = 0
-          if (light.lit && d <= size) v = inner ? core[at / 4] = 1 : 0
-          else if (inner) continue
-          else if (!light.lit) v = d <= r && d > r - 2 ? Math.min(1, (light.near ? 0.75 : idle) * RING[i]) : 0
-          else if (d < size + glow && !core[at / 4]) v = (1 - (d - size) / glow) ** 2 * GLOW
-          if (!v) continue
-          data[at + i] = Math.max(data[at + i], v * light.level)
-          data[at + 3] = 255
-          if (white && d <= size) for (let k = at; k < at + 3; k++) data[k] = Math.max(data[k], white)
-        }
-      })
-      g.putImageData(ink, 0, 0)
-    },
+export const lights = `
+uniform vec4 uLight[3];
+uniform float uRim[3], uGlow, uThick;
+uniform int uCount;
+
+vec3 lights(vec2 p, vec3 under) {
+  vec3 own = vec3(0), rim = vec3(0), glow = vec3(0);
+  float white = 0.;
+  for (int i = 0; i < uCount; i++) {
+    float d = length(p - uLight[i].xy), size = uLight[i].z, on = cover(size - d);
+    if (uRim[i] > 0.) rim[i] = uRim[i] * on * cover(d - size + uThick);
+    else {
+      own[i] = on;
+      white = max(white, on * uLight[i].w);
+      float k = clamp(1. - (d - size) / uGlow, 0., 1.);
+      glow[i] = k * k * .42;
+    }
   }
+  vec3 c = max(max(own + glow * (1. - max(own.r, max(own.g, own.b))), rim), white);
+  return c == vec3(0) ? under : c;
+}`
+
+export function setLights({ gl, at }: ReturnType<typeof program>, list: Light[], { r, glow, rim }: Shape, idle: number) {
+  gl.uniform1i(at('uCount'), list.length)
+  if (!list.length) return
+  gl.uniform4fv(at('uLight'), list.flatMap(({ x, y, lit, pop }) => {
+    const k = Math.min(1, pop / POP)
+    return [x, y, lit ? r * (0.3 + 0.7 * spring(k)) : r, (1 - k) ** 2]
+  }))
+  gl.uniform1fv(at('uRim'), list.map(({ lit, near }, i) => lit ? 0 : Math.min(1, (near ? 0.75 : idle) * RIM[i])))
+  gl.uniform1f(at('uGlow'), glow)
+  gl.uniform1f(at('uThick'), rim)
 }

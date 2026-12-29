@@ -1,5 +1,3 @@
 import { begin } from './flow'
 
-if (import.meta.env.DEV) import('../ui/dev/dev').then(({ dev }) => dev())
-
-begin()
+begin(import.meta.env.DEV ? await import('../ui/dev/slots').then(({ boot }) => boot()) : undefined)

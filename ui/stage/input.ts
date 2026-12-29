@@ -1,3 +1,4 @@
+import { ready } from '../../core/rules/run'
 import type { Stage } from '../../core/rules/stage'
 import type { board } from '../board/board'
 
@@ -13,14 +14,14 @@ export function input(field: HTMLElement, stage: Stage, tiles: ReturnType<typeof
     hover: -1,
     aim() {
       const i = on.over = mouse && !moved && !busy() ? tiles.hit(...mouse) : -1, cursor = moved ? 'grabbing' : ''
-      on.hover = i >= 0 && stage.worth[i] ? i : -1
+      on.hover = i >= 0 && ready(stage, i) ? i : -1
       const now = on.hover < 0 ? cursor : 'pointer'
       if (field.style.cursor !== now) field.style.cursor = now
     },
   }
   let mouse: [number, number] | null = null, from: [number, number] | null = null, moved = false
   const click = () => {
-    if (on.hover >= 0) act(on.hover)
+    if (stage.worth[on.over]) act(on.over)
   }
   field.oncontextmenu = e => e.preventDefault()
   field.onpointermove = e => {

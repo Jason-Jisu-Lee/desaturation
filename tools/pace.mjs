@@ -1,5 +1,5 @@
 import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
-import { press, step } from '../core/rules/run.ts'
+import { press, ready, step } from '../core/rules/run.ts'
 import { firstStage, kept, offered, stats } from '../core/rules/stage.ts'
 
 const DT = 1 / 30
@@ -9,7 +9,7 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
   const total = s.worth.reduce((a, b) => a + b), bought = [], idle = s.worth.map(() => 0)
   const income = () => {
     const { per, lap, rate, spread, count, bonus } = stats(s)
-    return (1 + bonus / 256) * (per * Math.min(clicks, s.worth.length / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * count * 3)
+    return (1 + bonus / 256) * (per * Math.min(clicks, open / (lap + late)) + rate * Math.max(1, reach)) * (1 + spread * count * 3)
   }
   const value = u => {
     const now = income()
@@ -19,13 +19,13 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
     return u.id === 'sync' ? 0.05 : u.id === 'reach' ? 0.1 : u.id === 'auto' ? 9 : then / now - 1 + (offered(s).some(o => o.after?.[0] === u.id && s.levels[u.id] < o.after[1] && !s.seen.includes(o.id)) ? 1 : 0)
   }
   const tell = (t, text) => say(clock(t).padStart(6), text.padEnd(20), `${Math.round(income())} a second`.padEnd(18), `${(100 - s.worth.reduce((a, b) => a + b) / total * 100).toFixed(1)}% removed`)
-  let t = 0, wait = 0, gap = 0, hand = 0, reach = 1
+  let t = 0, wait = 0, gap = 0, hand = 0, reach = 1, open = 1
   while (s.worth.some(Boolean) && t < 7200) {
     t += DT
     hand += DT
     let best = -1, weak = -1
     for (let i = 0; i < idle.length; i++) {
-      idle[i] = s.on[i] || !s.worth[i] ? 0 : idle[i] + DT
+      idle[i] = s.on[i] || !ready(s, i) ? 0 : idle[i] + DT
       const need = s.started[i] ? s.far[i] : 1e9
       if (idle[i] >= late && need > weak) [best, weak] = [i, need]
     }
@@ -37,6 +37,7 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
     for (const u of reveal(s)) tell(t, `sees ${u.name}`)
     if ((wait -= DT) > 0) continue
     reach = s.worth.reduce((sum, w, i) => sum + (w && s.started[i] ? kept(s, i) ** 2 : 0), 0)
+    open = Math.max(1, s.worth.filter((w, i) => w && s.started[i]).length)
     const want = offered(s).filter(u => s.seen.includes(u.id) && !topped(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
     if (!want || !buy(s, want)) continue
     gap = Math.max(gap, t - (bought.at(-1) ?? 0))

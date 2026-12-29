@@ -1,42 +1,41 @@
-import { toRgb } from '../../core/rules/worth'
+import type { program } from '../gl/program'
 
-const HUES = 256, EMPTY = [30, 30, 40], WELL = [18, 18, 26], THIRD = HUES / 3
+export type Ring = { outer: number, band: number, spread: number, tone: number, at: number, left: number, hot: number, close: number, first: number[], fill: number[] }
 
-export type Ring = { spread: number, tone: number, at: number, left: number, hot: number, close: number, first: number[] }
+export const ring = `
+uniform vec3 uBand, uFill;
+uniform vec2 uTint;
+uniform float uSpread, uAt, uLeft, uHot;
 
-export function ring() {
-  const el = document.createElement('canvas'), g = el.getContext('2d')!
-  let ink = g.createImageData(1, 1), cells: { at: number, a: number, b: number, hue: number }[] = [], wide = 0, thick = 0
-  return {
-    el,
-    size(outer: number, band: number, dot: number) {
-      const n = Math.round(outer / dot) * 2
-      wide = outer
-      thick = band
-      el.width = el.height = n
-      ink = g.createImageData(n, n)
-      cells = Array.from({ length: n * n }, (_, i) => {
-        const x = i % n + 0.5 - n / 2, y = Math.floor(i / n) + 0.5 - n / 2
-        return { at: i * 4, a: Math.abs(x) * dot, b: Math.abs(y) * dot, hue: Math.floor((Math.atan2(x, -y) / Math.PI / 2 + 1) % 1 * HUES) }
-      })
-    },
-    draw({ spread, tone, at, left, hot, close, first }: Ring) {
-      const { data } = ink, outer = wide + (128 - wide) * close, inner = outer - (thick + (12 - thick) * close), cool = Math.max(0, close * 2 - 1)
-      const colors = Array.from({ length: HUES }, (_, h) => {
-        const near = Math.min(...[0, 1, 2, 3].map(k => Math.abs(h - k * THIRD))) / (THIRD / 2)
-        if (near > spread) return null
-        if (!close && (h === hot || Math.abs((h - at + HUES * 1.5) % HUES - HUES / 2) < 1)) return [255, 255, 255]
-        const full = h > left ? EMPTY : toRgb([h, 100 + (first[1] - 100) * tone, 50 + (first[2] - 50) * tone])
-        return full.map((v, i) => v + (WELL[i] - v) * cool)
-      })
-      data.fill(0)
-      for (const { at: spot, a, b, hue } of cells) {
-        const color = colors[hue], d = Math.hypot(a, b) * (1 - close) + Math.max(a, b) * close
-        if (!color || d > outer || d <= inner) continue
-        data.set(color, spot)
-        data[spot + 3] = 255
-      }
-      g.putImageData(ink, 0, 0)
-    },
-  }
+const float TURN = 6.28318530718, HUES = 256., THIRD = HUES / 3.;
+
+vec3 full(float hue) {
+  vec3 k = mod(vec3(0, 8, 4) + hue / HUES * 12., 12.);
+  return uTint.y - uTint.x * min(uTint.y, 1. - uTint.y) * max(vec3(-1), min(min(k - 3., 9. - k), 1.));
+}
+
+float cut(float t, float from, float wide, float unit) {
+  return from < 0. || wide <= 0. ? 0. : cover((wide / 2. - abs(mod(t - from - wide / 2. + 128., HUES) - 128.)) * unit);
+}
+
+vec3 ring(vec2 p) {
+  if (uSpread <= 0.) return vec3(0);
+  float r = length(p), t = fract(atan(p.x, -p.y) / TURN - .5 / HUES) * HUES, unit = r * TURN / HUES, a = (uAt + 1.) / HUES * TURN;
+  float d = mix(r, max(abs(p.x), abs(p.y)), uBand.z), near = abs(mod(t + .5 + THIRD / 2., THIRD) - THIRD / 2.);
+  vec3 c = mix(full(floor(t)), vec3(30, 30, 40) / 255., cut(t, uLeft + 1., 255. - uLeft, unit));
+  if (uBand.z == 0.) c = mix(c, vec3(1), max(cut(t, uAt, 1., unit), cut(t, uHot, 1., unit)));
+  c = mix(c, vec3(18, 18, 26) / 255., max(0., uBand.z * 2. - 1.));
+  float line = uAt < 0. || uBand.z > 0. || r > uBand.y + 1. || dot(p, vec2(sin(a), -cos(a))) < 0. ? 0. : cover(4. - abs(dot(p, vec2(cos(a), sin(a)))));
+  return mix(uFill * line, c, cover(uBand.x - d) * cover(d - uBand.y) * cover((uSpread * THIRD / 2. + .5 - near) * unit));
+}`
+
+export function setRing({ gl, at: spot }: ReturnType<typeof program>, { outer, band, spread, tone, at, left, hot, close, first, fill }: Ring) {
+  const wide = outer + (128 - outer) * close
+  gl.uniform1f(spot('uSpread'), spread)
+  gl.uniform3f(spot('uBand'), wide, wide - (band + (12 - band) * close), close)
+  gl.uniform3f(spot('uFill'), fill[0] / 255, fill[1] / 255, fill[2] / 255)
+  gl.uniform2f(spot('uTint'), 1 + (first[1] / 100 - 1) * tone, 0.5 + (first[2] / 100 - 0.5) * tone)
+  gl.uniform1f(spot('uAt'), at)
+  gl.uniform1f(spot('uLeft'), left)
+  gl.uniform1f(spot('uHot'), hot)
 }

@@ -62,7 +62,7 @@ export function board(stage: Stage, look: Look) {
         const kind = !stage.worth[i] ? 3 : held ? stage.laps[i] ? 5 : 4 : runs ? 1 : now - ran[i] < SHUT ? 2 : 0
         const part = held ? warm / GATHER : runs ? Math.max(stage.from[i] < 0 ? 0 : block / ring, stage.laps[i] - born[i]) / long : Math.max(0, 1 - (now - ran[i]) / SHUT)
         if (stage.worth[i] !== drawn[i] || changed) {
-          pic.set(face(stage, i, power), i * 4)
+          ;[pic[i * 4], pic[i * 4 + 1], pic[i * 4 + 2]] = face(stage, i, power)
           drawn[i] = stage.worth[i]
         }
         state[i * 4] = kind

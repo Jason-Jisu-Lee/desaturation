@@ -14,7 +14,7 @@ import { stageScreen } from '../ui/stage/stage'
 
 const look = looks.ink
 
-export async function begin() {
+export async function begin(at?: string) {
   await fonts
   const box = frame()
   let last: Stage | null = saved()
@@ -57,5 +57,7 @@ export async function begin() {
     })
   }
 
-  title()
+  if (!at || !last) title()
+  else if (at === 'shop') browse(last)
+  else play(last)
 }

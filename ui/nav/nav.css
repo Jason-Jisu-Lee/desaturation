@@ -1,4 +1,5 @@
 .corner {
+  position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -9,23 +10,21 @@
 
 .corner button,
 .options .leave {
-  width: 48px;
+  width: 40px;
   height: 48px;
   color: var(--dim);
+}
+
+.options .leave {
+  width: 48px;
 }
 
 .corner svg,
 .options .leave svg {
   display: block;
-  width: 30px;
+  width: 26px;
   margin: auto;
   fill: currentColor;
-  fill-rule: nonzero;
-}
-
-.corner .leave svg,
-.options .leave svg {
-  width: 28px;
 }
 
 .corner button:is(:hover, :focus-visible),

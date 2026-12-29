@@ -1,10 +1,6 @@
 .rows {
-  --most: 76px;
-  --gap: 24px;
-  --head: 88px;
   position: relative;
   grid-area: 2 / 2;
-  container-type: size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -15,27 +11,11 @@
 
 .rows h2 {
   flex: none;
-  padding-top: 24px;
+  padding-top: 16px;
   color: var(--dim);
   font: inherit;
   line-height: 32px;
   text-align: center;
-}
-
-.list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gap);
-  min-height: 0;
-  padding: 32px 0 8px;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.list.more {
-  mask: linear-gradient(#000 calc(100% - 64px), transparent);
 }
 
 .stage .row {
@@ -43,10 +23,11 @@
   position: relative;
   flex: none;
   width: 232px;
-  height: clamp(38px, round(down, (100cqh - var(--head)) / var(--rows) - var(--gap), 2px), var(--most));
+  height: 44px;
   background: var(--bg);
   box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge);
   color: var(--off);
+  font-size: 28px;
   outline: 0;
   cursor: default;
 }
@@ -82,9 +63,9 @@
   --step: round(down, 216px / var(--top), 1px);
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 12px;
   width: calc(var(--step) * var(--top) - 4px);
-  height: 8px;
+  height: 6px;
   translate: -50% 0;
   background: linear-gradient(90deg, currentColor calc(var(--step) * var(--n)), var(--line) 0);
   mask: linear-gradient(90deg, #000 calc(var(--step) - 2px), transparent 0) 0 0 / var(--step) 100%;
@@ -97,7 +78,7 @@
 .endless .level {
   left: auto;
   right: 12px;
-  top: -18px;
+  top: -14px;
   bottom: auto;
   width: auto;
   height: auto;
@@ -106,7 +87,7 @@
   background: var(--edge);
   color: var(--text);
   mask: none;
-  line-height: 32px;
+  line-height: 24px;
 }
 
 .endless.can:is(:hover, :focus-visible) .level {
@@ -153,38 +134,6 @@
   --edge: var(--accent);
 }
 
-.rows.tight {
-  --most: 50px;
-  --gap: 16px;
-  --head: 76px;
-}
-
-.tight h2 {
-  padding-top: 16px;
-}
-
-.low .rows.tight {
-  --head: 60px;
-}
-
 .low .rows h2 {
   padding-top: 8px;
-}
-
-.tight .list {
-  padding-top: 20px;
-}
-
-.stage .tight .row {
-  font-size: 28px;
-}
-
-.tight .row:not(.endless) .level {
-  bottom: 12px;
-  height: 6px;
-}
-
-.tight .endless .level {
-  top: -14px;
-  line-height: 24px;
 }

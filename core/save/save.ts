@@ -1,6 +1,8 @@
 import { newStage, type Stage } from '../rules/stage'
 
-const KEY = 'desaturation', lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started', 'far', 'runs'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
+export const KEY = 'desaturation'
+
+const lists = ['first', 'worth', 'laps', 'ticks', 'warm', 'on', 'started', 'far', 'runs'] as const, trim = (list: number[]) => list.map(v => Math.floor(v * 1e3) / 1e3)
 
 export const saved = (): Stage | null => {
   try {
@@ -20,5 +22,7 @@ export const wipe = () => {
 export const save = (s: Stage) => {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...s, from: undefined, laps: trim(s.laps), ticks: trim(s.ticks), warm: trim(s.warm), on: s.on.map(Number), started: s.started.map(Number), hue: Math.min(s.hue, 1e18) }))
-  } catch {}
+  } catch {
+    dispatchEvent(new Event('unsaved'))
+  }
 }

@@ -1,38 +1,30 @@
-const INK = '#08090d', W = 204, H = 80, WIDE = 1024, HIGH = 2048, ACROSS = Math.floor(WIDE / W), MANY = 60
+const CHARS = '-0123456789.kMBTQ'
 
-export type Stamp = { x: number, y: number, w: number, h: number }
+export const SIZES = [1, 1.5, 2, 3], W = 60, H = 80, PAD = 9
 
-export type Sheet = ReturnType<typeof stamps>
+export type Text = { codes: [number, number], wide: number }
+
+export const widthOf = ({ wide }: Text, size: number) => 2 * Math.ceil(size * (wide / 2 + 3))
 
 export function stamps() {
-  const el = document.createElement('canvas'), known = new Map<string, Stamp>()
-  let added = true
-  el.width = WIDE
-  el.height = HIGH
-  const g = el.getContext('2d')!
+  const el = Object.assign(document.createElement('canvas'), { width: CHARS.length * W, height: SIZES.length * H }), g = el.getContext('2d')!, wide: number[] = []
+  g.fillRect(0, 0, el.width, el.height)
+  Object.assign(g, { textBaseline: 'middle', globalCompositeOperation: 'lighter', strokeStyle: '#f00', fillStyle: '#0f0' })
+  SIZES.forEach((size, row) => {
+    Object.assign(g, { font: `${size * 56 / 3}px 'Jersey 10', monospace`, lineWidth: size * 4 })
+    ;[...CHARS].forEach((c, i) => {
+      const at = [c, i * W + PAD, row * H + Math.ceil(size * 13)] as const
+      wide[i] = g.measureText(c).width / size
+      g.strokeText(...at)
+      g.fillText(...at)
+    })
+  })
   return {
     el,
-    fresh() {
-      const was = added
-      added = false
-      return was
-    },
-    trim() {
-      if (known.size < MANY) return
-      known.clear()
-      g.clearRect(0, 0, WIDE, HIGH)
-    },
-    get(text: string, tint: string, size: number): Stamp {
-      const key = text + tint + size, old = known.get(key)
-      if (old) return old
-      const x = known.size % ACROSS * W, y = Math.floor(known.size / ACROSS) * H
-      Object.assign(g, { font: `${size * 56 / 3}px 'Jersey 10', monospace`, textAlign: 'center', textBaseline: 'middle', lineJoin: 'miter', lineWidth: size * 4, strokeStyle: INK, fillStyle: tint })
-      const w = Math.min(W, 2 * Math.ceil(g.measureText(text).width / 2 + size * 3)), h = 2 * Math.ceil(size * 13), stamp = { x, y, w, h }
-      g.strokeText(text, x + w / 2, y + h / 2)
-      g.fillText(text, x + w / 2, y + h / 2)
-      known.set(key, stamp)
-      added = true
-      return stamp
+    wide,
+    read(text: string): Text {
+      const spots = [...text].map(c => CHARS.indexOf(c)), pack = (from: number) => spots.slice(from, from + 4).reduce((sum, n, k) => sum + (n + 1) * 32 ** k, 0)
+      return { codes: [pack(0), pack(4)], wide: spots.reduce((sum, n) => sum + wide[n], 0) }
     },
   }
 }

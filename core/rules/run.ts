@@ -1,7 +1,7 @@
 import { next } from './next.ts'
 import { GATHER, kept, stats, type Stage } from './stage.ts'
 
-const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
+const PART = 1, SPARE = 200, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
 
 export type Hit = (i: number, hue: number, auto: boolean, kind: number) => void
 
@@ -51,6 +51,7 @@ function start(s: Stage, i: number, from: number) {
   const { auto, beam } = stats(s)
   if (!s.started[i]) align(s, i)
   s.started[i] = true
+  s.lead = i
   s.far[i] = from < 0 ? 0 : s.far[from] + Math.abs(i % s.w - from % s.w) + Math.abs(Math.floor(i / s.w) - Math.floor(from / s.w))
   if (from >= 0 && auto) return
   s.on[i] = true
@@ -58,18 +59,35 @@ function start(s: Stage, i: number, from: number) {
   s.warm[i] = from < 0 || !beam ? GATHER : 0
 }
 
+const alive = (s: Stage, i: number) => s.started[i] && s.worth[i] > 0
+
+export function ready(s: Stage, i: number) {
+  if (s.started[i] || !s.worth[i]) return s.worth[i] > 0
+  if (s.lead >= 0 && !alive(s, s.lead)) s.lead = s.started.findIndex((_, k) => alive(s, k))
+  return s.lead < 0
+}
+
+export function nearest(s: Stage, i: number) {
+  const far = (k: number) => Math.hypot(k % s.w - i % s.w, Math.floor(k / s.w) - Math.floor(i / s.w))
+  return s.started.reduce((best, _, k) => alive(s, k) && far(k) < far(best) ? k : best, s.lead)
+}
+
 export function press(s: Stage, i: number) {
-  if (s.on[i] || !s.worth[i]) return false
+  if (s.on[i] || !ready(s, i)) return false
   start(s, i, -1)
   return true
 }
 
 export function step(s: Stage, dt: number, told?: Hit, roll = Math.random) {
-  const parts = Math.min(PARTS, Math.ceil(dt / PART))
-  if (parts > 1) {
-    for (let k = 0; k < parts; k++) step(s, dt / parts, told, roll)
-    return
+  const until = performance.now() + SPARE
+  while (dt > 0) {
+    const part = performance.now() < until ? Math.min(dt, PART) : dt
+    move(s, part, told, roll)
+    dt -= part
   }
+}
+
+function move(s: Stage, dt: number, told: Hit | undefined, roll: () => number) {
   const now = stats(s), { lap, spread, count, auto, sync } = now, caught: [number, number][] = [], idle = (i: number) => !(auto ? s.started : s.on)[i]
   const beat = s.beat + dt / lap
   if (sync) s.beat = beat % 1

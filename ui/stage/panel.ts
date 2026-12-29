@@ -1,24 +1,30 @@
 import './panel.css'
+import './list.css'
 import { buy, costOf, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
 
-const STEPS = 60, ROOM = 100
+const STEPS = 60, EDGE = 32
 
 export function panel(stage: Stage, glow: boolean, bought: () => void) {
   const el = document.createElement('div'), list = document.createElement('div'), box = tip(stage)
-  const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 8)
+  const unseen: (() => void)[] = []
+  let info = box.hide
+  const ends = () => {
+    list.classList.toggle('above', list.scrollTop > 8)
+    list.classList.toggle('below', list.scrollTop + list.clientHeight < list.scrollHeight - 8)
+  }
   el.className = 'rows'
   el.innerHTML = '<h2>Software</h2>'
   el.append(list)
-  el.style.setProperty('--rows', String(offered(stage).length))
-  new ResizeObserver(() => el.classList.toggle('tight', el.clientHeight / offered(stage).length < ROOM)).observe(el)
+  new ResizeObserver(ends).observe(list)
   list.className = 'list'
   list.onscroll = () => {
-    box.hide()
-    more()
+    info()
+    ends()
   }
+  list.onmouseleave = () => unseen.splice(0).forEach(enter => enter())
   const updates = offered(stage).map(u => {
     const row = document.createElement('button')
     row.className = u.top ? 'row' : 'row endless'
@@ -35,12 +41,21 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     row.onkeydown = e => {
       if (e.repeat && e.key !== 'Tab') e.preventDefault()
     }
-    row.onfocus = () => box.show(u, row)
+    const tell = () => (info = () => box.show(u, row))()
+    row.onfocus = tell
     row.onmouseenter = () => {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      box.show(u, row)
+      tell()
     }
-    row.onmouseleave = row.onblur = box.hide
+    row.onmouseleave = row.onblur = () => (info = box.hide)()
+    const spot = () => {
+      const top = row.offsetTop - list.offsetTop
+      return Math.min(top - EDGE, Math.max(list.scrollTop, top + row.offsetHeight + 8 - list.clientHeight))
+    }
+    const enter = () => {
+      list.scrollTop = spot()
+      row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
+    }
     const place = () => stage.seen.indexOf(u.id)
     let later = place() < 0
     row.style.order = String(place())
@@ -50,8 +65,8 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
         later = false
         row.style.order = String(place())
         row.classList.remove('later')
-        list.scrollTop = list.scrollHeight
-        row.animate([{ clipPath: 'inset(-8px 50%)', filter: 'brightness(4)' }, { clipPath: 'inset(-8px)', filter: 'brightness(4)', offset: 0.5 }, { clipPath: 'inset(-8px)', filter: 'none' }], { duration: 480, easing: 'steps(8)' })
+        if (list.matches(':hover') && spot() !== list.scrollTop) unseen.push(enter)
+        else enter()
       }
       row.classList.toggle('later', later)
       if (later) row.style.order = '99'
@@ -69,7 +84,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     tip: box.el,
     update() {
       updates.forEach(update => update())
-      more()
+      ends()
       box.update()
     },
   }

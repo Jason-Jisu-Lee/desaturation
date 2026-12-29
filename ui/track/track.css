@@ -1,0 +1,32 @@
+.track {
+  position: absolute;
+  right: 100%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 8px;
+  color: var(--dim);
+  font-size: 28px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.track i {
+  width: 4px;
+  height: 20px;
+  background: var(--accent);
+  transform-origin: bottom;
+  translate: 0 -3px;
+  scale: 1 0.5;
+}
+
+.track i:nth-child(even) {
+  scale: 1 0.8;
+}
+
+.track span {
+  max-width: 244px;
+  margin-left: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
