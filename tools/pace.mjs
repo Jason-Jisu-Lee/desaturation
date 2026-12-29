@@ -1,4 +1,4 @@
-import { buy, costOf, locked, reveal, topped } from '../core/rules/buy.ts'
+import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
 import { press, step } from '../core/rules/run.ts'
 import { firstStage, kept, offered, stats } from '../core/rules/stage.ts'
 
@@ -37,7 +37,7 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
     for (const u of reveal(s)) tell(t, `sees ${u.name}`)
     if ((wait -= DT) > 0) continue
     reach = s.worth.reduce((sum, w, i) => sum + (w && s.started[i] ? kept(s, i) ** 2 : 0), 0)
-    const want = offered(s).filter(u => s.seen.includes(u.id) && !topped(s, u) && !locked(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
+    const want = offered(s).filter(u => s.seen.includes(u.id) && !topped(s, u)).sort((a, b) => value(b) / costOf(s, b) - value(a) / costOf(s, a))[0]
     if (!want || !buy(s, want)) continue
     gap = Math.max(gap, t - (bought.at(-1) ?? 0))
     bought.push(t)

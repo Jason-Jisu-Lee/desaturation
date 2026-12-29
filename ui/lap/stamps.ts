@@ -1,4 +1,4 @@
-const INK = '#08090d', W = 128, H = 60, WIDE = 1024, HIGH = 2048, ACROSS = WIDE / W, MANY = 100
+const INK = '#08090d', W = 204, H = 80, WIDE = 1024, HIGH = 2048, ACROSS = Math.floor(WIDE / W), MANY = 60
 
 export type Stamp = { x: number, y: number, w: number, h: number }
 

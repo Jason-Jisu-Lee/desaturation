@@ -1,5 +1,5 @@
 import './panel.css'
-import { buy, costOf, locked, topped } from '../../core/rules/buy'
+import { buy, costOf, topped } from '../../core/rules/buy'
 import { found, offered, type Stage } from '../../core/rules/stage'
 import { short } from '../../core/rules/short'
 import { tip } from './tip'
@@ -35,7 +35,7 @@ export function panel(stage: Stage, glow: boolean, bought: () => void) {
     let later = place() < 0
     row.style.order = String(place())
     return () => {
-      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : locked(stage, u) ? 0 : Math.min(1, stage.hue / costOf(stage, u))
+      const n = stage.levels[u.id], own = topped(stage, u), part = own ? 1 : Math.min(1, stage.hue / costOf(stage, u))
       if (later && place() >= 0) {
         later = false
         row.style.order = String(place())

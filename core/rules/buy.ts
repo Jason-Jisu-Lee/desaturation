@@ -6,11 +6,9 @@ export const costOf = (s: Stage, u: Upgrade) => Math.round(u.cost * (u.growth ??
 
 export const topped = (s: Stage, u: Upgrade) => s.levels[u.id] === u.top
 
-export const locked = (s: Stage, u: Upgrade) => !!u.needs && !s.levels[u.needs]
-
 export function buy(s: Stage, u: Upgrade) {
   const cost = costOf(s, u)
-  if (topped(s, u) || locked(s, u) || !(s.hue >= cost)) return false
+  if (topped(s, u) || !(s.hue >= cost)) return false
   s.hue -= cost
   s.levels[u.id]++
   if (u.id === 'auto' || u.id === 'sync') s.ticks.forEach((_, i) => align(s, i))

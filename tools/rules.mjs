@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parts, upgrades } from '../data/upgrades.ts'
-import { buy, costOf, locked, reveal, topped } from '../core/rules/buy.ts'
+import { buy, costOf, reveal, topped } from '../core/rules/buy.ts'
 import { hit, press, step } from '../core/rules/run.ts'
 import { full, install, onSale, priceOf } from '../core/rules/shop.ts'
 import { GATHER, black, enter, firstStage, found, kept, newStage, offered, settle, stats, tutorial } from '../core/rules/stage.ts'
@@ -41,7 +41,6 @@ assert.equal(click.worth[0], before - 4)
 
 for (const u of upgrades) {
   const s = rich(one([245, 84, 63])), cost = costOf(s, u)
-  if (u.needs) assert.ok(locked(s, u) && !buy(s, u) && (s.levels[u.needs] = 1))
   const was = stats(s)
   assert.ok(buy(s, u))
   assert.equal(s.hue, 1e15 - cost)
@@ -65,7 +64,7 @@ const buffered = (buffer, size, direct = 0) => {
   Object.assign(s.levels, { auto: 1, hue: 9, buffer, size })
   s.perm.direct = direct
   s.started[0] = true
-  for (let k = 0; k < 90 * 60; k++) step(s, 1 / 60, (i, hue) => hues.push(hue), () => 1)
+  for (let k = 0; k < 90 * 60; k++) step(s, 1 / 60, (i, hue, own, full) => hues.push(hue) && assert.equal(full, hue > 10), () => 1)
   return hues
 }
 for (const [buffer, size, every, hue] of [[1, 0, 20, 20], [2, 0, 19, 20], [16, 0, 5, 20], [16, 8, 5, 100]]) buffered(buffer, size).forEach((n, k) => assert.equal(n, (k + 1) % every ? 10 : hue))
@@ -96,7 +95,7 @@ assert.ok(!both.on[0] && press(both, 0))
 const first = firstStage()
 assert.ok(tutorial(first))
 assert.deepEqual(offered(first).map(u => u.id), ['speed', 'hue', 'auto', 'buffer', 'size'])
-for (const [name, seen] of [['speed', 1], ['speed', 2], ['hue', 2], ['hue', 3], ['auto', 3], ['hue', 3], ['hue', 3], ['hue', 5]]) {
+for (const [name, seen] of [['speed', 1], ['speed', 2], ['hue', 2], ['hue', 3], ['auto', 3], ['hue', 3], ['hue', 3], ['hue', 4], ['buffer', 5]]) {
   assert.ok(buy(rich(first), id(name)))
   reveal(first)
   assert.ok(!reveal(first).length)

@@ -3,7 +3,7 @@ import { GATHER, kept, stats, type Stage } from './stage.ts'
 
 const PART = 1, PARTS = 600, HUES = 256, SATS = 101, FEW = 8, SIZES = [1, HUES, HUES * SATS]
 
-export type Hit = (i: number, hue: number, auto: boolean) => void
+export type Hit = (i: number, hue: number, auto: boolean, full: boolean) => void
 
 export const gathering = (s: Stage, i: number) => s.on[i] && s.warm[i] < GATHER
 
@@ -21,8 +21,9 @@ function learn(s: Stage, i: number, hue: number) {
 export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, every, size } = stats(s), n = 1, roll = Math.random, auto = false) {
   let times = n > FEW ? n + Math.round(n * double) : n
   if (double && n <= FEW) for (let k = 0; k < n; k++) if (roll() < double) times++
+  const full = Math.floor((s.runs[i] + n) / every)
   if (every < Infinity) {
-    times *= 1 + Math.floor((s.runs[i] + n) / every) * (size - 1) / n
+    times *= 1 + full * (size - 1) / n
     s.runs[i] = (s.runs[i] + n) % every
   }
   let hue = Math.min(s.worth[i], Math.round(Math.max(1, Math.round(gain * kept(s, i))) * times))
@@ -31,7 +32,7 @@ export function hit(s: Stage, i: number, told: Hit = () => {}, { gain, double, e
   s.hue += hue
   for (const [k, size] of SIZES.entries()) s.gone[k] += Math.floor(was / size) - Math.floor(now / size)
   if (!s.worth[i]) stop(s, i)
-  told(i, hue, auto)
+  told(i, hue, auto, full > 0)
 }
 
 function stop(s: Stage, i: number) {

@@ -70,8 +70,8 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     stage.on.fill(false)
   }
   const few = () => tiles.eye.few()
-  const count = (i: number, hue: number, auto: boolean) => {
-    if (!auto || few()) air.count(i, hue, auto)
+  const count = (i: number, hue: number, auto: boolean, full: boolean) => {
+    if (!auto || few()) air.count(i, hue, auto, full)
   }
   const click = (i: number) => {
     if (press(stage, i)) air.blink(i, was, Math.min(1, 5 * stats(stage).lap))

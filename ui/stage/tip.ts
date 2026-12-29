@@ -2,7 +2,7 @@ import './tip.css'
 import type { Upgrade } from '../../data/upgrades'
 import { short } from '../../core/rules/short'
 import { arrow } from './icon'
-import { costOf, locked, topped } from '../../core/rules/buy'
+import { costOf, topped } from '../../core/rules/buy'
 import { effectOf, stats, type Stage } from '../../core/rules/stage'
 
 export function tip(stage: Stage) {
@@ -16,7 +16,7 @@ export function tip(stage: Stage) {
     const at = (more: number) => short(+effectOf(stage, id, more).toFixed(2)) + unit
     const value = word && Number.isFinite(effectOf(stage, id)) ? `<p class="value">${at(0)}${own ? '' : `${arrow}<b>${at(1)}</b>`} ${word}</p>` : ''
     const now = stats(stage), lap = +now.lap.toPrecision(2), about = tip.replace('{gain}', short(now.gain)).replace('{lap}', `${lap} second${lap === 1 ? '' : 's'}`).replace('{every}', String(effectOf(stage, 'buffer', level ? 0 : 1))).replace('{times}', String(now.size))
-    const text = `<p>${about}</p>${value}<p class="price"><span class="${!own && !locked(stage, on) && stage.hue >= cost ? 'can' : ''}">${own ? 'Max level' : locked(stage, on) ? 'Needs Buffer' : `Cost: ${short(cost)} hue`}</span><span>Level ${level}${top ? '/' + top : ''}</span></p>`
+    const text = `<p>${about}</p>${value}<p class="price"><span class="${!own && stage.hue >= cost ? 'can' : ''}">${own ? 'Max level' : `Cost: ${short(cost)} hue`}</span><span>Level ${level}${top ? '/' + top : ''}</span></p>`
     if (text !== was) el.innerHTML = was = text
   }
   return {
