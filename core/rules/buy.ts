@@ -20,8 +20,10 @@ export function buy(s: Stage, u: Upgrade) {
 }
 
 export function reveal(s: Stage) {
-  const list = offered(s), before = list[s.seen - 1] === found(s) ? list[0] : list[s.seen - 1]
-  if (!list[s.seen] || s.levels[before.id] < Math.min(OPENS, before.top ?? OPENS)) return false
+  const list = offered(s), more = list[s.seen], last = list[s.seen - 1]
+  if (!more) return false
+  const before = list.find(u => u.id === more.after) ?? (last === found(s) ? list[0] : last)
+  if (s.levels[before.id] < Math.min(OPENS, before.top ?? OPENS)) return false
   s.seen++
   return true
 }

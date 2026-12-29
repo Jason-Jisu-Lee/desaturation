@@ -57,7 +57,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
 
   const show = () => {
     hue.set(told = stage.hue)
-    reveal(stage)
+    while (reveal(stage));
     side.update()
   }
   const give = (e: Event) => {
@@ -68,7 +68,11 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     stage.worth.fill(0)
     stage.on.fill(false)
   }
-  const flash = (i: number, _: number, auto: boolean) => auto || air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
+  const few = () => tiles.eye.few()
+  const flash = (i: number, hue: number, auto: boolean) => {
+    if (!auto) air.blink(i, was, Math.min(1, 5 * stats(stage).lap))
+    if (!auto || few()) air.count(i, hue, auto)
+  }
   const follow = () => box = { ...tiles.eye.box, y: tiles.eye.box.y + TOP }
   const size = () => {
     const { w, h, scale: k } = fit(el)
@@ -101,7 +105,7 @@ export function stageScreen(stage: Stage, look: Look, fresh: boolean, exits: Exi
     tiles.draw(now)
     follow()
     mouse.aim()
-    air.draw(now, box, mouse.hover)
+    air.draw(now, box, mouse.hover, few())
     read.draw(mouse.over, box)
     if (stage.hue !== told) show()
     if (stage.known > known) learned(el, known = stage.known)

@@ -126,3 +126,22 @@
 .stage .row.new {
   --edge: var(--accent);
 }
+
+.low .rows {
+  gap: 18px;
+  padding-top: 32px;
+}
+
+.stage.low .row {
+  height: 50px;
+}
+
+.low .row:not(.endless) .level {
+  bottom: 12px;
+  height: 6px;
+}
+
+.low .endless .level {
+  top: -14px;
+  line-height: 24px;
+}

@@ -107,7 +107,7 @@ export function opening(look: Look, done: (stage: Stage, from: number[]) => void
       g.clearRect(x - CELL / 2, y - CELL / 2, CELL, CELL)
       if (now > built + OPEN) return close()
     }
-    air.draw(now, box(), -1)
+    air.draw(now, box(), -1, true)
     el.style.cursor = dark().length || drains(now) && aimed() ? 'pointer' : ''
     if (built === Infinity && now > left + CLOSE + 0.1) {
       const [x, y] = middleOf(w, h)

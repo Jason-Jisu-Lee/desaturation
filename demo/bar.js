@@ -1,6 +1,6 @@
 {
   const nav = document.querySelector('nav'), game = Object.assign(document.createElement('iframe'), { src: 'game.html?' + Date.now() })
-  const open = picks.filter(p => !p.picked), saved = location.hash.slice(1).split(',').map(Number), now = { tiles: saved[0] || 5 }
+  const open = picks.filter(p => !p.picked), saved = location.hash.slice(1).split(',').map(Number), now = { tiles: saved[0] || 1 }
   open.forEach((p, i) => now[p.key] = saved[i + 1] ?? p.start)
   const send = again => {
     history.replaceState(0, '', '#' + Object.values(now).join())

@@ -1,7 +1,6 @@
 import { load } from '../../core/boards/boards'
 import { press } from '../../core/rules/run'
 import { enter, firstStage, newStage, type Kept } from '../../core/rules/stage'
-import { sign } from '../../ui/board/sign'
 import { looks } from '../../data/colors'
 import { fonts } from '../../ui/look/font'
 import { opening } from '../../ui/opening/opening'
@@ -16,23 +15,21 @@ async function pick(side: number) {
 
 export async function tryout() {
   let close = () => {}, side = 1
-  const start = async (fresh = false) => {
+  const start = async () => {
     const s = await pick(side), all = s.worth.map(() => true)
     close()
-    const big = side > 5
-    if (side > 1 || !fresh) {
-      Object.assign(s, { hue: 500, seen: side > 1 ? 5 : 3, perm: { direct: +big, double: 0, limit: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, sync: 0 } })
+    if (side > 1) {
+      const big = side > 5
+      Object.assign(s, { hue: 500, seen: 7, perm: { direct: +big, double: 0, limit: 0 }, levels: { hue: 10, spread: big ? 40 : 10, speed: 2, auto: 1, autoSpeed: 4, autoHue: 10, sync: 0 } })
       press(s, (all.length - 1) / 2 + (side % 2 ? 0 : side / 2) | 0)
     }
     close = stageScreen(s, look, true, exits)
   }
-  const exits = { shop: () => start(), menu: () => start(), reset: () => start() }
+  const exits = { shop: start, menu: start, reset: start }
   await fonts
-  addEventListener('message', ({ data: { tiles, opening: lights, sign: kind, again } }) => {
-    sign.kind = kind
-    if (again === 'sign') return
+  addEventListener('message', ({ data: { tiles, opening: lights, again } }) => {
     side = again === 'opening' ? 1 : tiles
-    if (again !== 'opening' || !lights) return start(again === 'opening')
+    if (again !== 'opening' || !lights) return start()
     close()
     close = opening(look, (stage, from) => close = stageScreen(stage, look, false, exits, from))
   })

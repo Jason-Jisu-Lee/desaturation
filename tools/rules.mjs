@@ -48,8 +48,16 @@ for (const u of upgrades) {
   if (u.top) assert.ok(!buy(s, u))
   assert.ok(!buy(Object.assign(one([1, 1, 1]), { hue: cost - 1 }), u))
 }
-const lapAt = level => stats(Object.assign(one([1, 1, 1]), { levels: { hue: 0, speed: level, auto: 0, spread: 0, sync: 0 } })).lap
+const at = level => {
+  const s = one([1, 1, 1])
+  Object.assign(s.levels, { speed: level, autoSpeed: level, autoHue: level })
+  return stats(s)
+}
+const lapAt = level => at(level).lap, waitAt = level => at(level).wait
 assert.deepEqual([0, 1, 2, 24].map(lapAt), [2, 200 / 125, 200 / 156, 200 / 21176])
+assert.deepEqual([0, 1, 24].map(waitAt), [3, 300 / 125, 300 / 21176])
+assert.deepEqual([0, 1, 25].map(n => at(n).autoGain), [1, 2, 26])
+assert.equal(at(5).gain, 1)
 assert.equal(upgrades.find(u => u.id === 'hue').top, 25)
 
 const auto = one([245, 84, 63])
@@ -58,26 +66,24 @@ run(auto, 3)
 assert.equal(run(auto, 30).length, 0)
 buy(rich(auto), id('auto'))
 assert.ok(!auto.on[0] && auto.started[0])
-assert.equal(run(auto, 30.01).length, 15)
+assert.equal(run(auto, 30.01).length, 10)
 const both = one([245, 84, 63]), kinds = []
 both.levels.auto = 1
 assert.equal(run(both, 10).length, 0)
 press(both, 0, (i, hue, own) => kinds.push(own))
 assert.ok(both.on[0] && !press(both, 0))
-for (let k = 0; k < 126; k++) step(both, 1 / 60, (i, hue, own) => kinds.push(own))
+for (let k = 0; k < 186; k++) step(both, 1 / 60, (i, hue, own) => kinds.push(own))
 assert.deepEqual(kinds, [false, true])
 assert.ok(!both.on[0] && press(both, 0))
 
 const first = firstStage()
 assert.ok(tutorial(first))
-assert.deepEqual(offered(first).map(u => u.id), ['speed', 'hue', 'auto'])
-offered(first).forEach((u, i, list) => {
-  assert.equal(first.seen, i + 1)
-  assert.ok(!reveal(rich(first)))
-  assert.ok(buy(rich(first), u))
-  if (!list[i + 1]) return
-  assert.ok(!reveal(first) && buy(rich(first), u) && reveal(first))
-})
+assert.deepEqual(offered(first).map(u => u.id), ['speed', 'hue', 'auto', 'autoSpeed', 'autoHue'])
+for (const [name, seen] of [['speed', 1], ['speed', 2], ['hue', 2], ['hue', 3], ['auto', 5]]) {
+  assert.ok(buy(rich(first), id(name)))
+  while (reveal(first));
+  assert.equal(first.seen, seen, name)
+}
 settle(first)
 assert.equal(first.pixels, 0)
 first.worth[0] = 0
@@ -104,7 +110,7 @@ assert.ok(!topOf(first, id('speed')) && topOf(first, id('auto')) === 1)
 
 const student = firstStage(), seen = []
 student.levels.auto = 1
-student.levels.hue = 69
+student.levels.autoHue = 199
 press(student, 0)
 for (let k = 0; k < 4e4 && student.known < 2; k++) {
   const was = student.known
@@ -121,17 +127,17 @@ const sum = (levels, double, seconds) => {
   run(s, seconds, Math.random)
   return s.hue
 }
-assert.ok(Math.abs(sum({ speed: 24 }, 0, 10) - 10 / lapAt(24)) < 3)
-assert.ok(Math.abs(sum({ speed: 24 }, 10, 10) / 15 * lapAt(24) - 1) < 0.08)
-assert.ok(Math.abs(sum({ speed: 40 }, 10, 5) / 7.5 * lapAt(40) - 1) < 0.03)
+assert.ok(Math.abs(sum({ autoSpeed: 24 }, 0, 10) - 10 / waitAt(24)) < 3)
+assert.ok(Math.abs(sum({ autoSpeed: 24 }, 10, 10) / 15 * waitAt(24) - 1) < 0.08)
+assert.ok(Math.abs(sum({ autoSpeed: 40 }, 10, 5) / 7.5 * waitAt(40) - 1) < 0.03)
 
 const grid = (board, levels = {}, direct = false) => {
   const s = enter(newStage(3, 3, Array(9).fill([245, 84, 63])), board, { reach: board, pixels: 0, known: 2, perm: { direct: +direct, double: 0, limit: 0 } })
   Object.assign(s.levels, levels)
   return s
 }
-assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto'])
-assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'spread'])
+assert.deepEqual(offered(grid(1)).map(u => u.id), ['speed', 'spread', 'hue', 'auto', 'autoSpeed', 'autoHue'])
+assert.deepEqual(offered(grid(2, {}, true)).map(u => u.id), ['speed', 'sync', 'hue', 'auto', 'autoSpeed', 'autoHue', 'spread'])
 assert.deepEqual([1, 2, 3].map(n => found(grid(n))?.id), ['spread', 'sync', undefined])
 assert.deepEqual([1, 2, 3].map(n => grid(n).seen), [2, 2, 1])
 assert.equal(Math.round(stats(grid(1)).lap / stats(grid(1, {}, true)).lap), 5)
@@ -170,7 +176,7 @@ for (const i of [0, 4, 8]) {
 buy(rich(loose), id('sync'))
 press(loose, 2)
 const beats = []
-for (let k = 0; k < 600; k++) {
+for (let k = 0; k < 1200; k++) {
   const now = []
   step(loose, 1 / 60, i => now.push(i))
   if (now.length) beats.push(now.length)
