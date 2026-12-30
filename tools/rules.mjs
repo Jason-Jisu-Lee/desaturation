@@ -353,7 +353,7 @@ assert.deepEqual([wired.levels.auto, wired.hide, firstStage().levels.auto, first
 press(wired, 4)
 assert.ok(run(wired, 10).length > 3)
 assert.equal(firstStage().worth[0], 767)
-assert.deepEqual([767, 511, 255, 0].map(w => shade(Object.assign(firstStage(), { worth: [w] }), 0)), [[255, 70, 35], [255, 35, 35], [255, 0, 35], [0, 0, 0]])
+assert.deepEqual([767, 511, 255, 0].map(w => shade(Object.assign(firstStage(), { worth: [w] }), 0)), [[255, 2, 35], [255, 1, 35], [255, 0, 35], [0, 0, 0]])
 
 assert.equal(JSON.parse(readFileSync('assets/art/desaturation_grid_stages.json', 'utf8')).stages.length, 45)
 console.log('rules ok')

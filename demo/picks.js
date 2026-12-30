@@ -6,5 +6,4 @@ const picks = [
   { key: 'title', title: 'front page colors', options: ['Now', 'Smooth', 'Reel', 'Light', 'Blocks'], picked: 'Blocks' },
   { key: 'panel', title: 'upgrade panel', options: ['Now', 'Big'], picked: 'Now' },
   { key: 'dark', title: 'front page, while it changes', options: ['Now', 'Slightly darker', 'Darker'], start: 1, front: true },
-  { key: 'sat', title: 'first pixel, saturation', options: ['Now (2, stronger)', '5, true color', '5, stronger'], start: 1, tiles: 1 },
 ]

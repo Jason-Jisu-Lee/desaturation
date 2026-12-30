@@ -8,7 +8,7 @@
     game.contentWindow?.postMessage({ ...now, key }, '*')
     for (const b of nav.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.front === now.front && now[b.dataset.key] === +b.dataset.n)
   }
-  const row = (key, title, names, front = 0, tiles) => {
+  const row = (key, title, names, front = 0) => {
     const line = document.createElement('p')
     line.append(Object.assign(document.createElement('b'), { textContent: title }))
     for (const [name, n] of names) {
@@ -16,7 +16,7 @@
         textContent: name,
         onclick() {
           const away = now.front !== front
-          Object.assign(now, { [key]: n, front }, tiles && { tiles })
+          Object.assign(now, { [key]: n, front })
           if (away) show()
           else send(key)
         },
@@ -27,7 +27,7 @@
     nav.append(line)
   }
   row('tiles', 'grid', [1, 3, 5, 25, 75, 125, 250].map(n => [n > 1 ? n + ' × ' + n : '1', n]))
-  for (const p of open) row(p.key, p.title, p.options.map((name, n) => [name, n]), +!!p.front, p.tiles)
+  for (const p of open) row(p.key, p.title, p.options.map((name, n) => [name, n]), +!!p.front)
   addEventListener('message', () => send())
   show()
   document.body.append(game)
