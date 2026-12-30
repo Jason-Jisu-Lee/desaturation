@@ -9,6 +9,7 @@ import { fadeIn, fadeOut } from '../ui/look/fade'
 import { fonts } from '../ui/look/font'
 import { opening } from '../ui/opening/opening'
 import { front } from '../ui/screens/front'
+import { arrive } from '../ui/screens/arrive'
 import { shop } from '../ui/shop/shop'
 import { stageScreen } from '../ui/stage/stage'
 
@@ -28,6 +29,7 @@ export async function begin(at?: string) {
     }))
     box.replaceChildren(page)
     snap(page)
+    arrive(page)
     fadeIn(page)
   }
 

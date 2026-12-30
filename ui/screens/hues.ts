@@ -1,11 +1,10 @@
-const TURN = Math.PI * 2, FULL = [0.76, 0.16], SAME = [236, 235, 230], TURNS = [0.8, 0.93], STEPS = 1024
+const TURN = Math.PI * 2, BRIGHT = 0.76, RICH = 0.16, SAME = [236, 235, 230], TURNS = [0.8, 0.93], STEPS = 1024
 
 const linear = (v: number) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, curve = (v: number) => v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055
 
-export const part = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)))
-export const smooth = (k: number) => k * k * (3 - 2 * k)
-export const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k)
-export const css = (c: number[]) => `rgb(${c.map(Math.round).join()})`
+const part = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)))
+const smooth = (k: number) => k * k * (3 - 2 * k)
+const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k)
 export const parse = (color: string) => color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
 
 function toLch(color: number[]) {
@@ -29,10 +28,10 @@ function kept(f: (u: number) => number[]) {
   }
 }
 
-export function journey(face: number[], ink: number[], most: number, start: number) {
-  const [L, C, h] = toLch(face), turns = most - ((h / TURN + most - start) % 1 + 1) % 1, light = (u: number) => FULL[0] + (L - FULL[0]) * smooth(part(u, 0.76, 1))
+export function journey(face: number[], ink: number[], most: number, start: number, dark: number) {
+  const [L, C, h] = toLch(face), turns = most - ((h / TURN + most - start) % 1 + 1) % 1, from = BRIGHT - dark, light = (u: number) => from + (L - from) * smooth(part(u, 0.76, 1))
   return {
-    face: kept(u => u >= 1 ? face : fromLch(light(u), FULL[1] + (C - FULL[1]) * smooth(part(u, 0.5, 0.78)), h + (1 - u) * turns * TURN)),
+    face: kept(u => u >= 1 ? face : fromLch(light(u), RICH + (C - RICH) * smooth(part(u, 0.5, 0.78)), h + (1 - u) * turns * TURN)),
     ink: kept(u => mix(SAME, ink, smooth(part(u, TURNS[0], TURNS[1])))),
   }
 }

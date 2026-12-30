@@ -5,14 +5,10 @@ import { fadeIn, fadeOut } from '../../ui/look/fade'
 import { fonts } from '../../ui/look/font'
 import { opening } from '../../ui/opening/opening'
 import { front } from '../../ui/screens/front'
+import { arrive } from '../../ui/screens/arrive'
 import { stageScreen } from '../../ui/stage/stage'
-import { blocks } from './blocks'
-import { light } from './light'
-import { reel } from './reel'
-import { show } from './show'
-import { smooth } from './smooth'
 
-const DESIGNS = [null, smooth, reel, light, blocks], again = () => location.reload()
+const DARK = [0, 0.1, 0.2], again = () => location.reload()
 
 export async function titles() {
   await fonts
@@ -25,12 +21,12 @@ export async function titles() {
         box.replaceChildren()
         opening(looks.ink, stage => stageScreen(stage, looks.ink, true, { shop: again, menu: again, reset: again }, true))
       })
-    }), design = DESIGNS[n]
+    })
     box.replaceChildren(page)
     snap(page)
-    if (design) show(page, design)
+    arrive(page, DARK[n])
     fadeIn(page)
   }
-  addEventListener('message', ({ data }) => left ? again() : play(data.title))
+  addEventListener('message', ({ data }) => left ? again() : play(data.dark))
   parent.postMessage('ready', '*')
 }
