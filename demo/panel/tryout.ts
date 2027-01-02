@@ -30,7 +30,6 @@ export async function tryout() {
   const exits = { shop: start, menu: start, reset: start }
   await fonts
   addEventListener('message', ({ data }) => {
-    if (close && data.key === 'dark') return
     side = data.tiles
     start()
   })

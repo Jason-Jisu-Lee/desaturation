@@ -4,13 +4,13 @@ import { journey, parse } from './hues'
 const SIDE = 72, FONT = 54, SLOW = 1.5
 const LAND = [1.1, 1.65, 1.4, 2.15, 1.9, 2.5, 3.05, 2.75, 3.4, 4, 3.7, 4.6], START = [0.6, 0.86, 0.12, 0.45, 0.72, 0.98, 0.3, 0.58, 0.84, 0.18, 0.5, 0.02]
 
-export function arrive(page: HTMLElement, dark = 0) {
+export function arrive(page: HTMLElement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const from = performance.now(), word = document.createElement('canvas'), w = word.getContext('2d')!
   let squares = [...page.querySelectorAll<HTMLElement>('h1 span')].map((el, i) => {
     const style = getComputedStyle(el), canvas = document.createElement('canvas'), edge = parseFloat(style.borderTopWidth)
     canvas.style.cssText = `position:absolute;width:${SIDE}px;height:${SIDE}px`
-    const square = { canvas, g: canvas.getContext('2d')!, letter: el.textContent!, land: LAND[i], edge, rim: style.borderTopColor, paint: blocks(LAND[i], i), ...journey(parse(style.backgroundColor), parse(style.color), LAND[i] * 0.55 + 0.25, START[i], dark) }
+    const square = { canvas, g: canvas.getContext('2d')!, letter: el.textContent!, land: LAND[i], edge, rim: style.borderTopColor, paint: blocks(LAND[i], i), ...journey(parse(style.backgroundColor), parse(style.color), LAND[i] * 0.55 + 0.25, START[i]) }
     el.append(canvas)
     return square
   })
