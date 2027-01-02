@@ -1,0 +1,62 @@
+nav {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px 24px;
+  overflow: hidden;
+  padding: 6px 8px;
+  background: #0b0b0e;
+  border-bottom: 2px solid #3a3a44;
+  color: #9a9aa3;
+  font: 14px/18px ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+}
+
+nav p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+nav b {
+  color: #6d6d78;
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+nav button {
+  border: 2px solid #3a3a44;
+  background: #0b0b0e;
+  color: inherit;
+  font: inherit;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+nav button:hover {
+  color: #ecebe6;
+}
+
+nav button.on {
+  border-color: #ecebe6;
+  color: #ecebe6;
+}
+
+nav .speed {
+  margin-left: auto;
+  color: #ecebe6;
+}
+
+.stage.big {
+  top: 44px;
+  grid-template: 88px minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.big .laps {
+  pointer-events: none;
+}
