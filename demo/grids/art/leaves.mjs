@@ -29,7 +29,7 @@ export function limb(p, points, from, to, ramp, seed = 1) {
   }
 }
 
-function clump(p, x, y, r, tone, ramp, seed) {
+export function clump(p, x, y, r, tone, ramp, seed) {
   const top = ramp.length - 1
   for (let j = -Math.ceil(r * 1.3); j <= r * 1.3; j++) for (let i = -Math.ceil(r * 1.3); i <= r * 1.3; i++) {
     const a = Math.atan2(j, i), d = Math.hypot(i, j * 1.12), edge = r * (0.74 + 0.42 * valueNoise(a * 1.9 + 7, seed * 3.1, seed) + 0.16 * (hash2(Math.round(a * 4), seed, 5) - 0.5))

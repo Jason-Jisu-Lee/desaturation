@@ -1,7 +1,7 @@
-const SPREAD = 150, TURN = 9, TURNS = 6, MOST = 32
+const SPREAD = { 'One world': 700 }, TURN = 9, TURNS = 6, MOST = 32
 const canvas = document.querySelector('canvas'), again = document.querySelector('.again'), names = document.querySelector('nav'), gl = canvas.getContext('webgl2', { antialias: false })
 const clicks = new Float32Array(MOST * 3)
-let count = 0, size = [1, 1], scale = 1
+let speed = 150, count = 0, size = [1, 1], scale = 1
 
 const vertex = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`
@@ -10,7 +10,7 @@ precision highp float;
 uniform sampler2D art;
 uniform vec3 clicks[${MOST}];
 uniform int count;
-uniform float now, scale;
+uniform float now, scale, speed;
 uniform vec2 size;
 out vec4 color;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -27,7 +27,7 @@ vec3 pixel(vec2 p) {
   p = clamp(p, vec2(0), size - 1.);
   vec3 c = floor(texelFetch(art, ivec2(p), 0).xyz * 255. + .5);
   float born = 1e9, rough = .8 + .4 * noise(p / 22.) + .12 * hash(p);
-  for (int i = 0; i < count; i++) born = min(born, clicks[i].z + distance(p, clicks[i].xy) * rough / ${SPREAD}.);
+  for (int i = 0; i < count; i++) born = min(born, clicks[i].z + distance(p, clicks[i].xy) * rough / speed);
   float age = max(0., now - born), left = c.x + ${TURNS * 256}. - floor(age * 256. / ${TURN}.);
   float gray = max(0., -left) / 256.;
   vec3 shown = rgb(vec3(mod(left, 256.), c.y / 100. * max(0., floor(left / 256.)) / ${TURNS}., c.z / 100. * max(0., 1. - gray)));
@@ -85,6 +85,7 @@ function fit() {
 function frame() {
   gl.uniform1f(at('now'), performance.now() / 1000)
   gl.uniform1f(at('scale'), scale)
+  gl.uniform1f(at('speed'), speed)
   gl.uniform2f(at('size'), ...size)
   gl.uniform1i(at('count'), count)
   gl.uniform3fv(at('clicks'), clicks)
@@ -106,6 +107,7 @@ again.onclick = reset
 
 async function show(name) {
   await load(baked[name])
+  speed = SPREAD[name] ?? 150
   reset()
   fit()
   for (const b of names.children) b.classList.toggle('on', b.textContent === name)

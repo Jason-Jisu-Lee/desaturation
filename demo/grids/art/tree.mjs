@@ -1,4 +1,5 @@
 import { clamp, hash2, mix, picture, valueNoise } from './kit.mjs'
+import { cloud } from './cloud.mjs'
 import { crown, limb } from './leaves.mjs'
 
 const W = 500, FAR = 300, SHORE = 338, TX = 282, SUN = [126, 142, 50]
@@ -21,28 +22,11 @@ export function tree() {
     put(x, y, d < SUN[2] ? DISC[0] : d < SUN[2] + 9 ? HALO[1] : d < SUN[2] + 25 && t < 10 ? HALO[0] : SKY[clamp(Math.floor(t), 0, 12)])
   }
 
-  const cloud = (cx, cy, long, high, seed) => {
-    const puffs = Array.from({ length: Math.round(long / 9) }, (_, k) => {
-      const u = (k + 0.5) / Math.round(long / 9) * 2 - 1
-      return [cx + u * long / 2, (1 - u * u) ** 0.7 * high * (0.55 + 0.7 * hash2(k, seed, 1)), 8 + 9 * hash2(k, seed, 2)]
-    })
-    for (let x = Math.floor(cx - long * 0.62); x < cx + long * 0.62; x++) {
-      let top = 0
-      for (const [px, h, r] of puffs) if (Math.abs(x - px) < r) top = Math.max(top, h * Math.sqrt(1 - ((x - px) / r) ** 2))
-      const u = (x - cx) / (long * 0.62), low = Math.round(3 * (1 - u * u) * valueNoise(x * 0.07, seed, 5))
-      if (top < 1 && valueNoise(x * 0.05, seed, 6) < 0.4) continue
-      for (let y = Math.round(-top); y <= low; y++) {
-        const k = -y / Math.max(6, high), edge = top + y
-        const tone = k + (valueNoise(x * 0.09, (cy + y) * 0.13, seed) - 0.5) * 0.75 - u * 0.24 + (edge < 2.5 ? 0.35 : 0)
-        put(x, cy + y, CLOUD[tone > 0.62 ? 3 : tone > 0.3 ? 2 : tone > 0.04 ? 1 : 0])
-      }
-    }
-  }
-  cloud(66, 214, 150, 24, 3)
-  cloud(450, 196, 170, 30, 8)
-  cloud(400, 72, 104, 13, 5)
-  cloud(30, 66, 90, 10, 9)
-  cloud(214, 30, 78, 8, 12)
+  cloud(p, CLOUD, 66, 214, 150, 24, 3)
+  cloud(p, CLOUD, 450, 196, 170, 30, 8)
+  cloud(p, CLOUD, 400, 72, 104, 13, 5)
+  cloud(p, CLOUD, 30, 66, 90, 10, 9)
+  cloud(p, CLOUD, 214, 30, 78, 8, 12)
 
   const range = (base, high, freq, seed, ink, rough) => {
     const top = x => base - high * (0.25 + 0.75 * Math.abs(Math.sin(x * freq + seed)) ** 1.25) - rough * (valueNoise(x * 0.06, seed, 2) - 0.5) - rough * 0.35 * (valueNoise(x * 0.2, seed, 3) - 0.5)
