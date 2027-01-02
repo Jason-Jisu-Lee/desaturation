@@ -56,14 +56,14 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
-export const deep = (board: number) => board > 1 ? 2 : 1
+export const deep = (board: number) => Math.min(board, 2)
 
-const start = (board: number, [h, s, l]: Color) => worthOf([h, s, deep(board) > 1 ? l : 0])
+const start = (board: number, [h, s, l]: Color) => worthOf([h, board ? s : 0, deep(board) > 1 ? l : 0])
 
 export function shade(s: Stage, i: number): Color {
-  if (!s.worth[i]) return [0, 0, 0]
-  const [h, sat, l] = colorOf(s.worth[i])
-  return [h, sat, deep(s.board) > 1 ? l : s.first[i][2]]
+  if (!s.worth[i] && s.board) return [0, 0, 0]
+  const [h, sat, l] = colorOf(s.worth[i]), [, sat0, l0] = s.first[i]
+  return [h, s.board ? sat : sat0, deep(s.board) > 1 ? l : l0]
 }
 
 export function firstStage() {

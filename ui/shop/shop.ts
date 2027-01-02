@@ -1,7 +1,7 @@
 import '../stage/stage.css'
 import './shop.css'
 import { must } from '../../core/rules/shop'
-import type { Stage } from '../../core/rules/stage'
+import { black, type Stage } from '../../core/rules/stage'
 import type { Part } from '../../data/upgrades'
 import type { Look } from '../../data/colors'
 import { back } from '../back/back'
@@ -34,7 +34,7 @@ export function shop(look: Look, stage: Stage, { menu, reset, play, buy }: Doors
     grids.draw()
     if (was && !shut()) grids.el.animate({ filter: ['brightness(0.4)', 'brightness(1.6)', 'brightness(1)'] }, { duration: 700, easing: 'ease-in-out' })
   })
-  const grids = reel(stage.reach, stage.board, board => shut() ? shelf.nudge() : void close(() => play(board)), shut)
+  const grids = reel(stage.reach, black(stage) ? stage.reach : stage.board, board => shut() ? shelf.nudge() : void close(() => play(board)), shut)
   const count = () => purse.textContent = pixels(stage.pixels)
   const size = () => {
     const { w, h } = fit(el)
