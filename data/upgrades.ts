@@ -7,7 +7,7 @@ export type Upgrade = { id: Id, name: string, tip: string, cost: number, growth?
 export const upgrades: Upgrade[] = [
   { id: 'speed', name: 'Faster Render', tip: 'Pixels render 20% faster', cost: 3, growth: 1.7, first: [2, 4, 7, 12, 21, 37, 66, 117], from: 0, unit: '%', word: 'speed' },
   { id: 'hue', name: 'Hue Amount', tip: 'Removes 100% more hue each time', cost: 10, growth: 2.1, first: [5, 11, 26, 64, 155, 385], from: 0, after: ['speed', 2], word: 'hue' },
-  { id: 'auto', name: 'Auto Render', tip: 'Once started, a pixel<br>keeps rendering by itself<br>{gain} hue every {lap}', cost: 20, from: 0, after: ['hue', 2], top: 1 },
+  { id: 'auto', name: 'Auto Render', tip: 'Automates rendering', cost: 20, from: 0, after: ['hue', 2], top: 1 },
   { id: 'buffer', name: 'Buffer', tip: 'Every {every}th render of a pixel<br>removes {times} times the hue', cost: 150, growth: 2.25, from: 0, after: ['speed', 5], top: 16, word: 'renders' },
   { id: 'size', name: 'Buffer Size', tip: 'Each buffered render<br>removes more hue', cost: 175, growth: 2.35, from: 0, after: ['buffer', 1], top: 8, unit: 'x', word: 'hue' },
   { id: 'loss', name: 'Saturation Loss', tip: 'Each render has a chance<br>to remove 1 saturation', cost: 150, from: 0, sat: true, top: 20, unit: '%', word: 'chance' },
