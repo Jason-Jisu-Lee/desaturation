@@ -3,7 +3,7 @@ import { arrow } from '../stage/icon'
 import { short } from '../../core/rules/short'
 import { SOFT } from '../look/fade'
 import { parts, type Part } from '../../data/upgrades'
-import { full, onSale, priceOf } from '../../core/rules/shop'
+import { can, full, onSale, priceOf } from '../../core/rules/shop'
 import type { Stage } from '../../core/rules/stage'
 
 const SLOTS = 15
@@ -16,9 +16,9 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
     const b = document.createElement('button')
     const show = () => {
       if (!onSale(stage).includes(p)) return
-      const own = full(stage, p), can = !own && stage.pixels >= priceOf(stage, p), n = stage.perm[p.id], level = p.top === 1 ? '' : `<span>Level ${n}${p.top ? '/' + p.top : ''}</span>`
+      const own = full(stage, p), n = stage.perm[p.id], level = p.top === 1 ? '' : `<span>Level ${n}${p.top ? '/' + p.top : ''}</span>`
       const value = p.id === 'base' ? `<p class="value">${n + 1}${arrow}<b>${n + 2}</b> hue</p>` : ''
-      tip.innerHTML = `<p>${p.tip}</p>${value}<p class="price"><span class="${can ? 'can' : ''}">${own ? 'Installed' : `Cost: ${pixels(priceOf(stage, p))}`}</span>${level}</p>`
+      tip.innerHTML = `<p>${p.tip}</p>${value}<p class="price"><span class="${can(stage, p) ? 'can' : ''}">${own ? 'Installed' : `Cost: ${pixels(priceOf(stage, p))}`}</span>${level}</p>`
       tip.hidden = false
       tip.style.right = 'auto'
       tip.style.left = b.offsetLeft + b.offsetWidth + 20 + 'px'
@@ -35,8 +35,8 @@ export function rack(stage: Stage, buy: (part: Part) => boolean, bought: () => v
       bought()
     }
     return () => {
-      const own = full(stage, p), can = !own && stage.pixels >= priceOf(stage, p), open = onSale(stage).includes(p)
-      b.className = open ? `slot part${can ? ' can' : ''}${own ? ' own' : ''}` : 'slot'
+      const own = full(stage, p), open = onSale(stage).includes(p)
+      b.className = open ? `slot part${can(stage, p) ? ' can' : ''}${own ? ' own' : ''}` : 'slot'
       b.innerHTML = open ? `<span>${p.name}</span><small>${own ? 'Installed' : pixels(priceOf(stage, p))}</small>` : '?'
       return b
     }

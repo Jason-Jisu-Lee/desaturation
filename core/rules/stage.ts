@@ -56,14 +56,12 @@ export const newStage = (w: number, h: number, first: Color[]): Stage => ({
   levels: { hue: 0, speed: 0, auto: 0, spread: 0, sync: 0, buffer: 0, size: 0, reach: 0, count: 0, loss: 0, fade: 0, bleach: 0 },
 })
 
-export const deep = (board: number) => Math.min(board, 2)
+export const deep = (board: number) => board ? 2 : 0
 
-const start = (board: number, [h, s, l]: Color) => worthOf([h, board ? s : 0, deep(board) > 1 ? l : 0])
+const start = (board: number, [h, s, l]: Color) => worthOf(board ? [h, s, l] : [h, 0, 0])
 
 export function shade(s: Stage, i: number): Color {
-  if (!s.worth[i] && s.board) return [0, 0, 0]
-  const [h, sat, l] = colorOf(s.worth[i]), [, sat0, l0] = s.first[i]
-  return [h, s.board ? sat : sat0, deep(s.board) > 1 ? l : l0]
+  return s.board ? colorOf(s.worth[i]) : [s.worth[i], s.first[i][1], s.first[i][2]]
 }
 
 export function firstStage() {
@@ -71,7 +69,7 @@ export function firstStage() {
   return enter(s, 0, s)
 }
 
-export const found = (s: Stage) => upgrades.find(u => u.from && u.from === s.board)
+export const found = (s: Stage) => upgrades.find(u => u.wide && u.from === s.board && s.worth.length > 1)
 
 export function enter(s: Stage, board: number, { reach, pixels, known, perm, seen, hide }: Kept) {
   Object.assign(s, { board, reach, pixels, known, perm, hide, worth: s.first.map(c => start(board, c)) })
@@ -81,7 +79,7 @@ export function enter(s: Stage, board: number, { reach, pixels, known, perm, see
 }
 
 export function offered(s: Stage) {
-  const list = upgrades.filter(u => u.sat ? s.board : !u.from || s.worth.length > 1 && (u.from <= s.board || s.seen.includes(u.id))), fresh = found(s)
+  const list = upgrades.filter(u => u.wide ? s.worth.length > 1 && (u.from <= s.board || s.seen.includes(u.id)) : u.from <= s.board), fresh = found(s)
   return fresh ? [list[0], fresh, ...list.filter((u, i) => i && u !== fresh)] : list
 }
 

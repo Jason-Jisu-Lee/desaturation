@@ -52,7 +52,7 @@ export function pace(s, { slack = 1.5, late = 0.25, clicks = 3, say = () => {} }
   return { t, bought, gap }
 }
 
-const shop = [{}, { base: 1, spread: 1 }, { base: 2, spread: 1, direct: 1 }]
+const shop = [{}, { base: 1 }, { base: 1, spread: 1 }]
 
 if (process.argv[1].endsWith('pace.mjs')) {
   let seen = []

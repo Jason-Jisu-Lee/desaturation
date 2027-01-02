@@ -27,7 +27,7 @@ export function shop(look: Look, stage: Stage, { menu, reset, play, buy }: Doors
     el.remove()
     then()
   }
-  const shut = () => must(stage) && !document.documentElement.classList.contains('dev')
+  const shut = () => !!must(stage) && !document.documentElement.classList.contains('dev')
   const shelf = rack(stage, buy, () => {
     const was = grids.el.classList.contains('shut')
     count()
