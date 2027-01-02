@@ -2,7 +2,7 @@ export const GROW = 0.55, FIRST = 3, WAVES = 32, PARTS = 24, FIELD = 160
 
 export type Part = { at: number, laps: number, hue: number, rate: number, gain: number }
 
-export function spread() {
+export function spread(grow = GROW, first = FIRST) {
   const noise = new Uint8Array(65536).map(() => Math.random() * 256)
   let waves: [number, number, number][] = [], parts: Part[] = []
   const spot = (x: number, y: number) => noise[(y & 255) << 8 | x & 255] / 255
@@ -13,7 +13,7 @@ export function spread() {
   const uneven = (x: number, y: number) => 0.45 + 1.1 * (0.45 * soft(x + 0.5, y + 0.5) + 0.2 * spot(x >> 6, y >> 6) + 0.2 * spot(x >> 3, y >> 3) + 0.15 * spot(x, y))
   const born = (x: number, y: number) => {
     const bend = uneven(x, y)
-    return waves.reduce((best, [wx, wy, at]) => Math.min(best, at + Math.log(1 + Math.hypot(x - wx, y - wy) * bend * GROW / FIRST) / GROW), Infinity)
+    return waves.reduce((best, [wx, wy, at]) => Math.min(best, at + Math.log(1 + Math.hypot(x - wx, y - wy) * bend * grow / first) / grow), Infinity)
   }
   const clock = (t: number) => {
     const p = parts.findLast(p => t >= p.at) ?? parts[0]
@@ -28,6 +28,7 @@ export function spread() {
     waves: () => waves,
     parts: () => parts,
     clock,
+    born,
     clear(rate: number, gain: number) {
       waves = []
       parts = [{ at: 0, laps: 0, hue: 0, rate, gain }]
