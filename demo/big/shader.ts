@@ -1,6 +1,6 @@
 import { FIELD, FIRST, GROW, PARTS, WAVES } from './spread'
 
-export const shared = (grow: number, first: number) => `#version 300 es
+const shared = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -14,7 +14,7 @@ uniform float uNow, uLaps;
 float spot(ivec2 p) { return texelFetch(uNoise, p & 255, 0).r; }
 float born(ivec2 p) {
   float bend = .45 + 1.1 * (.45 * texture(uNoise, (vec2(p) + .5) / ${FIELD * 256}.).r + .2 * spot(p >> 6) + .2 * spot(p >> 3) + .15 * spot(p)), best = 1e9;
-  for (int i = 0; i < uWaves; i++) best = min(best, uWave[i].z + log(1. + length(vec2(p) - uWave[i].xy) * bend * ${grow / first}) / ${grow});
+  for (int i = 0; i < uWaves; i++) best = min(best, uWave[i].z + log(1. + length(vec2(p) - uWave[i].xy) * bend * ${GROW / FIRST}) / ${GROW});
   return best;
 }
 float cost(float laps) {
@@ -36,7 +36,7 @@ uint left(ivec2 p, uvec4 c, float at) {
   return gone >= float(worth) ? 0u : worth - uint(max(0., gone));
 }`
 
-export const sum = shared(GROW, FIRST) + `
+export const sum = shared + `
 uniform ivec2 uFrom;
 out uvec4 o;
 void main() {
@@ -50,7 +50,7 @@ void main() {
   o = uvec4(all, 0, 0, 0);
 }`
 
-export const draw = shared(GROW, FIRST) + `
+export const draw = shared + `
 uniform sampler2D uStamp;
 uniform vec2 uOrigin;
 uniform float uCell, uH, uHeld, uGrey;
