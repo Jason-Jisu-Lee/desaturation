@@ -1,5 +1,5 @@
 const SPREAD = 150, TURN = 9, TURNS = 6, MOST = 32
-const canvas = document.querySelector('canvas'), again = document.querySelector('button'), gl = canvas.getContext('webgl2', { antialias: false })
+const canvas = document.querySelector('canvas'), again = document.querySelector('.again'), names = document.querySelector('nav'), gl = canvas.getContext('webgl2', { antialias: false })
 const clicks = new Float32Array(MOST * 3)
 let count = 0, size = [1, 1], scale = 1
 
@@ -23,15 +23,19 @@ vec3 rgb(vec3 c) {
   vec3 k = mod(vec3(0, 8, 4) + c.x / 256. * 12., 12.);
   return c.z - c.y * min(c.z, 1. - c.z) * max(vec3(-1), min(min(k - 3., 9. - k), 1.));
 }
-void main() {
-  vec2 p = floor(vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale);
+vec3 pixel(vec2 p) {
+  p = clamp(p, vec2(0), size - 1.);
   vec3 c = floor(texelFetch(art, ivec2(p), 0).xyz * 255. + .5);
   float born = 1e9, rough = .8 + .4 * noise(p / 22.) + .12 * hash(p);
   for (int i = 0; i < count; i++) born = min(born, clicks[i].z + distance(p, clicks[i].xy) * rough / ${SPREAD}.);
   float age = max(0., now - born), left = c.x + ${TURNS * 256}. - floor(age * 256. / ${TURN}.);
   float gray = max(0., -left) / 256.;
   vec3 shown = rgb(vec3(mod(left, 256.), c.y / 100. * max(0., floor(left / 256.)) / ${TURNS}., c.z / 100. * max(0., 1. - gray)));
-  color = vec4(mix(shown, vec3(1), now > born ? .45 * max(0., 1. - age / .16) : 0.), 1);
+  return mix(shown, vec3(1), now > born ? .45 * max(0., 1. - age / .16) : 0.);
+}
+void main() {
+  vec2 mid = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale, a = floor(mid - .4999 / scale), b = floor(mid + .4999 / scale), part = a == b ? vec2(1) : clamp((b - mid) * scale + .5, 0., 1.);
+  color = vec4(a == b ? pixel(a) : mix(mix(pixel(b), pixel(vec2(a.x, b.y)), part.x), mix(pixel(vec2(b.x, a.y)), pixel(a), part.x), part.y), 1);
 }`
 
 const program = gl.createProgram()
@@ -70,7 +74,7 @@ async function load(source) {
 
 function fit() {
   const dense = devicePixelRatio, room = Math.min(innerWidth * dense / size[0], innerHeight * dense / size[1])
-  scale = room < 1 ? room : Math.floor(room)
+  scale = room < 2 ? room : Math.floor(room)
   canvas.width = Math.round(size[0] * scale)
   canvas.height = Math.round(size[1] * scale)
   canvas.style.width = canvas.width / dense + 'px'
@@ -94,13 +98,25 @@ canvas.onpointerdown = e => {
   clicks.set([Math.floor((e.clientX - box.left) / box.width * size[0]), Math.floor((e.clientY - box.top) / box.height * size[1]), performance.now() / 1000], count++ * 3)
   again.style.visibility = 'visible'
 }
-again.onclick = () => {
+function reset() {
   count = 0
   again.style.visibility = 'hidden'
 }
+again.onclick = reset
 
-load(Object.values(baked)[0]).then(() => {
+async function show(name) {
+  await load(baked[name])
+  reset()
   fit()
+  for (const b of names.children) b.classList.toggle('on', b.textContent === name)
+}
+for (const name in baked) {
+  const b = document.createElement('button')
+  b.textContent = name
+  b.onclick = () => show(name)
+  names.append(b)
+}
+show(Object.keys(baked).at(-1)).then(() => {
   onresize = fit
   frame()
 })

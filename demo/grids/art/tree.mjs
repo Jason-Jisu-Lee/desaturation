@@ -1,4 +1,4 @@
-import { clamp, ease, hash2, mix, picture, valueNoise } from './kit.mjs'
+import { clamp, hash2, mix, picture, valueNoise } from './kit.mjs'
 import { crown, limb } from './leaves.mjs'
 
 const W = 500, FAR = 300, SHORE = 338, TX = 282, SUN = [126, 142, 50]

@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { png } from './kit.mjs'
 import { tree } from './tree.mjs'
+import { valley } from './valley.mjs'
 
-const grids = { 'One tree': tree }, out = process.argv[2], baked = {}
+const grids = { 'One tree': tree, 'One day': valley }, out = process.argv[2], baked = {}
 for (const [name, draw] of Object.entries(grids)) {
   const p = draw(), file = png(p.w, p.h, p.done())
   if (p.ink.includes(-1)) throw Error(name + ' has empty pixels')
